@@ -20,7 +20,7 @@ interface SizeEntry { ml: number; price: number; stockQuantity: number }
 
 const emptyForm = {
   name: "", tagline: "", category: "men" as Product["category"],
-  description: "", stockQuantity: 0, isNew: false, isFeatured: false, isActive: true,
+  description: "", isNew: false, isFeatured: false, isActive: true,
   sizes: [{ ml: 30, price: 0, stockQuantity: 100 }] as SizeEntry[],
   noteEntries: [{ type: "top" as NoteType, name: "" }] as NoteEntry[],
 };
@@ -69,7 +69,7 @@ const AdminProducts = () => {
     ];
     setForm({
       name: p.name, tagline: p.tagline, category: p.category,
-      description: p.description, stockQuantity: p.stockQuantity ?? 0,
+      description: p.description,
       isNew: p.isNew, isFeatured: p.isFeatured, isActive: p.isActive ?? true,
       sizes: p.sizes.length ? p.sizes.map(s => ({ ml: s.ml, price: s.price, stockQuantity: s.stockQuantity ?? 100 })) : [{ ml: 30, price: 0, stockQuantity: 100 }],
       noteEntries: noteEntries.length ? noteEntries : [{ type: "top", name: "" }],
@@ -100,7 +100,7 @@ const AdminProducts = () => {
 
     const payload = {
       name: form.name, tagline: form.tagline, category: form.category,
-      description: form.description, stockQuantity: form.stockQuantity,
+      description: form.description,
       isNew: form.isNew, isFeatured: form.isFeatured, isActive: form.isActive,
       sizes: form.sizes.filter((s) => s.ml > 0 && s.price > 0).map(s => ({ ml: s.ml, price: s.price, stockQuantity: s.stockQuantity })),
       notes, images: [], price: Math.min(...form.sizes.map((s) => s.price)),
