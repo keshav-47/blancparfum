@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import AddressForm, { emptyAddress } from "@/components/AddressForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { addAddress, fetchUserProfile } from "@/store/slices/userSlice";
+import { addAddress } from "@/store/slices/userSlice";
 import { clearPendingAction, pushAssistantNote, closeChat } from "@/store/slices/assistantSlice";
 import { toast } from "@/hooks/use-toast";
+import { useEnsureProfile } from "@/hooks/useEnsureProfile";
 import type { Address } from "@/types";
 import type { AssistantAddressDraft } from "@/api/assistantApi";
 
@@ -13,7 +14,6 @@ const AddressConfirm = ({ draft }: { draft?: AssistantAddressDraft }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { isAuthenticated } = useAppSelector((s) => s.auth);
-  const profile = useAppSelector((s) => s.user.profile);
 
   const [form, setForm] = useState<Omit<Address, "id">>({
     ...emptyAddress,
@@ -27,9 +27,7 @@ const AddressConfirm = ({ draft }: { draft?: AssistantAddressDraft }) => {
   const [saving, setSaving] = useState(false);
 
   // Saving pushes into profile.addresses → make sure the profile is loaded.
-  useEffect(() => {
-    if (isAuthenticated && !profile) dispatch(fetchUserProfile());
-  }, [isAuthenticated, profile, dispatch]);
+  useEnsureProfile(isAuthenticated);
 
   const decline = (msg: string) => { dispatch(pushAssistantNote(msg)); dispatch(clearPendingAction()); };
 

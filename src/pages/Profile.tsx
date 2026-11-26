@@ -13,10 +13,11 @@ import SEO from "@/components/SEO";
 import AddressForm, { emptyAddress } from "@/components/AddressForm";
 import { ProfileSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
-import { fetchUserProfile, fetchOrders, updateProfile, addAddress, updateAddress, deleteAddress } from "@/store/slices/userSlice";
+import { fetchOrders, updateProfile, addAddress, updateAddress, deleteAddress } from "@/store/slices/userSlice";
 import { fetchCustomRequests } from "@/store/slices/customRequestsSlice";
 import { logoutUser, updateAuthUser } from "@/store/slices/authSlice";
 import { useToast } from "@/hooks/use-toast";
+import { useEnsureProfile } from "@/hooks/useEnsureProfile";
 import type { Address } from "@/types";
 
 const Profile = () => {
@@ -24,7 +25,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const { isAuthenticated, user: authUser } = useAppSelector((s) => s.auth);
+  const { isAuthenticated, sessionChecked, user: authUser } = useAppSelector((s) => s.auth);
   const { profile, orders, loading: userLoading } = useAppSelector((s) => s.user);
   const { requests, loading: reqLoading } = useAppSelector((s) => s.customRequests);
 
@@ -88,12 +89,19 @@ const Profile = () => {
     }
   };
 
+  useEnsureProfile(isAuthenticated);
+
+  // Wait for the session check before sending anyone to sign in: a remembered
+  // user whose session only needs renewing is still signed in.
   useEffect(() => {
-    if (!isAuthenticated) { navigate("/login"); return; }
-    dispatch(fetchUserProfile());
+    if (sessionChecked && !isAuthenticated) navigate("/login");
+  }, [sessionChecked, isAuthenticated, navigate]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
     dispatch(fetchOrders());
     dispatch(fetchCustomRequests());
-  }, [isAuthenticated, authUser, dispatch, navigate]);
+  }, [isAuthenticated, dispatch]);
 
   const displayProfile = profile || authUser;
 

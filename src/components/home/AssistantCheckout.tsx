@@ -6,10 +6,11 @@ import MotionCard from "./concierge/MotionCard";
 import { Button } from "@/components/ui/button";
 import AddressForm, { emptyAddress } from "@/components/AddressForm";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { fetchUserProfile, addAddress, updateAddress } from "@/store/slices/userSlice";
+import { addAddress, updateAddress } from "@/store/slices/userSlice";
 import { fetchServerCart } from "@/store/slices/cartSlice";
 import { clearPendingAction, clearProductResults, pushAssistantNote, closeChat } from "@/store/slices/assistantSlice";
 import { useCheckout } from "@/hooks/useCheckout";
+import { useEnsureProfile } from "@/hooks/useEnsureProfile";
 import { toast } from "@/hooks/use-toast";
 import type { Address } from "@/types";
 import type { AssistantAction } from "@/api/assistantApi";
@@ -53,12 +54,11 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
   const [phase, setPhase] = useState<"idle" | "paying" | "verifying" | "done">("idle");
 
   // Pull a fresh cart + addresses so the summary the user confirms is accurate.
+  useEnsureProfile(canUseAccount);
+
   useEffect(() => {
-    if (canUseAccount) {
-      if (!profile) dispatch(fetchUserProfile());
-      dispatch(fetchServerCart());
-    }
-  }, [canUseAccount, profile, dispatch]);
+    if (canUseAccount) dispatch(fetchServerCart());
+  }, [canUseAccount, dispatch]);
 
   useEffect(() => {
     if (profile?.addresses) setLocalAddresses(profile.addresses);

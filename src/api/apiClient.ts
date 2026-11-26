@@ -24,6 +24,13 @@ const processQueue = (error: unknown) => {
   failedQueue = [];
 };
 
+/**
+ * True only when the server itself refused the session. A timeout, a network
+ * failure or a server error says nothing about whether the user is signed in.
+ */
+export const isSessionGone = (error: unknown) =>
+  axios.isAxiosError(error) && error.response?.status === 401;
+
 const isRefreshRequest = (url?: string) => Boolean(url?.includes("/auth/refresh"));
 const isAuthRequest = (url?: string) => Boolean(url?.includes("/auth/") && !url.includes("/auth/logout"));
 
@@ -76,7 +83,11 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
-        localStorage.removeItem("auth_user");
+        // Forget the remembered user only when the server refused to renew. If
+        // the renewal merely failed to get through, the session may still be
+        // good, and forgetting the user would stop every later page load from
+        // checking it.
+        if (isSessionGone(refreshError)) localStorage.removeItem("auth_user");
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

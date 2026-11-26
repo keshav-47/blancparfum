@@ -11,9 +11,10 @@ import AddressForm, { emptyAddress } from "@/components/AddressForm";
 import { CartSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { removeItemFromCart, updateItemQuantity, fetchServerCart } from "@/store/slices/cartSlice";
-import { fetchUserProfile, addAddress } from "@/store/slices/userSlice";
+import { addAddress } from "@/store/slices/userSlice";
 import { useToast } from "@/hooks/use-toast";
 import { useCheckout } from "@/hooks/useCheckout";
+import { useEnsureProfile } from "@/hooks/useEnsureProfile";
 import type { Address } from "@/types";
 
 const Cart = () => {
@@ -51,12 +52,11 @@ const Cart = () => {
     setCheckoutOpen(true);
   }
 
+  useEnsureProfile(isAuthenticated);
+
   useEffect(() => {
-    if (isAuthenticated) {
-      if (!profile) dispatch(fetchUserProfile());
-      dispatch(fetchServerCart());
-    }
-  }, [isAuthenticated, profile, dispatch]);
+    if (isAuthenticated) dispatch(fetchServerCart());
+  }, [isAuthenticated, dispatch]);
 
   useEffect(() => {
     if (checkoutOpen && checkoutMode === "in_store") {

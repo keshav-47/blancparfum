@@ -1,6 +1,13 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, isAnyOf } from "@reduxjs/toolkit";
 import apiClient from "@/api/apiClient";
 import { UserProfile, Order, Address } from "@/types";
+import {
+  completeRegistration,
+  loginWithFirebase,
+  loginWithGoogle,
+  logout,
+  restoreSession,
+} from "@/store/slices/authSlice";
 
 interface UserState {
   profile: UserProfile | null;
@@ -133,6 +140,19 @@ const userSlice = createSlice({
       })
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.profile = action.payload;
+      })
+      // The startup session check and every sign-in already return the full
+      // profile, so pages have no reason to request it a second time.
+      .addCase(restoreSession.fulfilled, (state, action) => {
+        state.profile = action.payload;
+      })
+      .addCase(completeRegistration.fulfilled, (state, action) => {
+        state.profile = action.payload;
+      })
+      // Whatever was loaded belongs to the user who just signed out.
+      .addCase(logout, () => initialState)
+      .addMatcher(isAnyOf(loginWithGoogle.fulfilled, loginWithFirebase.fulfilled), (state, action) => {
+        if (!action.payload.newUser) state.profile = action.payload.user;
       });
   },
 });

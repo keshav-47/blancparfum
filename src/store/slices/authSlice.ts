@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import apiClient from "@/api/apiClient";
+import apiClient, { isSessionGone } from "@/api/apiClient";
 import { UserProfile } from "@/types";
 import type { RootState } from "@/store";
 
@@ -17,6 +17,12 @@ interface RegistrationData {
 interface AuthState {
   user: UserProfile | null;
   isAuthenticated: boolean;
+  /**
+   * False while a remembered user is still being confirmed with the server.
+   * Until then isAuthenticated is only what the browser remembers, so nothing
+   * should send the user away or ask for data the check is about to deliver.
+   */
+  sessionChecked: boolean;
   loading: boolean;
   error: string | null;
   registration: RegistrationData | null;
@@ -44,6 +50,7 @@ const storedUser = (() => {
 const initialState: AuthState = {
   user: storedUser,
   isAuthenticated: !!storedUser,
+  sessionChecked: !storedUser,
   loading: false,
   error: null,
   registration: null,
@@ -69,6 +76,13 @@ const syncLocalCart = async (
   }
 };
 
+const SESSION_EXPIRED = "Session expired";
+const SESSION_CHECK_FAILED = "Session check failed";
+
+/**
+ * Startup check for a browser that remembers a signed-in user: confirms the
+ * session with the server and returns the user's full, current profile.
+ */
 export const restoreSession = createAsyncThunk(
   "auth/restoreSession",
   async (_, { rejectWithValue }) => {
@@ -77,10 +91,18 @@ export const restoreSession = createAsyncThunk(
       localStorage.setItem("auth_user", JSON.stringify(res.data));
       localStorage.removeItem("refresh_token");
       return res.data;
-    } catch {
+    } catch (error) {
+      // Only the server can end a session. After a timeout or an outage the user
+      // stays signed in from memory, and the next page load checks again.
+      if (!isSessionGone(error)) return rejectWithValue(SESSION_CHECK_FAILED);
       localStorage.removeItem("auth_user");
-      return rejectWithValue("Session expired");
+      return rejectWithValue(SESSION_EXPIRED);
     }
+  },
+  {
+    // A browser that remembers no signed-in user has no session to check, and
+    // checking anyway would spend the login rate limit on renewal attempts.
+    condition: () => localStorage.getItem("auth_user") !== null,
   }
 );
 
@@ -187,11 +209,15 @@ const authSlice = createSlice({
       .addCase(restoreSession.fulfilled, (state, action) => {
         state.user = action.payload;
         state.isAuthenticated = true;
+        state.sessionChecked = true;
         state.registration = null;
       })
-      .addCase(restoreSession.rejected, (state) => {
-        state.user = null;
-        state.isAuthenticated = false;
+      .addCase(restoreSession.rejected, (state, action) => {
+        state.sessionChecked = true;
+        if (action.payload === SESSION_EXPIRED) {
+          state.user = null;
+          state.isAuthenticated = false;
+        }
       })
       .addCase(loginWithGoogle.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(loginWithGoogle.fulfilled, handleLoginFulfilled)
