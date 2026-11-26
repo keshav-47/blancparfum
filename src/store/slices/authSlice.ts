@@ -3,6 +3,10 @@ import apiClient from "@/api/apiClient";
 import { UserProfile } from "@/types";
 import type { RootState } from "@/store";
 
+// Sign-in can take longer than the default request limit when the backend has
+// been idle; cutting it off there surfaces as a failed login that works on retry.
+const SIGN_IN_TIMEOUT_MS = 30000;
+
 interface RegistrationData {
   registrationToken: string;
   providerName?: string | null;
@@ -84,7 +88,7 @@ export const loginWithGoogle = createAsyncThunk(
   "auth/loginWithGoogle",
   async (idToken: string, { dispatch, getState, rejectWithValue }) => {
     try {
-      const res = await apiClient.post("/auth/google", { idToken });
+      const res = await apiClient.post("/auth/google", { idToken }, { timeout: SIGN_IN_TIMEOUT_MS });
       const data = res.data;
 
       if (data.newUser) {
@@ -103,7 +107,7 @@ export const loginWithFirebase = createAsyncThunk(
   "auth/loginWithFirebase",
   async (firebaseIdToken: string, { dispatch, getState, rejectWithValue }) => {
     try {
-      const res = await apiClient.post("/auth/firebase", { idToken: firebaseIdToken });
+      const res = await apiClient.post("/auth/firebase", { idToken: firebaseIdToken }, { timeout: SIGN_IN_TIMEOUT_MS });
       const data = res.data;
 
       if (data.newUser) {
@@ -122,7 +126,7 @@ export const completeRegistration = createAsyncThunk(
   "auth/completeRegistration",
   async (data: { registrationToken: string; name: string; email: string; phone: string }, { dispatch, getState, rejectWithValue }) => {
     try {
-      const res = await apiClient.post("/auth/register", data);
+      const res = await apiClient.post("/auth/register", data, { timeout: SIGN_IN_TIMEOUT_MS });
       const user = res.data.user as UserProfile;
 
       await syncLocalCart(dispatch, getState() as RootState);
