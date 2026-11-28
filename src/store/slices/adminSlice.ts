@@ -183,6 +183,50 @@ export const updateOrderStatus = createAsyncThunk(
   }
 );
 
+// A refund is confirmed by Razorpay before the server answers, which can take longer than an ordinary request
+const MONEY_REQUEST_TIMEOUT_MS = 30_000;
+
+/**
+ * Cancels an order that has not been delivered. With `refund`, the payment goes back
+ * through Razorpay first, and nothing changes if Razorpay refuses. Rejects with the
+ * server's reason.
+ */
+export const cancelOrder = createAsyncThunk(
+  "admin/cancelOrder",
+  async (
+    { id, refund, restock, reason }: { id: string; refund: boolean; restock: boolean; reason?: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const res = await apiClient.post<Order>(
+        `/admin/orders/${id}/cancel`,
+        { refund, restock, reason: reason?.trim() || null },
+        { timeout: MONEY_REQUEST_TIMEOUT_MS }
+      );
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(extractError(err, "The order could not be cancelled. Check its status before trying again."));
+    }
+  }
+);
+
+/** Refunds an order that stays as it is: a delivered one, or one cancelled earlier without a refund. */
+export const refundOrder = createAsyncThunk(
+  "admin/refundOrder",
+  async ({ id, restock, reason }: { id: string; restock: boolean; reason?: string }, { rejectWithValue }) => {
+    try {
+      const res = await apiClient.post<Order>(
+        `/admin/orders/${id}/refund`,
+        { restock, reason: reason?.trim() || null },
+        { timeout: MONEY_REQUEST_TIMEOUT_MS }
+      );
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(extractError(err, "The refund could not be made. Check the order before trying again."));
+    }
+  }
+);
+
 // ──── Custom Requests ────
 
 export const fetchAdminCustomRequests = createAsyncThunk("admin/fetchCustomRequests", async (_, { rejectWithValue }) => {
@@ -265,6 +309,14 @@ const adminSlice = createSlice({
       .addCase(fetchAdminOrders.fulfilled, (state, action) => { state.loading = false; state.orders = action.payload; })
       .addCase(fetchAdminOrders.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
       .addCase(updateOrderStatus.fulfilled, (state, action) => {
+        const idx = state.orders.findIndex((o) => o.id === action.payload.id);
+        if (idx !== -1) state.orders[idx] = action.payload;
+      })
+      .addCase(cancelOrder.fulfilled, (state, action) => {
+        const idx = state.orders.findIndex((o) => o.id === action.payload.id);
+        if (idx !== -1) state.orders[idx] = action.payload;
+      })
+      .addCase(refundOrder.fulfilled, (state, action) => {
         const idx = state.orders.findIndex((o) => o.id === action.payload.id);
         if (idx !== -1) state.orders[idx] = action.payload;
       })

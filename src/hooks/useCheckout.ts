@@ -26,7 +26,15 @@ export interface CheckoutCallbacks {
 }
 
 export type CheckoutPayload =
-  | { mode: "delivery"; addressId: string }
+  | {
+      mode: "delivery";
+      addressId: string;
+      /** A discount code the customer applied. The server checks it again here; if it no longer holds, the order is refused. */
+      couponCode?: string;
+      /** A gift is packed without prices, with the note if one was written. */
+      gift?: boolean;
+      giftMessage?: string;
+    }
   | {
       mode: "in_store";
       customerName: string;
@@ -66,7 +74,12 @@ export function useCheckout() {
     async (payload: CheckoutPayload, cb: CheckoutCallbacks = {}) => {
       try {
         const { data } = payload.mode === "delivery"
-          ? await apiClient.post<RazorpayOrderResponse>("/orders", { addressId: payload.addressId })
+          ? await apiClient.post<RazorpayOrderResponse>("/orders", {
+              addressId: payload.addressId,
+              couponCode: payload.couponCode || null,
+              gift: payload.gift === true,
+              giftMessage: payload.gift ? payload.giftMessage?.trim() || null : null,
+            })
           : await apiClient.post<RazorpayOrderResponse>("/orders/in-store", {
               customerName: payload.customerName,
               customerPhone: payload.customerPhone,

@@ -1,21 +1,43 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Minus, Plus, X, ArrowLeft, ChevronRight, ShoppingBag, Store, Truck } from "lucide-react";
+import { Minus, Plus, X, ArrowLeft, ChevronRight, Gift, ShoppingBag, Store, Truck } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
 import AddressForm, { emptyAddress } from "@/components/AddressForm";
+import CouponBox from "@/components/cart/CouponBox";
 import { CartSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { removeItemFromCart, updateItemQuantity, fetchServerCart } from "@/store/slices/cartSlice";
 import { addAddress } from "@/store/slices/userSlice";
+import { previewCoupon } from "@/api/couponApi";
+import { serverMessage } from "@/api/errors";
+import { rupees, sameAmount } from "@/lib/money";
 import { useToast } from "@/hooks/use-toast";
 import { useCheckout } from "@/hooks/useCheckout";
 import { useEnsureProfile } from "@/hooks/useEnsureProfile";
-import type { Address } from "@/types";
+import type { Address, CouponPreview } from "@/types";
+
+const GIFT_NOTE_LIMIT = 300;
+
+// The code a customer applied is remembered for the visit, so leaving the cart to
+// add one more perfume does not lose it. sessionStorage can be unavailable (private
+// windows with storage blocked); the code then simply lasts as long as the page.
+const REMEMBERED_CODE = "bp_coupon_code";
+const rememberedCode = () => {
+  try { return sessionStorage.getItem(REMEMBERED_CODE); } catch { return null; }
+};
+const rememberCode = (code: string | null) => {
+  try {
+    if (code) sessionStorage.setItem(REMEMBERED_CODE, code);
+    else sessionStorage.removeItem(REMEMBERED_CODE);
+  } catch { /* nothing to remember it in */ }
+};
 
 const Cart = () => {
   const dispatch = useAppDispatch();
@@ -29,8 +51,17 @@ const Cart = () => {
   const { profile } = useAppSelector((s) => s.user);
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const total = subtotal;
   const addresses = profile?.addresses ?? [];
+
+  // A code is worked out by the server against the cart it holds. Its discount is shown
+  // only while that cart is the one on screen; codes apply to delivery orders.
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
+  const checkedFor = useRef<{ code: string; subtotal: number } | null>(null);
+  const discount = coupon && sameAmount(coupon.subtotal, subtotal) ? coupon.discount : 0;
+  const deliveryTotal = subtotal - discount;
+
+  const [isGift, setIsGift] = useState(false);
+  const [giftMessage, setGiftMessage] = useState("");
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutMode, setCheckoutMode] = useState<"delivery" | "in_store">("delivery");
@@ -74,6 +105,55 @@ const Cart = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, items.length, navigate]);
 
+  const dropCoupon = useCallback(() => {
+    setCoupon(null);
+    checkedFor.current = null;
+    rememberCode(null);
+  }, []);
+
+  const applyCoupon = (preview: CouponPreview) => {
+    setCoupon(preview);
+    checkedFor.current = { code: preview.code, subtotal };
+    rememberCode(preview.code);
+  };
+
+  // Checks the code again whenever the cart it was checked against changes: it may now
+  // take off more, or less, or no longer apply. Each cart is asked about once, so a cart
+  // the server sees differently cannot keep this asking.
+  const couponCode = coupon?.code;
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setCoupon(null);
+      checkedFor.current = null;
+      return;
+    }
+    if (items.length === 0) return;
+    const code = couponCode ?? rememberedCode();
+    if (!code) return;
+    const checked = checkedFor.current;
+    if (checked && checked.code === code && sameAmount(checked.subtotal, subtotal)) return;
+    checkedFor.current = { code, subtotal };
+
+    let superseded = false;
+    let answered = false;
+    previewCoupon(code)
+      .then((preview) => { if (!superseded) setCoupon(preview); })
+      .catch((error) => {
+        if (superseded) return;
+        const reason = serverMessage(error);
+        // Without a reason the server was not reached; the code may still be good
+        if (!reason) return;
+        dropCoupon();
+        toast({ title: `${code} was removed`, description: reason });
+      })
+      .finally(() => { answered = true; });
+    return () => {
+      superseded = true;
+      // An answer that will now be ignored does not count as having asked
+      if (!answered) checkedFor.current = null;
+    };
+  }, [isAuthenticated, items.length, subtotal, couponCode, dropCoupon, toast]);
+
   const confirmCheckout = async () => {
     if (!isAuthenticated) {
       navigate("/login?returnTo=/cart");
@@ -84,11 +164,18 @@ const Cart = () => {
       return;
     }
     setCheckoutLoading(true);
-    await placeOrder({ mode: "delivery", addressId: selectedAddressId }, {
+    await placeOrder({
+      mode: "delivery",
+      addressId: selectedAddressId,
+      couponCode: coupon?.code,
+      gift: isGift,
+      giftMessage: isGift ? giftMessage : undefined,
+    }, {
       onOpen: () => setCheckoutOpen(false),
       onDismiss: () => { setCheckoutLoading(false); setCheckoutOpen(true); },
       onVerifying: () => setVerifyingPayment(true),
       onSuccess: () => {
+        rememberCode(null);
         toast({ title: "Order placed!", description: "Thank you for your purchase." });
         navigate("/profile");
       },
@@ -96,6 +183,10 @@ const Cart = () => {
         setVerifyingPayment(false);
         setCheckoutLoading(false);
         toast({ title: msg, variant: "destructive" });
+        // The order is refused when its code no longer holds. Ask again, so the cart stops showing a discount that is gone.
+        if (coupon) {
+          previewCoupon(coupon.code).catch((error) => { if (serverMessage(error)) dropCoupon(); });
+        }
       },
     });
   };
@@ -242,17 +333,28 @@ const Cart = () => {
               <div className="space-y-3 text-sm font-body">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>{"\u20B9"}{subtotal.toLocaleString("en-IN")}</span>
+                  <span>{rupees(subtotal)}</span>
                 </div>
+                {discount > 0 && coupon && (
+                  <div className="flex justify-between gap-3">
+                    <span className="min-w-0 break-words text-muted-foreground">Discount ({coupon.code})</span>
+                    <span className="flex-shrink-0 text-accent font-medium">&minus;{rupees(discount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
                   <span className="text-accent font-medium">Free</span>
                 </div>
                 <div className="border-t border-border pt-4 mt-4 flex justify-between font-medium text-base">
                   <span>Total</span>
-                  <span>{"\u20B9"}{total.toLocaleString("en-IN")}</span>
+                  <span>{rupees(deliveryTotal)}</span>
                 </div>
               </div>
+              {isAuthenticated && (
+                <div className="mt-5">
+                  <CouponBox applied={coupon} onApplied={applyCoupon} onRemoved={dropCoupon} />
+                </div>
+              )}
               <Button
                 onClick={() => openCheckout()}
                 className="w-full mt-6 h-12 rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium"
@@ -261,7 +363,7 @@ const Cart = () => {
               </Button>
               {!isAuthenticated && (
                 <p className="text-[11px] text-muted-foreground text-center mt-3 font-body">
-                  Choose in-store checkout or sign in for delivery
+                  Choose in-store checkout or sign in for delivery. Discount codes apply to delivery orders.
                 </p>
               )}
             </div>
@@ -270,7 +372,8 @@ const Cart = () => {
       </div>
 
       <Dialog open={checkoutOpen} onOpenChange={(o) => { setCheckoutOpen(o); if (!o) setCheckoutLoading(false); }}>
-        <DialogContent className="max-w-md">
+        {/* Scrolls inside itself on a short screen; data-lenis-prevent leaves the wheel to the dialog */}
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" data-lenis-prevent>
           <DialogHeader>
             <DialogTitle className="font-display text-xl tracking-wider">Checkout</DialogTitle>
           </DialogHeader>
@@ -379,10 +482,62 @@ const Cart = () => {
                     + Add new address
                   </button>
 
+                  <div className="rounded-xl border border-border p-4">
+                    <div className="flex items-start gap-3">
+                      <Checkbox
+                        id="gift-order"
+                        checked={isGift}
+                        onCheckedChange={(checked) => setIsGift(checked === true)}
+                        className="mt-0.5"
+                      />
+                      <label htmlFor="gift-order" className="min-w-0 cursor-pointer">
+                        <span className="flex items-center gap-1.5 text-sm font-body font-medium">
+                          <Gift size={14} strokeWidth={1.5} /> This order is a gift
+                        </span>
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground font-body leading-relaxed">
+                          We leave the prices out of the parcel. No extra charge.
+                        </span>
+                      </label>
+                    </div>
+                    {isGift && (
+                      <div className="mt-3">
+                        <label htmlFor="gift-note" className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                          Note for the recipient (optional)
+                        </label>
+                        <Textarea
+                          id="gift-note"
+                          value={giftMessage}
+                          onChange={(e) => setGiftMessage(e.target.value.slice(0, GIFT_NOTE_LIMIT))}
+                          rows={3}
+                          maxLength={GIFT_NOTE_LIMIT}
+                          placeholder="A few words to go in the parcel with your gift."
+                          className="mt-1.5 resize-none font-body text-sm placeholder:text-muted-foreground/45"
+                        />
+                        <p className="mt-1 text-right text-[10px] text-muted-foreground font-body">
+                          {giftMessage.length}/{GIFT_NOTE_LIMIT}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="pt-3 space-y-3">
-                    <div className="flex justify-between text-sm text-muted-foreground font-body border-t border-border pt-4">
-                      <span>Total</span>
-                      <span className="text-foreground font-medium">{"\u20B9"}{total.toLocaleString("en-IN")}</span>
+                    <div className="space-y-1.5 border-t border-border pt-4 text-sm text-muted-foreground font-body">
+                      {discount > 0 && coupon && (
+                        <>
+                          <div className="flex justify-between">
+                            <span>Subtotal</span>
+                            <span>{rupees(subtotal)}</span>
+                          </div>
+                          <div className="flex justify-between gap-3">
+                            <span className="min-w-0 break-words">Discount ({coupon.code})</span>
+                            <span className="flex-shrink-0">&minus;{rupees(discount)}</span>
+                          </div>
+                        </>
+                      )}
+                      <div className="flex justify-between">
+                        <span>Total</span>
+                        <span className="text-foreground font-medium">{rupees(deliveryTotal)}</span>
+                      </div>
                     </div>
                     <Button
                       onClick={confirmCheckout}
@@ -390,7 +545,7 @@ const Cart = () => {
                       className="w-full rounded-full uppercase tracking-[0.15em] text-[11px] h-12 font-body font-medium gap-2"
                     >
                       {checkoutLoading ? "Opening payment\u2026" : (
-                        <><span>Pay {"\u20B9"}{total.toLocaleString("en-IN")}</span><ChevronRight size={14} /></>
+                        <><span>Pay {rupees(deliveryTotal)}</span><ChevronRight size={14} /></>
                       )}
                     </Button>
                   </div>
@@ -448,15 +603,20 @@ const Cart = () => {
                 <div className="space-y-3 border-t border-border pt-4">
                   <div className="flex justify-between text-sm text-muted-foreground font-body">
                     <span>Total</span>
-                    <span className="text-foreground font-medium">{"\u20B9"}{total.toLocaleString("en-IN")}</span>
+                    <span className="text-foreground font-medium">{rupees(subtotal)}</span>
                   </div>
+                  {discount > 0 && coupon && (
+                    <p className="text-[11px] text-muted-foreground font-body">
+                      {coupon.code} applies to delivery orders. An in-store purchase is charged in full.
+                    </p>
+                  )}
                   <Button
                     onClick={confirmInStoreCheckout}
                     disabled={checkoutLoading}
                     className="w-full rounded-full uppercase tracking-[0.15em] text-[11px] h-12 font-body font-medium gap-2"
                   >
                     {checkoutLoading ? "Opening payment\u2026" : (
-                      <><span>Pay in-store {"\u20B9"}{total.toLocaleString("en-IN")}</span><ChevronRight size={14} /></>
+                      <><span>Pay in-store {rupees(subtotal)}</span><ChevronRight size={14} /></>
                     )}
                   </Button>
                 </div>

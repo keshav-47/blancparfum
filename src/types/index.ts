@@ -102,7 +102,20 @@ export interface Order {
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
   fulfillmentType?: "delivery" | "in_store";
   items: OrderItem[];
+  /** The items before a discount code. total = subtotal - discount. */
+  subtotal?: number;
+  discount?: number;
+  couponCode?: string | null;
   total: number;
+  /** A payment was received and has not been given back. */
+  paid?: boolean;
+  /** A gift is packed without prices, with the customer's note. */
+  gift?: boolean;
+  giftMessage?: string | null;
+  /** Set once the payment has been refunded. refundedAt is an ISO-8601 instant. */
+  refundedAmount?: number | null;
+  refundedAt?: string | null;
+  cancelReason?: string | null;
   customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
@@ -140,6 +153,80 @@ export interface Address {
   zip: string;
   country: string;
   isDefault: boolean;
+}
+
+/** A discount code as the admin panel shows it. Every limit is null when it was left empty. Times are ISO-8601 instants. */
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string | null;
+  type: "percent" | "amount";
+  /** A percentage, or rupees. */
+  value: number;
+  /** The most a percentage code takes off, in rupees. */
+  maxDiscount: number | null;
+  minOrderAmount: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  /** Paid orders in all. */
+  usageLimit: number | null;
+  /** Paid orders per customer. */
+  perCustomerLimit: number | null;
+  firstOrderOnly: boolean;
+  active: boolean;
+  timesUsed: number;
+  /** Rupees taken off orders in all. */
+  discountGiven: number;
+  createdAt: string;
+}
+
+/** What a code would take off the signed-in customer's cart as it is now. */
+export interface CouponPreview {
+  code: string;
+  description: string | null;
+  subtotal: number;
+  discount: number;
+  total: number;
+}
+
+/** A review as the storefront shows it. */
+export interface PublicReview {
+  reviewerName: string;
+  rating: number;
+  body: string | null;
+  writtenAt: string;
+}
+
+export interface ProductReviews {
+  /** 0 while there are no published reviews. */
+  average: number;
+  count: number;
+  reviews: PublicReview[];
+}
+
+export type ReviewStatus = "pending" | "published" | "hidden";
+
+/** A perfume the signed-in customer may review because it was delivered to them. rating and status are null until they write one. */
+export interface MyReview {
+  productId: string;
+  productName: string;
+  rating: number | null;
+  body: string | null;
+  status: ReviewStatus | null;
+}
+
+export interface AdminReview {
+  id: string;
+  productId: string;
+  productName: string;
+  customerName: string | null;
+  customerEmail: string | null;
+  /** The name the storefront shows, such as "Asha R." */
+  reviewerName: string;
+  rating: number;
+  body: string | null;
+  status: ReviewStatus;
+  writtenAt: string;
 }
 
 export interface CustomRequest {

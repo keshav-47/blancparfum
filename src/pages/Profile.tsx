@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { User, MapPin, Clock, Sparkles, LogOut, Plus, Pencil, Trash2 } from "lucide-react";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { format } from "date-fns";
+import { User, MapPin, Clock, Sparkles, LogOut, Plus, Pencil, Trash2, Gift, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
 import AddressForm, { emptyAddress } from "@/components/AddressForm";
 import OrderTracking from "@/components/orders/OrderTracking";
+import MyReviews from "@/components/reviews/MyReviews";
 import { ProfileSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { fetchOrders, updateProfile, addAddress, updateAddress, deleteAddress } from "@/store/slices/userSlice";
@@ -19,12 +21,22 @@ import { fetchCustomRequests } from "@/store/slices/customRequestsSlice";
 import { logoutUser, updateAuthUser } from "@/store/slices/authSlice";
 import { useToast } from "@/hooks/use-toast";
 import { useEnsureProfile } from "@/hooks/useEnsureProfile";
+import { rupees } from "@/lib/money";
 import type { Address } from "@/types";
+
+const TABS = ["orders", "addresses", "reviews", "custom"] as const;
+type ProfileTab = (typeof TABS)[number];
 
 const Profile = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // The open tab lives in the address, so an email can link straight to "your reviews"
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const tab: ProfileTab = TABS.includes(requestedTab as ProfileTab) ? (requestedTab as ProfileTab) : "orders";
+  const openTab = (value: string) => setSearchParams(value === "orders" ? {} : { tab: value }, { replace: true });
 
   const { isAuthenticated, sessionChecked, user: authUser } = useAppSelector((s) => s.auth);
   const { profile, orders, loading: userLoading } = useAppSelector((s) => s.user);
@@ -95,8 +107,11 @@ const Profile = () => {
   // Wait for the session check before sending anyone to sign in: a remembered
   // user whose session only needs renewing is still signed in.
   useEffect(() => {
-    if (sessionChecked && !isAuthenticated) navigate("/login");
-  }, [sessionChecked, isAuthenticated, navigate]);
+    if (sessionChecked && !isAuthenticated) {
+      // Someone who followed a link to a tab comes back to that tab once signed in
+      navigate(tab === "orders" ? "/login" : `/login?returnTo=${encodeURIComponent(`/profile?tab=${tab}`)}`);
+    }
+  }, [sessionChecked, isAuthenticated, navigate, tab]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -203,19 +218,20 @@ const Profile = () => {
             </Button>
           </div>
 
-          <Tabs defaultValue="orders">
+          <Tabs value={tab} onValueChange={openTab}>
             <TabsList className="bg-transparent border-b border-border rounded-none w-full justify-start gap-4 sm:gap-8 px-0 h-auto overflow-x-auto scrollbar-hide">
               {[
                 { value: "orders", label: "Orders", icon: Clock },
                 { value: "addresses", label: "Addresses", icon: MapPin },
+                { value: "reviews", label: "Reviews", icon: Star },
                 { value: "custom", label: "Custom Requests", icon: Sparkles },
-              ].map((tab) => (
+              ].map((item) => (
                 <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
+                  key={item.value}
+                  value={item.value}
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-[11px] uppercase tracking-[0.15em] px-0 pb-3 flex items-center gap-1.5 sm:gap-2 font-body font-medium whitespace-nowrap flex-shrink-0"
                 >
-                  <tab.icon size={14} strokeWidth={1.5} /> {tab.label}
+                  <item.icon size={14} strokeWidth={1.5} /> {item.label}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -237,27 +253,80 @@ const Profile = () => {
                           </p>
                           <p className="text-sm text-muted-foreground font-body">{order.date}</p>
                         </div>
-                        <span className={`text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full flex-shrink-0 ${
-                          order.status === "delivered"
-                            ? "bg-green-50 text-green-700"
-                            : order.status === "shipped"
-                              ? "bg-blue-50 text-blue-700"
-                              : "bg-secondary text-muted-foreground"
-                        }`}>
-                          {order.status}
-                        </span>
+                        <div className="flex flex-shrink-0 flex-wrap items-center gap-1.5">
+                          {order.refundedAmount != null && (
+                            <span className="text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full bg-secondary text-muted-foreground">
+                              Refunded
+                            </span>
+                          )}
+                          <span className={`text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full ${
+                            order.status === "delivered"
+                              ? "bg-green-50 text-green-700"
+                              : order.status === "shipped"
+                                ? "bg-blue-50 text-blue-700"
+                                : order.status === "cancelled"
+                                  ? "bg-red-50 text-red-700"
+                                  : "bg-secondary text-muted-foreground"
+                          }`}>
+                            {order.status}
+                          </span>
+                        </div>
                       </div>
                       {order.items.map((item, i) => (
                         <div key={i} className="flex justify-between gap-2 text-sm py-1 font-body">
                           <span className="text-muted-foreground min-w-0 break-words">{item.name} ({item.size}ml) &times; {item.quantity}</span>
-                          <span className="flex-shrink-0">{"\u20B9"}{item.price.toLocaleString("en-IN")}</span>
+                          <span className="flex-shrink-0">{rupees(item.price * item.quantity)}</span>
                         </div>
                       ))}
-                      <div className="border-t border-border mt-3 pt-3 flex justify-between font-medium font-body">
-                        <span>Total</span>
-                        <span>{"\u20B9"}{order.total.toLocaleString("en-IN")}</span>
+                      <div className="border-t border-border mt-3 pt-3 space-y-1 font-body">
+                        {(order.discount ?? 0) > 0 && (
+                          <>
+                            <div className="flex justify-between text-sm text-muted-foreground">
+                              <span>Subtotal</span>
+                              <span>{rupees(order.subtotal ?? order.total + (order.discount ?? 0))}</span>
+                            </div>
+                            <div className="flex justify-between gap-3 text-sm text-muted-foreground">
+                              <span className="min-w-0 break-words">Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
+                              <span className="flex-shrink-0">&minus;{rupees(order.discount ?? 0)}</span>
+                            </div>
+                          </>
+                        )}
+                        <div className="flex justify-between font-medium">
+                          <span>Total</span>
+                          <span>{rupees(order.total)}</span>
+                        </div>
                       </div>
+                      {order.gift && (
+                        <p className="mt-3 flex items-start gap-2 text-[12px] text-muted-foreground font-body">
+                          <Gift size={14} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" />
+                          <span className="min-w-0 break-words">
+                            Sent as a gift, without prices in the parcel
+                            {order.giftMessage ? <>, with your note: <em className="whitespace-pre-line">&ldquo;{order.giftMessage}&rdquo;</em></> : "."}
+                          </span>
+                        </p>
+                      )}
+                      {(order.refundedAmount != null || (order.status === "cancelled" && order.cancelReason)) && (
+                        <div className="mt-3 rounded-lg bg-secondary/40 p-4 text-[12px] font-body">
+                          {order.refundedAmount != null && (
+                            <p>
+                              <span className="font-medium">{rupees(order.refundedAmount)} refunded</span>
+                              {order.refundedAt ? ` on ${format(new Date(order.refundedAt), "d MMM yyyy")}` : ""}.{" "}
+                              <span className="text-muted-foreground">It usually reaches the payment method you used within 7&ndash;10 business days.</span>
+                            </p>
+                          )}
+                          {order.cancelReason && <p className={`text-muted-foreground ${order.refundedAmount != null ? "mt-1.5" : ""}`}>{order.cancelReason}</p>}
+                        </div>
+                      )}
                       <OrderTracking order={order} />
+                      {order.status === "delivered" && (
+                        <button
+                          type="button"
+                          onClick={() => openTab("reviews")}
+                          className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                          <Star size={13} strokeWidth={1.5} /> Review what you received
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -304,6 +373,11 @@ const Profile = () => {
                   </Button>
                 </>
               )}
+            </TabsContent>
+
+            {/* Reviews: loaded when the tab is opened */}
+            <TabsContent value="reviews" className="pt-8">
+              <MyReviews />
             </TabsContent>
 
             {/* Custom Requests */}

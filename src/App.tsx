@@ -92,6 +92,8 @@ const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
 const AdminCollections = lazy(() => import("./pages/admin/Collections"));
 const AdminOrders = lazy(() => import("./pages/admin/Orders"));
+const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
+const AdminReviews = lazy(() => import("./pages/admin/Reviews"));
 const AdminCustomRequests = lazy(() => import("./pages/admin/CustomRequests"));
 
 const queryClient = new QueryClient({
@@ -151,6 +153,8 @@ const App = () => (
                   <Route path="/admin/products" element={route(<AdminProducts />, <PageSkeleton />)} />
                   <Route path="/admin/collections" element={route(<AdminCollections />, <PageSkeleton />)} />
                   <Route path="/admin/orders" element={route(<AdminOrders />, <PageSkeleton />)} />
+                  <Route path="/admin/coupons" element={route(<AdminCoupons />, <PageSkeleton />)} />
+                  <Route path="/admin/reviews" element={route(<AdminReviews />, <PageSkeleton />)} />
                   <Route path="/admin/custom-requests" element={route(<AdminCustomRequests />, <PageSkeleton />)} />
                 </Route>
               </Route>

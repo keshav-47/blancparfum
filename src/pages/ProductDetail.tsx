@@ -11,7 +11,11 @@ import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { addItemToCart } from "@/store/slices/cartSlice";
 import { toast } from "@/hooks/use-toast";
 import apiClient from "@/api/apiClient";
-import type { Product } from "@/types";
+import { fetchProductReviews } from "@/api/reviewApi";
+import ProductReviews from "@/components/reviews/ProductReviews";
+import { Stars } from "@/components/reviews/Stars";
+import { averageLabel, reviewCountLabel } from "@/lib/reviews";
+import type { Product, ProductReviews as Reviews } from "@/types";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -23,6 +27,8 @@ const ProductDetail = () => {
   const [selectedSize, setSelectedSize] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
+  // null while loading, and when the reviews could not be loaded: the page works without them
+  const [reviews, setReviews] = useState<Reviews | null>(null);
 
   // Fetch full product details from API
   useEffect(() => {
@@ -33,6 +39,18 @@ const ProductDetail = () => {
       .catch(() => setProduct(null))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // The address may hold the perfume's name rather than its id, so the reviews wait for the perfume
+  const productId = product?.id;
+  useEffect(() => {
+    setReviews(null);
+    if (!productId) return;
+    let left = false;
+    fetchProductReviews(productId)
+      .then((loaded) => { if (!left) setReviews(loaded); })
+      .catch(() => { /* shown as "no reviews yet" */ });
+    return () => { left = true; };
+  }, [productId]);
 
   // Related products from the card list (lightweight)
   const related = product
@@ -101,6 +119,10 @@ const ProductDetail = () => {
             "availability": "https://schema.org/InStock",
             "offerCount": product.sizes.length,
           },
+          // Only once real customers have reviewed it: search engines show these stars
+          ...(reviews && reviews.count > 0
+            ? { "aggregateRating": { "@type": "AggregateRating", "ratingValue": reviews.average, "reviewCount": reviews.count } }
+            : {}),
         }}
       />
 
@@ -156,6 +178,12 @@ const ProductDetail = () => {
                 Extrait de Parfum
               </p>
               <h1 className="font-display text-4xl md:text-5xl font-semibold mb-2">{product.name}</h1>
+              {reviews && reviews.count > 0 && (
+                <a href="#reviews" className="mb-3 inline-flex items-center gap-2 font-body text-[12px] text-muted-foreground transition-colors hover:text-foreground">
+                  <Stars rating={reviews.average} />
+                  <span>{averageLabel(reviews.average)} · {reviewCountLabel(reviews.count)}</span>
+                </a>
+              )}
               <p className="text-sm text-muted-foreground font-body mb-8">{product.tagline}</p>
               <p className="font-body text-2xl font-semibold mb-10">
                 {"\u20B9"}{currentSize.price.toLocaleString("en-IN")}
@@ -270,6 +298,8 @@ const ProductDetail = () => {
             </div>
           </motion.div>
         </div>
+
+        <ProductReviews productId={product.id} reviews={reviews} />
 
         {/* Related */}
         {related.length > 0 && (

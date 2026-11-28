@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
-import { Mail, Phone, User, Package, ChevronRight, ArrowLeft, Search, X } from "lucide-react";
+import { Mail, Phone, User, Package, ChevronRight, ArrowLeft, Gift, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,11 +11,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchAdminOrders, updateOrderStatus, sendCustomEmail } from "@/store/slices/adminSlice";
 import { useToast } from "@/hooks/use-toast";
+import OrderCancellation from "@/components/admin/OrderCancellation";
 import OrderDelivery from "@/components/admin/OrderDelivery";
 import { shipmentStatusLabel } from "@/lib/delivery";
+import { rupees } from "@/lib/money";
 import type { Order } from "@/types";
 
 const statuses: Order["status"][] = ["pending", "processing", "shipped", "delivered", "cancelled"];
+// Cancelling is not one of these: it asks about the refund and the stock first, in its own card
+const statusesSetByHand: Order["status"][] = ["pending", "processing", "shipped", "delivered"];
+const refundedBadge = "bg-zinc-500/15 text-zinc-700 border-zinc-500/30";
 
 const statusColor: Record<Order["status"], string> = {
   pending: "bg-yellow-600/20 text-yellow-700 border-yellow-600/30",
@@ -102,12 +107,33 @@ const AdminOrders = () => {
             <h1 className="font-display text-2xl tracking-wider">Order #{o.id.substring(0, 8).toUpperCase()}</h1>
             <p className="text-sm text-muted-foreground font-body mt-1">{format(new Date(o.date), "dd MMMM yyyy")}</p>
           </div>
-          <Badge variant="outline" className={`text-xs uppercase px-4 py-1.5 ${statusColor[o.status]}`}>{o.status}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {o.refundedAmount != null && (
+              <Badge variant="outline" className={`text-xs uppercase px-4 py-1.5 ${refundedBadge}`}>Refunded</Badge>
+            )}
+            <Badge variant="outline" className={`text-xs uppercase px-4 py-1.5 ${statusColor[o.status]}`}>{o.status}</Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: Items + Total */}
           <div className="lg:col-span-2 space-y-6">
+            {/* The person packing the parcel must not miss this */}
+            {o.gift && (
+              <div className="rounded-xl border border-amber-600/30 bg-amber-500/10 p-5">
+                <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] font-body font-semibold text-amber-800">
+                  <Gift size={14} /> Gift order
+                </p>
+                <p className="mt-2 text-sm font-body">Pack it without prices or an invoice in the parcel.</p>
+                {o.giftMessage && (
+                  <p className="mt-2 text-sm font-body">
+                    <span className="text-muted-foreground">Note to include:</span>{" "}
+                    <span className="whitespace-pre-line italic">&ldquo;{o.giftMessage}&rdquo;</span>
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Items */}
             <div className="rounded-xl border border-border p-5">
               <h3 className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-body font-medium mb-4 flex items-center gap-2">
@@ -124,34 +150,52 @@ const AdminOrders = () => {
                   </div>
                 ))}
               </div>
-              <div className="border-t border-border mt-4 pt-4 flex justify-between">
-                <p className="text-sm font-body font-semibold">Total</p>
-                <p className="text-sm font-body font-semibold">₹{o.total.toLocaleString("en-IN")}</p>
+              <div className="border-t border-border mt-4 pt-4 space-y-1.5">
+                {(o.discount ?? 0) > 0 && (
+                  <>
+                    <div className="flex justify-between text-sm font-body text-muted-foreground">
+                      <p>Subtotal</p>
+                      <p>{rupees(o.subtotal ?? o.total + (o.discount ?? 0))}</p>
+                    </div>
+                    <div className="flex justify-between gap-3 text-sm font-body text-muted-foreground">
+                      <p className="min-w-0 break-words">Discount{o.couponCode ? ` (${o.couponCode})` : ""}</p>
+                      <p className="flex-shrink-0">&minus;{rupees(o.discount ?? 0)}</p>
+                    </div>
+                  </>
+                )}
+                <div className="flex justify-between">
+                  <p className="text-sm font-body font-semibold">Total</p>
+                  <p className="text-sm font-body font-semibold">{rupees(o.total)}</p>
+                </div>
               </div>
             </div>
 
             <OrderDelivery key={o.id} order={o} onChanged={() => dispatch(fetchAdminOrders())} />
 
-            {/* Status update */}
-            <div className="rounded-xl border border-border p-5">
-              <h3 className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-body font-medium mb-4">Update Status</h3>
-              <div className="flex gap-2 flex-wrap">
-                {statuses.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => handleStatusChange(o.id, s)}
-                    disabled={o.status === s}
-                    className={`text-[11px] uppercase tracking-[0.1em] font-body font-medium px-4 py-2 rounded-full border transition-all ${
-                      o.status === s
-                        ? "bg-foreground text-background border-foreground"
-                        : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
+            {/* Status update: a delivered or cancelled order stays as it is, so there is nothing to offer */}
+            {o.status !== "cancelled" && o.status !== "delivered" && (
+              <div className="rounded-xl border border-border p-5">
+                <h3 className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-body font-medium mb-4">Update Status</h3>
+                <div className="flex gap-2 flex-wrap">
+                  {statusesSetByHand.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => handleStatusChange(o.id, s)}
+                      disabled={o.status === s}
+                      className={`text-[11px] uppercase tracking-[0.1em] font-body font-medium px-4 py-2 rounded-full border transition-all ${
+                        o.status === s
+                          ? "bg-foreground text-background border-foreground"
+                          : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+
+            <OrderCancellation key={`cancel-${o.id}`} order={o} />
           </div>
 
           {/* Right: Customer info + Actions */}
@@ -208,6 +252,10 @@ const AdminOrders = () => {
                 <div className="flex justify-between"><span className="text-muted-foreground">Full ID</span><span className="font-mono text-[10px] break-all">{o.id}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Date</span><span>{format(new Date(o.date), "dd MMM yyyy")}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Items</span><span>{o.items.reduce((s, i) => s + i.quantity, 0)}</span></div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Payment</span>
+                  <span>{o.refundedAmount != null ? "Refunded" : o.paid ? "Paid" : "Not paid"}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -287,6 +335,14 @@ const AdminOrders = () => {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-mono text-xs text-muted-foreground">#{o.id.substring(0, 8).toUpperCase()}</span>
                   <Badge variant="outline" className={`text-[10px] uppercase ${statusColor[o.status]}`}>{o.status}</Badge>
+                  {o.refundedAmount != null && (
+                    <Badge variant="outline" className={`text-[10px] uppercase ${refundedBadge}`}>Refunded</Badge>
+                  )}
+                  {o.gift && (
+                    <Badge variant="outline" className="gap-1 text-[10px] uppercase bg-amber-500/10 text-amber-800 border-amber-600/30">
+                      <Gift size={10} /> Gift
+                    </Badge>
+                  )}
                 </div>
                 <p className="text-sm font-body font-medium mt-1">{o.customerName || "—"}</p>
                 {o.customerEmail && <p className="text-[11px] text-muted-foreground font-body">{o.customerEmail}</p>}
@@ -297,7 +353,7 @@ const AdminOrders = () => {
                 )}
               </div>
               <div className="text-right flex-shrink-0">
-                <p className="text-sm font-body font-semibold">₹{o.total.toLocaleString("en-IN")}</p>
+                <p className="text-sm font-body font-semibold">{rupees(o.total)}</p>
                 <p className="text-[11px] text-muted-foreground font-body">{format(new Date(o.date), "dd MMM yyyy")}</p>
               </div>
             </div>
