@@ -3,6 +3,7 @@ import { ArrowLeft, MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import MessageBubble from "@/components/admin/whatsapp/MessageBubble";
+import PicturePicker, { type PickedPicture } from "@/components/admin/whatsapp/PicturePicker";
 import { fetchConversations, openConversation, sendReply, serverMessage } from "@/api/whatsappApi";
 import { messageTime, timeLeftToAnswer } from "@/lib/whatsapp";
 import { useToast } from "@/hooks/use-toast";
@@ -29,6 +30,7 @@ const Inbox = ({ phone, onOpen, onRead }: Props) => {
   const [thread, setThread] = useState<WhatsAppThread | null>(null);
   const [threadFailed, setThreadFailed] = useState(false);
   const [reply, setReply] = useState("");
+  const [picture, setPicture] = useState<PickedPicture | null>(null);
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
@@ -47,6 +49,7 @@ const Inbox = ({ phone, onOpen, onRead }: Props) => {
     setThread(null);
     setThreadFailed(false);
     setReply("");
+    setPicture(null);
     if (!phone) return;
 
     let cancelled = false;
@@ -71,12 +74,13 @@ const Inbox = ({ phone, onOpen, onRead }: Props) => {
 
   const send = async () => {
     const text = reply.trim();
-    if (!thread || !text) return;
+    if (!thread || (!text && !picture)) return;
     setSending(true);
     try {
-      const sent = await sendReply(thread.phone, text);
+      const sent = await sendReply(thread.phone, text, picture);
       setThread((open) => (open && open.phone === thread.phone ? { ...open, messages: [...open.messages, sent] } : open));
       setReply("");
+      setPicture(null);
     } catch (error) {
       toast({ title: serverMessage(error) ?? "The reply could not be sent. Please try again.", variant: "destructive" });
     } finally {
@@ -177,16 +181,17 @@ const Inbox = ({ phone, onOpen, onRead }: Props) => {
         {timeLeft ? (
           <>
             <div className="flex items-end gap-2">
+              <PicturePicker picture={picture} onChange={setPicture} disabled={sending} label="Add a picture to your reply" />
               <Textarea
                 value={reply}
                 onChange={(e) => setReply(e.target.value.slice(0, LONGEST_REPLY))}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }}
                 rows={2}
-                placeholder="Write a reply"
+                placeholder={picture ? "Add a line under the picture, or send it as it is" : "Write a reply"}
                 aria-label="Your reply"
                 className="min-h-0 flex-1 resize-none font-body text-sm placeholder:text-muted-foreground/50"
               />
-              <Button onClick={send} disabled={sending || !reply.trim()} className="h-10 gap-2 rounded-full px-5 text-[11px] uppercase tracking-[0.13em] font-body font-medium">
+              <Button onClick={send} disabled={sending || (!reply.trim() && !picture)} className="h-10 gap-2 rounded-full px-5 text-[11px] uppercase tracking-[0.13em] font-body font-medium">
                 <Send size={13} /> {sending ? "Sending" : "Send"}
               </Button>
             </div>

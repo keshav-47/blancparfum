@@ -227,13 +227,24 @@ export interface WhatsAppTemplateForm {
   whyNotUsable: string | null;
 }
 
+/** A picture the store handed to WhatsApp, ready to go with a message. */
+export interface WhatsAppPicture {
+  /** The id WhatsApp gave it, good for 30 days. */
+  id: string;
+  /** "image/jpeg" or "image/png". */
+  type: string;
+}
+
 export interface WhatsAppPromotionRequest {
   name: string;
   templateName: string;
   language: string | null;
   audience: "EVERYONE" | "BUYERS";
   values: string[];
+  /** The web address of the picture on top. An uploaded picture, named by pictureId, is the better way. */
   picture: string | null;
+  pictureId: string | null;
+  pictureType: string | null;
   heading: string | null;
   linkEnding: string | null;
   code: string | null;

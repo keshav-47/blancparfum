@@ -24,7 +24,16 @@ import {
   sendPromotion,
   serverMessage,
 } from "@/api/whatsappApi";
-import { blankLabels, filledIn, messageTime, templatePurpose, templateTitle } from "@/lib/whatsapp";
+import PicturePicker, { type PickedPicture } from "@/components/admin/whatsapp/PicturePicker";
+import {
+  blankLabels,
+  filledIn,
+  isPictureTwin,
+  messageTime,
+  pictureTwinOf,
+  templatePurpose,
+  templateTitle,
+} from "@/lib/whatsapp";
 import { rupees } from "@/lib/money";
 import { useToast } from "@/hooks/use-toast";
 import type {
@@ -46,7 +55,6 @@ interface Fields {
   name: string;
   audience: WhatsAppPromotionRequest["audience"];
   values: string[];
-  picture: string;
   heading: string;
   linkEnding: string;
   code: string;
@@ -57,7 +65,6 @@ const startingFields = (form: WhatsAppTemplateForm | null): Fields => ({
   audience: "EVERYONE",
   // By custom the first blank greets the customer by name
   values: Array.from({ length: form?.blanks ?? 0 }, (_, i) => (i === 0 ? "{name}" : "")),
-  picture: "",
   heading: "",
   linkEnding: form?.linkButton != null ? "shop" : "",
   code: "",
@@ -81,6 +88,7 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
 
   const [templateKey, setTemplateKey] = useState("");
   const [fields, setFields] = useState<Fields>(startingFields(null));
+  const [picture, setPicture] = useState<PickedPicture | null>(null);
   const [preview, setPreview] = useState<WhatsAppPromotionPreview | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -89,7 +97,11 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
 
   const usable = useMemo(() => (templates ?? []).filter((form) => !form.whyNotUsable), [templates]);
   const notUsable = useMemo(() => (templates ?? []).filter((form) => form.whyNotUsable), [templates]);
-  const form = usable.find((candidate) => keyOf(candidate) === templateKey) ?? null;
+  // A store template and its twin with a picture are one kind of message here: adding a picture picks the twin
+  const kinds = useMemo(() => usable.filter((form) => !isPictureTwin(form)), [usable]);
+  const form = kinds.find((candidate) => keyOf(candidate) === templateKey) ?? null;
+  const twin = form ? pictureTwinOf(form, usable) : null;
+  const sentAs = form && picture && twin ? twin : form;
 
   const loadHistory = useCallback(() => {
     fetchPromotions().then(setHistory).catch(() => { /* the list simply stays as it was */ });
@@ -103,7 +115,7 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
     fetchPromotionTemplates()
       .then((loaded) => {
         setTemplates(loaded);
-        const first = loaded.find((candidate) => !candidate.whyNotUsable);
+        const first = loaded.find((candidate) => !candidate.whyNotUsable && !isPictureTwin(candidate));
         if (first) {
           setTemplateKey(keyOf(first));
           setFields(startingFields(first));
@@ -130,11 +142,17 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
   };
   const setValue = (index: number, value: string) =>
     change({ values: fields.values.map((existing, i) => (i === index ? value : existing)) });
+  const changePicture = (chosen: PickedPicture | null) => {
+    setPicture(chosen);
+    setPreview(null);
+    setProblem(null);
+  };
 
   const chooseTemplate = (key: string) => {
-    const chosen = usable.find((candidate) => keyOf(candidate) === key) ?? null;
+    const chosen = kinds.find((candidate) => keyOf(candidate) === key) ?? null;
     setTemplateKey(key);
     setFields({ ...startingFields(chosen), name: fields.name, audience: fields.audience });
+    setPicture(null);
     setPreview(null);
     setProblem(null);
   };
@@ -144,17 +162,20 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
   const labels = form ? blankLabels(form) : [];
 
   const request = (): WhatsAppPromotionRequest | null => {
-    if (!form) return null;
+    if (!sentAs) return null;
+    const opensWithAPicture = sentAs.header === "IMAGE";
     return {
       name: fields.name.trim(),
-      templateName: form.name,
-      language: form.language,
+      templateName: sentAs.name,
+      language: sentAs.language,
       audience: fields.audience,
       values: fields.values.map((value) => value.trim()),
-      picture: form.header === "IMAGE" ? fields.picture.trim() : null,
-      heading: form.header === "TEXT" ? fields.heading.trim() : null,
-      linkEnding: form.linkButton != null ? fields.linkEnding.trim() : null,
-      code: form.codeButton != null ? fields.code.trim() : null,
+      picture: null,
+      pictureId: opensWithAPicture ? picture?.id ?? null : null,
+      pictureType: opensWithAPicture ? picture?.type ?? null : null,
+      heading: sentAs.header === "TEXT" ? fields.heading.trim() : null,
+      linkEnding: sentAs.linkButton != null ? fields.linkEnding.trim() : null,
+      code: sentAs.codeButton != null ? fields.code.trim() : null,
     };
   };
 
@@ -163,6 +184,10 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
     if (!asked) return;
     if (!asked.name) {
       setProblem("Give the promotion a name, so you can find it in the list afterwards.");
+      return;
+    }
+    if (form?.header === "IMAGE" && !picture) {
+      setProblem("This kind of message opens with a picture. Choose one.");
       return;
     }
     setChecking(true);
@@ -185,6 +210,7 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
       const sent = await sendPromotion(asked);
       toast({ title: `Sending to ${sent.recipients} customers`, description: "Watch it arrive in the list below." });
       setFields(startingFields(form));
+      setPicture(null);
       setPreview(null);
       loadHistory();
     } catch (error) {
@@ -237,7 +263,7 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
             <Select value={templateKey} onValueChange={chooseTemplate}>
               <SelectTrigger className="rounded-lg" aria-label="Kind of message"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {usable.map((candidate) => (
+                {kinds.map((candidate) => (
                   <SelectItem key={keyOf(candidate)} value={keyOf(candidate)}>
                     {templateTitle(candidate.name)}{candidate.storeOwn ? "" : ` (${candidate.language})`}
                   </SelectItem>
@@ -259,18 +285,22 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
           </div>
         </div>
 
-        {form.header === "IMAGE" && (
+        {(form.header === "IMAGE" || form.storeOwn) && (
           <div className="space-y-1.5">
-            <Label htmlFor="promotion-picture" className={fieldLabel}>Picture on top</Label>
-            <Input
-              id="promotion-picture"
-              value={fields.picture}
-              onChange={(e) => change({ picture: e.target.value })}
-              placeholder="https://…"
-              inputMode="url"
-              className="rounded-lg"
-            />
-            <p className={hint}>The web address of a JPG or PNG that anyone can open, a product photo for instance.</p>
+            <span className={fieldLabel}>Picture on top{form.header === "IMAGE" ? "" : " (optional)"}</span>
+            {form.header === "IMAGE" || twin ? (
+              <div className="flex items-center gap-3">
+                <PicturePicker picture={picture} onChange={changePicture} look="button" label="Choose a picture" />
+                {picture && <p className={hint}>Goes above the text for every customer.</p>}
+              </div>
+            ) : (
+              <p className={hint}>
+                To add a picture, WhatsApp first has to approve the wording with a picture. Send it for approval from Setup.
+              </p>
+            )}
+            {!picture && (form.header === "IMAGE" || twin) && (
+              <p className={hint}>A JPEG or PNG from this computer: a product photo, a festive card. Large photos are made smaller for you.</p>
+            )}
           </div>
         )}
         {form.header === "TEXT" && (
@@ -417,11 +447,11 @@ const Promotions = ({ connected, onOpenSetup }: Props) => {
         <p className={`${heading} mb-2`}>As the customer sees it</p>
         <div className="rounded-xl bg-[#e7ddd3] p-4">
           <div className="overflow-hidden rounded-lg bg-white text-[#111b21] shadow-sm">
-            {form.header === "IMAGE" && (
-              /^https:\/\/\S+$/.test(fields.picture.trim())
-                ? <img src={fields.picture.trim()} alt="" className="max-h-48 w-full object-cover" />
-                : <div className="flex h-28 items-center justify-center bg-[#f0f2f5] text-[11px] font-body text-[#667781]">Your picture</div>
-            )}
+            {picture
+              ? <img src={picture.preview} alt="" className="max-h-48 w-full object-cover" />
+              : form.header === "IMAGE" && (
+                <div className="flex h-28 items-center justify-center bg-[#f0f2f5] text-[11px] font-body text-[#667781]">Your picture</div>
+              )}
             <div className="px-3 py-2.5">
               {form.headerText && (
                 <p className="mb-1 text-sm font-body font-semibold">{filledIn(form.headerText, [fields.heading])}</p>

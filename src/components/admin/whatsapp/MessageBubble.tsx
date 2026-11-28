@@ -18,7 +18,7 @@ const MessageBubble = ({ message }: { message: WhatsAppMessage }) => {
   const failed = message.status === "failed";
   const kind = messageKindLabel(message.kind);
 
-  // A customer's picture is fetched only when someone asks to see it
+  // A picture is fetched only when someone asks to see it
   const [attachment, setAttachment] = useState<{ url: string; type: string } | null>(null);
   const [fetching, setFetching] = useState(false);
   const [fetchFailed, setFetchFailed] = useState(false);
@@ -54,7 +54,7 @@ const MessageBubble = ({ message }: { message: WhatsAppMessage }) => {
             {attachment ? (
               attachment.type.startsWith("image/") ? (
                 <a href={attachment.url} target="_blank" rel="noopener noreferrer">
-                  <img src={attachment.url} alt="Sent by the customer" className="max-h-72 rounded-lg" />
+                  <img src={attachment.url} alt={fromStore ? "Sent by the store" : "Sent by the customer"} className="max-h-72 rounded-lg bg-white" />
                 </a>
               ) : attachment.type.startsWith("audio/") ? (
                 <audio controls src={attachment.url} className="max-w-full" />
@@ -72,11 +72,11 @@ const MessageBubble = ({ message }: { message: WhatsAppMessage }) => {
                 disabled={fetching}
                 className="inline-flex items-center gap-1.5 text-[12px] underline disabled:opacity-60"
               >
-                <Paperclip size={12} /> {fetching ? "Fetching…" : message.attachmentType?.startsWith("image/") ? "Show the picture" : "Open what they sent"}
+                <Paperclip size={12} /> {fetching ? "Fetching…" : message.attachmentType?.startsWith("image/") ? "Show the picture" : fromStore ? "Open what was sent" : "Open what they sent"}
               </button>
             )}
             {fetchFailed && (
-              <p className="mt-1 text-[11px] opacity-80">Could not fetch it. WhatsApp keeps a customer's files for 30 days.</p>
+              <p className="mt-1 text-[11px] opacity-80">Could not fetch it. WhatsApp keeps pictures and files for 30 days.</p>
             )}
           </div>
         )}

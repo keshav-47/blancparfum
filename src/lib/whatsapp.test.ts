@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   blankLabels,
   filledIn,
+  isPictureTwin,
   messageKindLabel,
+  pictureTwinOf,
   numberForReading,
   templateTitle,
   timeLeftToAnswer,
@@ -55,6 +57,19 @@ describe("a template as the admin fills it in", () => {
   it("labels the store's own templates in the store's words and any other by number", () => {
     expect(blankLabels(form("offer_with_code", 3))).toEqual(["Customer's first name", "Your message", "Discount code"]);
     expect(blankLabels(form("diwali_special", 2))).toEqual(["Blank {{1}}", "Blank {{2}}"]);
+  });
+
+  it("treats a store template and its twin with a picture as one kind of message", () => {
+    const offer = form("offer_with_code", 3);
+    const offerWithPicture = form("offer_with_code_picture", 3);
+    const fromWhatsAppManager = { ...form("diwali_picture", 2), storeOwn: false };
+
+    expect(isPictureTwin(offerWithPicture)).toBe(true);
+    expect(isPictureTwin(offer)).toBe(false);
+    expect(isPictureTwin(fromWhatsAppManager)).toBe(false);
+    expect(pictureTwinOf(offer, [offer, offerWithPicture])).toBe(offerWithPicture);
+    expect(pictureTwinOf(offer, [offer])).toBeNull();
+    expect(blankLabels(offerWithPicture)).toEqual(["Customer's first name", "Your message", "Discount code"]);
   });
 
   it("says a template's name the way a person would", () => {

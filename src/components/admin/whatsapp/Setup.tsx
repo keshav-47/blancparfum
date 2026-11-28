@@ -16,6 +16,7 @@ const settingMeaning: Record<string, string> = {
   WHATSAPP_ENABLED: "Set to true once everything else is filled in",
   WHATSAPP_PHONE_NUMBER_ID: "The \"Phone number ID\" of the store's number, in the app's WhatsApp > API Setup page",
   WHATSAPP_BUSINESS_ACCOUNT_ID: "The \"WhatsApp Business Account ID\", on the same page",
+  WHATSAPP_APP_ID: "The app's own ID, shown at the top of the app's dashboard. Needed only to send the wordings with a picture for approval",
   WHATSAPP_ACCESS_TOKEN: "A permanent token of a system user with the two WhatsApp permissions",
   WHATSAPP_APP_SECRET: "The \"App secret\", in the app's Settings > Basic page",
   WHATSAPP_WEBHOOK_VERIFY_TOKEN: "Any long random text you make up; you type the same text into Meta's webhook form",
@@ -89,7 +90,7 @@ const Setup = ({ state, onReload }: Props) => {
     {
       done: state.canSend && !state.problem,
       title: "The server knows the store's number and may send with it",
-      detail: state.stillNeeded.filter((name) => name !== "WHATSAPP_APP_SECRET" && name !== "WHATSAPP_WEBHOOK_VERIFY_TOKEN").length > 0
+      detail: state.stillNeeded.filter((name) => !["WHATSAPP_APP_SECRET", "WHATSAPP_WEBHOOK_VERIFY_TOKEN", "WHATSAPP_APP_ID"].includes(name)).length > 0
         ? "Some settings are missing on the server; they are listed below."
         : state.problem ?? (state.number ? `Sending as ${state.number}${state.displayName ? `, shown to customers as "${state.displayName}"` : ""}.` : null),
     },

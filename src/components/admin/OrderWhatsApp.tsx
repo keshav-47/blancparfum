@@ -4,6 +4,7 @@ import { MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import MessageBubble from "@/components/admin/whatsapp/MessageBubble";
+import PicturePicker, { type PickedPicture } from "@/components/admin/whatsapp/PicturePicker";
 import { fetchOrderChat, serverMessage, writeAboutOrder } from "@/api/whatsappApi";
 import { timeLeftToAnswer } from "@/lib/whatsapp";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +25,7 @@ const OrderWhatsApp = ({ order }: { order: Order }) => {
   // undefined while loading, null when it could not be loaded
   const [chat, setChat] = useState<WhatsAppOrderChat | null | undefined>(undefined);
   const [note, setNote] = useState("");
+  const [picture, setPicture] = useState<PickedPicture | null>(null);
   const [sending, setSending] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
@@ -38,12 +40,14 @@ const OrderWhatsApp = ({ order }: { order: Order }) => {
 
   const send = async () => {
     const text = note.trim();
-    if (!text) return;
+    // Inside the approved wording the note fills a blank, so it cannot be left empty even with a picture
+    if (!text && !(picture && chat?.sendsAs === "TEXT")) return;
     setSending(true);
     try {
-      const sent = await writeAboutOrder(order.id, text);
+      const sent = await writeAboutOrder(order.id, text, picture);
       setChat((known) => (known ? { ...known, messages: [...known.messages, sent] } : known));
       setNote("");
+      setPicture(null);
       toast({ title: "On its way to the customer" });
       // A moment later WhatsApp has said whether it took the message
       window.setTimeout(load, 2500);
@@ -95,6 +99,7 @@ const OrderWhatsApp = ({ order }: { order: Order }) => {
             {chat.sendsAs ? (
               <>
                 <div className="flex items-end gap-2">
+                  <PicturePicker picture={picture} onChange={setPicture} disabled={sending} label="Add a picture to this message" />
                   <Textarea
                     value={note}
                     onChange={(e) => setNote(e.target.value.slice(0, longest))}
@@ -103,7 +108,7 @@ const OrderWhatsApp = ({ order }: { order: Order }) => {
                     aria-label="Message about this order"
                     className="min-h-0 flex-1 resize-none font-body text-sm placeholder:text-muted-foreground/50"
                   />
-                  <Button onClick={send} disabled={sending || !note.trim()} className="h-10 gap-2 rounded-full px-5 text-[11px] uppercase tracking-[0.13em] font-body font-medium">
+                  <Button onClick={send} disabled={sending || (!note.trim() && !(picture && chat.sendsAs === "TEXT"))} className="h-10 gap-2 rounded-full px-5 text-[11px] uppercase tracking-[0.13em] font-body font-medium">
                     <Send size={13} /> {sending ? "Sending" : "Send"}
                   </Button>
                 </div>
@@ -112,6 +117,11 @@ const OrderWhatsApp = ({ order }: { order: Order }) => {
                     ? `Goes out as you write it, free of charge: this customer wrote to the store within the last 24 hours${timeLeft ? ` (${timeLeft} left)` : ""}.`
                     : `Goes out inside the approved wording: "Hello ${order.customerName?.split(" ")[0] || "there"}, here is a message from BLANC PARFUM about your order #${order.id.substring(0, 8).toUpperCase()}: … You can reply to this message if you need anything." Keep it to one paragraph.`}
                 </p>
+                {picture && chat.sendsAs === "TEMPLATE" && (
+                  <p className={`${hint} mt-1`}>
+                    The picture goes on top of that wording, so write the note too. WhatsApp must have approved the wording with a picture (WhatsApp, then Setup).
+                  </p>
+                )}
               </>
             ) : (
               <p className={hint}>{chat.whyNot}</p>

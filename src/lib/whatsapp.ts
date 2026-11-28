@@ -71,9 +71,18 @@ export const templatePurpose: Record<string, string> = {
   order_cancelled_refunded: "When a paid order is cancelled and refunded",
   order_refunded: "When an order is refunded and stays as it is",
   order_message: "For a note you write about an order, when the customer has not written in the last 24 hours",
+  order_message_picture: "The same note with a picture on top",
   offer_with_code: "A promotion with a discount code and a button to the store",
+  offer_with_code_picture: "The same promotion with a picture on top",
   store_news: "News without a code: a new perfume, something back in stock",
+  store_news_picture: "The same news with a picture on top",
 };
+
+/** Three of the store's templates have a twin that opens with a picture and is otherwise word for word the same. */
+const PICTURE_TWIN = "_picture";
+export const isPictureTwin = (form: WhatsAppTemplateForm): boolean => form.storeOwn && form.name.endsWith(PICTURE_TWIN);
+export const pictureTwinOf = (form: WhatsAppTemplateForm, all: WhatsAppTemplateForm[]): WhatsAppTemplateForm | null =>
+  form.storeOwn ? all.find((other) => other.storeOwn && other.name === form.name + PICTURE_TWIN) ?? null : null;
 
 /** A template's name the way a person would say it: "offer_with_code" as "Offer with code". */
 export const templateTitle = (name: string): string => {
@@ -86,8 +95,9 @@ export const templateTitle = (name: string): string => {
  * made in WhatsApp Manager has no such labels; its blanks are shown by number.
  */
 export const blankLabels = (form: WhatsAppTemplateForm): string[] => {
-  if (form.name === "offer_with_code") return ["Customer's first name", "Your message", "Discount code"];
-  if (form.name === "store_news") return ["Customer's first name", "Your news"];
+  const name = form.storeOwn && form.name.endsWith(PICTURE_TWIN) ? form.name.slice(0, -PICTURE_TWIN.length) : form.name;
+  if (name === "offer_with_code") return ["Customer's first name", "Your message", "Discount code"];
+  if (name === "store_news") return ["Customer's first name", "Your news"];
   return Array.from({ length: form.blanks }, (_, i) => `Blank {{${i + 1}}}`);
 };
 

@@ -4,6 +4,7 @@ import type {
   WhatsAppConversation,
   WhatsAppMessage,
   WhatsAppOrderChat,
+  WhatsAppPicture,
   WhatsAppPromotion,
   WhatsAppPromotionPreview,
   WhatsAppPromotionRequest,
@@ -36,14 +37,36 @@ export const openConversation = async (phone: string): Promise<WhatsAppThread> =
   return res.data;
 };
 
-export const sendReply = async (phone: string, text: string): Promise<WhatsAppMessage> => {
-  const res = await apiClient.post<WhatsAppMessage>(`/admin/whatsapp/conversations/${phone}/reply`, { text });
+/** A reply in the store's own words, a picture, or both. */
+export const sendReply = async (phone: string, text: string, picture?: WhatsAppPicture | null): Promise<WhatsAppMessage> => {
+  const res = await apiClient.post<WhatsAppMessage>(`/admin/whatsapp/conversations/${phone}/reply`, withPicture(text, picture));
   return res.data;
 };
 
 /**
- * A picture or file a customer sent. WhatsApp only hands it to the store, so it comes
- * through the store's server; the address returned works until the page is closed.
+ * Hands a picture to WhatsApp, which then knows it by the id returned. Nothing reaches a
+ * customer yet: the id goes along with the message that is sent next.
+ */
+export const uploadPicture = async (picture: Blob): Promise<WhatsAppPicture> => {
+  const form = new FormData();
+  form.append("file", picture, picture.type === "image/png" ? "picture.png" : "picture.jpg");
+  const res = await apiClient.post<WhatsAppPicture>("/admin/whatsapp/pictures", form, {
+    headers: { "Content-Type": "multipart/form-data" },
+    timeout: 60000,
+  });
+  return res.data;
+};
+
+const withPicture = (text: string, picture?: WhatsAppPicture | null) => ({
+  text,
+  pictureId: picture?.id ?? null,
+  pictureType: picture?.type ?? null,
+});
+
+/**
+ * A picture or file from a conversation, the customer's or the store's own. WhatsApp only
+ * hands it to the store, so it comes through the store's server; the address returned
+ * works until the page is closed.
  */
 export const fetchAttachment = async (messageId: string): Promise<{ url: string; type: string }> => {
   const res = await apiClient.get<Blob>(`/admin/whatsapp/messages/${messageId}/attachment`, {
@@ -60,8 +83,8 @@ export const fetchOrderChat = async (orderId: string): Promise<WhatsAppOrderChat
   return res.data;
 };
 
-export const writeAboutOrder = async (orderId: string, text: string): Promise<WhatsAppMessage> => {
-  const res = await apiClient.post<WhatsAppMessage>(`/admin/whatsapp/orders/${orderId}/message`, { text });
+export const writeAboutOrder = async (orderId: string, text: string, picture?: WhatsAppPicture | null): Promise<WhatsAppMessage> => {
+  const res = await apiClient.post<WhatsAppMessage>(`/admin/whatsapp/orders/${orderId}/message`, withPicture(text, picture));
   return res.data;
 };
 
