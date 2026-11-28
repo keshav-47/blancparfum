@@ -135,17 +135,30 @@ describe("cancelling and refunding an order in the admin", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("shows Razorpay's reason when a refund is refused, and reloads the order as it now is", async () => {
-    theServerRefusesWith("Razorpay did not accept the refund: your account does not have enough balance");
+  it("shows Razorpay's reason when a refund is refused, says nothing was changed, and reloads the order as it now is", async () => {
+    // What Razorpay really answered in test mode for a payment made through a bank that was having trouble
+    theServerRefusesWith("Razorpay did not accept the refund: invalid request sent");
     render(<OrderCancellation order={paidOrder} />);
 
     fireEvent.click(screen.getByRole("button", { name: /cancel order/i }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel and refund ₹3,999" }));
 
-    await waitFor(() => expect(lastToast()).toEqual({
-      title: "Razorpay did not accept the refund: your account does not have enough balance",
+    await waitFor(() => expect(lastToast()).toMatchObject({
+      title: "Razorpay did not accept the refund: invalid request sent",
       variant: "destructive",
     }));
+    expect(lastToast().description).toMatch(/Nothing was changed/);
+    expect(lastToast().description).toMatch(/refund the payment in the Razorpay dashboard and then press Refund here/);
     expect(requests.fetchAdminOrders).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds no advice about Razorpay to a refusal that has nothing to do with it", async () => {
+    theServerRefusesWith("This order is already cancelled");
+    render(<OrderCancellation order={paidOrder} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /cancel order/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel and refund ₹3,999" }));
+
+    await waitFor(() => expect(lastToast()).toEqual({ title: "This order is already cancelled", variant: "destructive" }));
   });
 });

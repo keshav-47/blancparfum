@@ -71,7 +71,17 @@ const OrderCancellation = ({ order }: { order: Order }) => {
       }
       setOpen(false);
     } catch (refusal) {
-      toast({ title: typeof refusal === "string" ? refusal : "Something went wrong. Please try again.", variant: "destructive" });
+      const reason = typeof refusal === "string" ? refusal : "Something went wrong. Please try again.";
+      // Razorpay's own wording can be bare ("invalid request sent", when the customer's bank is having trouble),
+      // so say what it means for the order and what can be done
+      const fromRazorpay = reason.startsWith("Razorpay did not accept the refund");
+      toast({
+        title: reason,
+        ...(fromRazorpay && {
+          description: "Nothing was changed: the order is as it was. Try again in a while, or refund the payment in the Razorpay dashboard and then press Refund here to record it.",
+        }),
+        variant: "destructive",
+      });
       setOpen(false);
       // The request may have gone through even though its answer did not arrive; show the order as it now is
       dispatch(fetchAdminOrders());
