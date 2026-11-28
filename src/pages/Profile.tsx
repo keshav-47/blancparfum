@@ -105,6 +105,8 @@ const Profile = () => {
   }, [isAuthenticated, dispatch]);
 
   const displayProfile = profile || authUser;
+  // For a customer who signs in by phone only, the number is the key to the account; the server refuses to change it here
+  const phoneIsHowTheySignIn = !!displayProfile?.phoneLocked;
 
   const handleLogout = async () => {
     await dispatch(logoutUser());
@@ -400,12 +402,19 @@ const Profile = () => {
                   type="tel"
                   value={profileForm.phone}
                   onChange={(e) => { setProfileForm((f) => ({ ...f, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })); setProfileErrors((e2) => ({ ...e2, phone: "" })); }}
-                  className={`rounded-lg ${profileErrors.phone ? "border-destructive" : ""}`}
+                  readOnly={phoneIsHowTheySignIn}
+                  aria-readonly={phoneIsHowTheySignIn}
+                  className={`rounded-lg ${profileErrors.phone ? "border-destructive" : ""} ${phoneIsHowTheySignIn ? "bg-muted text-muted-foreground" : ""}`}
                   placeholder="9876543210"
                   maxLength={10}
                 />
               </div>
               {profileErrors.phone && <p className="text-[11px] text-destructive font-body">{profileErrors.phone}</p>}
+              {phoneIsHowTheySignIn && !profileErrors.phone && (
+                <p className="text-[11px] text-muted-foreground font-body">
+                  This is the number you sign in with. To change it, write to customercare@blancparfum.in.
+                </p>
+              )}
             </div>
             <Button
               onClick={handleSaveProfile}

@@ -117,6 +117,8 @@ export interface UserProfile {
   name: string;
   email: string | null;
   phone?: string | null;
+  /** True when the phone number is the customer's only way to sign in; it cannot be changed in the profile then. */
+  phoneLocked?: boolean;
   avatar?: string | null;
   role?: "USER" | "ADMIN";
   addresses: Address[];

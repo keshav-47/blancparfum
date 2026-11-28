@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { loginWithGoogle, loginWithFirebase, clearAuthError } from "@/store/slices/authSlice";
+import { safeReturnTo } from "@/lib/returnTo";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
 import logo from "@/assets/blanc-logo.png";
@@ -36,7 +37,8 @@ const Login = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const returnTo = searchParams.get("returnTo");
+  const requestedReturnTo = searchParams.get("returnTo");
+  const returnTo = requestedReturnTo ? safeReturnTo(requestedReturnTo) : null;
   // Carry returnTo through the new-user signup detour so the concierge (or
   // whatever sent them here) is restored after they finish their profile.
   const completeProfilePath = returnTo

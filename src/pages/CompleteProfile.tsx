@@ -10,6 +10,7 @@ import SEO from "@/components/SEO";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { completeRegistration, clearRegistration } from "@/store/slices/authSlice";
 import { useToast } from "@/hooks/use-toast";
+import { safeReturnTo } from "@/lib/returnTo";
 import logo from "@/assets/blanc-logo.png";
 
 const CompleteProfile = () => {
@@ -18,7 +19,7 @@ const CompleteProfile = () => {
   const { toast } = useToast();
   const { registration, loading, isAuthenticated } = useAppSelector((s) => s.auth);
   const [searchParams] = useSearchParams();
-  const returnTo = searchParams.get("returnTo");
+  const returnTo = safeReturnTo(searchParams.get("returnTo"));
 
   // Pre-fill from provider data
   const [name, setName] = useState(registration?.providerName || "");
@@ -70,7 +71,7 @@ const CompleteProfile = () => {
         phone: phone.replace(/\D/g, ""),
       })).unwrap();
       toast({ title: "Welcome to Blanc!" });
-      navigate(returnTo || "/");
+      navigate(returnTo);
     } catch (err: unknown) {
       const msg = (err as string) || "Registration failed";
       // Show inline errors for specific field issues
@@ -157,13 +158,18 @@ const CompleteProfile = () => {
                   value={phone}
                   onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setErrors((er) => ({ ...er, phone: "" })); }}
                   maxLength={10}
-                  className={`font-body h-12 ${errors.phone ? "border-destructive" : ""}`}
+                  // After a phone sign-in this is the number that was just verified; the account is created with it
+                  readOnly={hasProviderPhone}
+                  aria-readonly={hasProviderPhone}
+                  className={`font-body h-12 ${errors.phone ? "border-destructive" : ""} ${hasProviderPhone ? "bg-muted text-muted-foreground" : ""}`}
                   autoFocus={hasProviderName && hasProviderEmail && !hasProviderPhone}
                 />
               </div>
               {errors.phone
                 ? <p className="text-[11px] text-destructive font-body">{errors.phone}</p>
-                : <p className="text-[11px] text-muted-foreground font-body">Used for delivery updates</p>
+                : <p className="text-[11px] text-muted-foreground font-body">
+                    {hasProviderPhone ? "The number you signed in with" : "Used for delivery updates"}
+                  </p>
               }
             </div>
           </div>
