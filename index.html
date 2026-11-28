@@ -26,37 +26,14 @@
     <meta name="twitter:description" content="Discover handcrafted Extrait de Parfum by BLANC PARFUM. Luxury niche fragrances crafted in India with the world's rarest ingredients." />
     <meta name="twitter:image" content="https://blancparfum.in/og-image.png" />
 
+    <!-- The header's logo, fetched early: the pre-mount skeleton below shows it before the app has loaded -->
+    <link rel="preload" as="image" href="/src/assets/blanc-logo.png" data-bp-logo />
+
     <style>
-      /* Pre-mount, route-aware skeleton — replaced by React on first render */
-      .bp-boot { min-height: 100vh; background: #fff; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-      .bp-nav { position: fixed; top: 0; left: 0; right: 0; height: 64px; background: #fff; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 50; }
-      .bp-brand { font-family: 'Cormorant Garamond', serif; font-weight: 500; letter-spacing: 0.18em; font-size: 18px; color: #141414; }
-      .bp-nav-links { display: none; gap: 24px; }
-      .bp-icons { display: flex; gap: 12px; }
-      .bp-main { padding-top: 64px; }
-      .bp-wrap { max-width: 1280px; margin: 0 auto; padding: 32px 16px; }
-      .bp-skel { background: linear-gradient(110deg, #ededed 8%, #f6f6f6 18%, #ededed 33%); background-size: 200% 100%; animation: bp-pulse 1.4s linear infinite; border-radius: 6px; }
-      .bp-hero { width: 100%; height: 80vh; }
-      .bp-hero-sm { width: 100%; height: 45vh; }
-      .bp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-      .bp-grid3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-      .bp-card { aspect-ratio: 3 / 4; }
-      .bp-line { height: 14px; border-radius: 4px; }
-      .bp-pills { display: flex; gap: 10px; }
-      .bp-pill { height: 34px; width: 72px; border-radius: 999px; flex: 0 0 auto; }
-      .bp-two { display: grid; grid-template-columns: 1fr; gap: 32px; }
-      .bp-img { aspect-ratio: 3 / 4; border-radius: 12px; }
-      .bp-btn { height: 52px; border-radius: 999px; }
-      .bp-col { display: flex; flex-direction: column; }
-      @media (min-width: 768px) {
-        .bp-nav-links { display: flex; }
-        .bp-nav { padding-left: 32px; padding-right: 32px; }
-        .bp-wrap { padding: 48px 32px; }
-        .bp-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
-        .bp-two { grid-template-columns: 1fr 1fr; gap: 64px; }
-      }
-      @media (min-width: 1024px) { .bp-grid3 { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
-      @keyframes bp-pulse { to { background-position: -200% 0; } }
+      /* The pre-mount skeleton is drawn with the app's own classes, so it stays out of
+         sight until the app's stylesheet is there to give them a shape (index.css
+         turns it on). Without that it would be a pile of unstyled boxes. */
+      .bp-boot { visibility: hidden; }
     </style>
 
     <script type="application/ld+json">
@@ -86,62 +63,116 @@
   <body>
     <div id="root"></div>
     <script>
-      /* Route-aware pre-mount skeleton: pick the shape matching the URL so a
-         hard refresh on any page shows the right layout (not a generic one).
-         React replaces #root on mount. */
+      /* Pre-mount skeleton: what a visitor sees while the app's code is still loading.
+
+         It is a copy of what the app itself shows next, for the same address: the
+         header of Navbar.tsx, the page shell of RootLayout.tsx and the page skeleton
+         of PageSkeletons.tsx, written with the same classes. Because of that nothing
+         moves when React replaces #root. Change one of those files, change this too. */
       (function () {
         var root = document.getElementById("root");
         if (!root) return;
-        var p = location.pathname;
+        var p = location.pathname.replace(/\/+$/, "") || "/";
+
         function rep(n, s) { var o = ""; for (var i = 0; i < n; i++) o += s; return o; }
-        function cards(n, cls) { return '<div class="' + cls + '">' + rep(n, '<div class="bp-skel bp-card"></div>') + "</div>"; }
-        var center = "display:flex;flex-direction:column;align-items:center;gap:12px;";
-        var nav =
-          '<div class="bp-nav"><div class="bp-brand">BLANC PARFUM</div>' +
-          '<div class="bp-nav-links">' + rep(4, '<div class="bp-skel bp-line" style="width:46px"></div>') + "</div>" +
-          '<div class="bp-icons">' + rep(2, '<div class="bp-skel" style="width:28px;height:28px;border-radius:999px"></div>') + "</div></div>";
+        // One grey block, as the Skeleton component draws it. A rounding among the classes replaces the default one.
+        function sk(c) { return '<div class="animate-pulse bg-muted ' + (c.indexOf("rounded") < 0 ? "rounded-md " : "") + c + '"></div>'; }
+
+        var box = "max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20";
+        function grid(n) {
+          return '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-14 md:gap-x-8 md:gap-y-16">' +
+            rep(n, '<div class="space-y-4">' + sk("aspect-[3/4] w-full rounded-lg") +
+              '<div class="flex flex-col items-center gap-2">' + sk("h-5 w-32") + sk("h-3 w-24") + sk("h-4 w-20") + "</div></div>") +
+            "</div>";
+        }
+        function page() {
+          return '<div class="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-28 pb-16 space-y-6">' +
+            sk("h-9 w-1/2") + sk("h-4 w-full") + sk("h-4 w-full") + sk("h-4 w-5/6") + sk("h-4 w-2/3") +
+            '<div class="pt-6 space-y-4">' + sk("h-12 w-full rounded-lg") + sk("h-12 w-full rounded-lg") + "</div></div>";
+        }
+
+        // The admin panel has its own frame; until it loads the app shows the plain page skeleton, with no header
+        if (p === "/admin" || p.indexOf("/admin/") === 0) {
+          root.innerHTML = '<div class="bp-boot">' + page() + "</div>";
+          return;
+        }
+
+        // Pages that open with a full-width picture start under the floating header; the others keep clear of it
+        var underHeader = p === "/" || p === "/shop" || p === "/about" || p.indexOf("/collection/") === 0;
         var body;
         if (p === "/") {
           body =
-            '<div class="bp-skel bp-hero"></div><div class="bp-wrap">' +
-            '<div style="' + center + 'margin-bottom:32px"><div class="bp-skel bp-line" style="width:120px"></div><div class="bp-skel bp-line" style="width:260px;max-width:80%;height:28px"></div></div>' +
-            cards(4, "bp-grid") + "</div>";
+            sk("w-full h-[80vh] rounded-none") +
+            '<div class="' + box + ' py-16 md:py-24 space-y-12">' +
+            '<div class="flex flex-col items-center gap-3">' + sk("h-3 w-28") + sk("h-9 w-72 max-w-[80%]") + "</div>" +
+            grid(4) + "</div>";
+        } else if (p === "/shop") {
+          body =
+            sk("w-full h-[45vh] md:h-[55vh] rounded-none") +
+            '<div class="sticky top-16 z-40 bg-background/95 border-b border-border/50"><div class="' + box + ' py-3 space-y-3">' +
+            sk("h-10 w-full rounded-full") +
+            '<div class="flex gap-2 sm:gap-3">' + rep(5, sk("h-9 w-20 rounded-full flex-shrink-0")) + "</div></div></div>" +
+            '<div class="' + box + ' py-16 md:py-20">' + grid(6) + "</div>";
         } else if (p.indexOf("/product/") === 0) {
           body =
-            '<div class="bp-wrap"><div class="bp-skel bp-line" style="width:110px;margin-bottom:36px"></div>' +
-            '<div class="bp-two"><div class="bp-skel bp-img"></div>' +
-            '<div class="bp-col" style="gap:16px">' +
-            '<div class="bp-skel bp-line" style="width:120px"></div>' +
-            '<div class="bp-skel bp-line" style="width:70%;height:34px"></div>' +
-            '<div class="bp-skel bp-line" style="width:45%"></div>' +
-            '<div class="bp-skel bp-line" style="width:100px;height:26px"></div>' +
-            '<div class="bp-pills">' + rep(3, '<div class="bp-skel bp-pill"></div>') + "</div>" +
-            '<div class="bp-skel bp-btn"></div></div></div></div>";
-        } else if (p.indexOf("/shop") === 0) {
-          body =
-            '<div class="bp-skel bp-hero-sm"></div><div class="bp-wrap">' +
-            '<div class="bp-pills" style="margin-bottom:24px;overflow:hidden">' + rep(5, '<div class="bp-skel bp-pill"></div>') + "</div>" +
-            cards(6, "bp-grid3") + "</div>";
+            '<div class="' + box + ' pt-24 pb-16">' + sk("h-3 w-28 mb-10") +
+            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">' +
+            "<div>" + sk("aspect-[3/4] w-full rounded-xl mb-4") +
+            '<div class="flex gap-2 sm:gap-3">' + rep(3, sk("w-16 h-16 sm:w-20 sm:h-20 rounded-lg")) + "</div></div>" +
+            '<div class="space-y-6">' + sk("h-3 w-32") + sk("h-10 w-3/4") + sk("h-4 w-1/2") + sk("h-7 w-28") +
+            '<div class="space-y-3 pt-2">' + sk("h-3 w-16") + '<div class="flex gap-2">' + rep(3, sk("h-10 w-16 rounded-full")) + "</div></div>" +
+            '<div class="space-y-3">' + sk("h-3 w-20") + sk("h-10 w-32 rounded-full") + "</div>" +
+            sk("h-14 w-full rounded-full") +
+            '<div class="flex gap-8 border-b border-border pb-3 pt-6">' + rep(3, sk("h-3 w-20")) + "</div>" +
+            '<div class="grid grid-cols-3 gap-6 pt-2">' +
+            rep(3, '<div class="flex flex-col items-center gap-2">' + sk("h-3 w-12") + sk("h-3 w-16") + sk("h-3 w-14") + "</div>") +
+            "</div></div></div></div>";
         } else if (p.indexOf("/collection/") === 0) {
           body =
-            '<div class="bp-wrap"><div style="' + center + 'margin-bottom:40px"><div class="bp-skel bp-line" style="width:90px"></div><div class="bp-skel bp-line" style="width:240px;max-width:80%;height:32px"></div></div>' +
-            cards(6, "bp-grid3") + "</div>";
-        } else if (p.indexOf("/cart") === 0) {
+            '<div class="' + box + ' pt-24 pb-16"><div class="flex flex-col items-center gap-4 mb-14">' +
+            sk("h-3 w-24") + sk("h-10 w-64 max-w-[80%]") + sk("h-4 w-80 max-w-full") + "</div>" +
+            grid(6) + "</div>";
+        } else if (p === "/cart") {
           body =
-            '<div class="bp-wrap"><div class="bp-skel bp-line" style="width:160px;height:28px;margin-bottom:32px"></div>' +
-            rep(3, '<div style="display:flex;gap:16px;margin-bottom:24px;border-bottom:1px solid #eee;padding-bottom:24px"><div class="bp-skel" style="width:90px;height:110px;border-radius:8px;flex:0 0 auto"></div><div class="bp-col" style="flex:1;gap:10px"><div class="bp-skel bp-line" style="width:160px"></div><div class="bp-skel bp-line" style="width:90px"></div><div class="bp-skel" style="width:110px;height:32px;border-radius:999px"></div></div></div>') +
-            "</div>";
-        } else if (p.indexOf("/profile") === 0) {
+            '<div class="' + box + ' pt-24 pb-16">' + sk("h-8 w-40 mb-10") +
+            '<div class="grid grid-cols-1 lg:grid-cols-3 gap-10"><div class="lg:col-span-2 space-y-6">' +
+            rep(3, '<div class="flex gap-4 border-b border-border pb-6">' + sk("w-24 h-28 rounded-lg flex-shrink-0") +
+              '<div class="flex-1 space-y-3">' + sk("h-5 w-40") + sk("h-4 w-24") + sk("h-8 w-28 rounded-full") + "</div>" +
+              sk("h-5 w-16") + "</div>") +
+            '</div><div class="space-y-4">' + sk("h-6 w-32") + sk("h-4 w-full") + sk("h-4 w-full") + sk("h-12 w-full rounded-full mt-4") +
+            "</div></div></div>";
+        } else if (p === "/profile") {
           body =
-            '<div class="bp-wrap"><div style="display:flex;gap:16px;align-items:center;margin-bottom:36px"><div class="bp-skel" style="width:64px;height:64px;border-radius:999px;flex:0 0 auto"></div><div class="bp-col" style="gap:10px"><div class="bp-skel bp-line" style="width:160px"></div><div class="bp-skel bp-line" style="width:200px"></div></div></div>' +
-            rep(3, '<div class="bp-skel" style="height:96px;border-radius:8px;margin-bottom:16px"></div>') + "</div>";
+            '<div class="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-24 pb-16">' +
+            '<div class="flex items-center gap-4 mb-10">' + sk("w-16 h-16 rounded-full flex-shrink-0") +
+            '<div class="space-y-2">' + sk("h-6 w-40") + sk("h-4 w-52") + "</div></div>" +
+            '<div class="flex gap-6 border-b border-border mb-8">' + rep(3, sk("h-4 w-24 mb-3")) + "</div>" +
+            '<div class="space-y-4">' + rep(3, sk("h-24 w-full rounded-lg")) + "</div></div>";
         } else {
-          body =
-            '<div class="bp-wrap" style="max-width:760px">' +
-            '<div class="bp-skel bp-line" style="width:50%;height:30px;margin-bottom:24px"></div>' +
-            rep(5, '<div class="bp-skel bp-line" style="width:100%;margin-bottom:14px"></div>') + "</div>";
+          body = page();
         }
-        root.innerHTML = '<div class="bp-boot">' + nav + '<div class="bp-main">' + body + "</div></div>";
+
+        // The logo is the one the app's header shows: its address comes from the preload in <head>
+        var preload = document.querySelector("link[data-bp-logo]");
+        var logo = preload
+          ? '<img src="' + preload.href + '" alt="BLANC" width="1976" height="1579" class="h-10 md:h-12 w-auto" />'
+          : "";
+        var header =
+          '<header class="fixed top-3 md:top-4 inset-x-0 z-50 px-3 sm:px-4 md:px-6 pointer-events-none">' +
+          '<nav class="pointer-events-auto relative max-w-[1600px] mx-auto flex items-center justify-between h-14 md:h-16 px-6 md:px-10 rounded-full bg-background/85 backdrop-blur-xl border border-white/60 ring-1 ring-inset ring-white/40 shadow-[0_12px_34px_-12px_rgba(0,0,0,0.32),0_4px_12px_-4px_rgba(0,0,0,0.14)]">' +
+          '<div class="hidden md:flex items-center gap-10">' + sk("h-3 w-10") + sk("h-3 w-16") + sk("h-3 w-12") + "</div>" +
+          '<div class="md:hidden">' + sk("h-5 w-5") + "</div>" +
+          '<div class="absolute left-1/2 -translate-x-1/2">' + logo + "</div>" +
+          '<div class="flex items-center gap-6">' + sk("h-5 w-5 rounded-full") + sk("h-5 w-5 rounded-full") + "</div>" +
+          "</nav></header>";
+
+        // A dark block as tall as Footer.tsx at each width. Without it this page would not scroll where
+        // the app's does, and on a desktop the scrollbar arriving would push everything sideways.
+        var footer = '<div class="bg-foreground h-[773.5px] sm:h-[837.5px] md:h-[436.5px] lg:h-[428.5px]"></div>';
+
+        root.innerHTML =
+          '<div class="bp-boot min-h-screen flex flex-col overflow-x-clip">' + header +
+          '<main class="flex-1' + (underHeader ? "" : " pt-24") + '">' + body + "</main>" + footer + "</div>";
       })();
     </script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>

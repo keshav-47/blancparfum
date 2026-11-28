@@ -78,6 +78,12 @@
   }
 }
 
+/* The pre-mount skeleton in index.html is drawn with this stylesheet's classes and hides
+   itself until the stylesheet is here. This is what shows it. */
+.bp-boot {
+  visibility: visible !important;
+}
+
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }

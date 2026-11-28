@@ -4,10 +4,13 @@ import { Skeleton } from "@/components/ui/skeleton";
  * Page skeletons that mirror each route's real layout so the shape stays
  * constant across: route-chunk load (Suspense fallback) → data load → content.
  *
- * Skeleton bodies are CONTENT-ONLY (no navbar/footer). They assume they're
- * rendered inside a `pt-16` main:
- *   - Suspense fallback  →  wrapped in <SkeletonShell> (fake fixed navbar)
- *   - In-page data load  →  wrapped in the page's real <Layout>
+ * Skeleton bodies are CONTENT-ONLY (no navbar/footer): the shell around them is
+ * RootLayout, which is already on screen when a route's code or data is loading.
+ *
+ * index.html draws a copy of each of these before the app itself has loaded (its
+ * "pre-mount skeleton"), so that nothing moves when React takes over. Change a
+ * shape here and change it there too; src/test/preMountSkeleton.test.tsx fails
+ * until the two agree again.
  */
 
 const CONTAINER = "max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20";
