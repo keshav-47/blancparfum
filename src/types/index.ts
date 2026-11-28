@@ -51,6 +51,51 @@ export interface OrderItem {
   price: number;
 }
 
+export interface DeliveryAddress {
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
+/** How far a parcel has got, in the store's own vocabulary (the backend translates each courier's). */
+export type ShipmentStatus =
+  | "awaiting_pickup"
+  | "picked_up"
+  | "in_transit"
+  | "out_for_delivery"
+  | "delivered"
+  | "delivery_failed"
+  | "returning"
+  | "returned"
+  | "cancelled"
+  | "exception";
+
+/** What an order list knows about a delivery. Times are ISO-8601 instants. */
+export interface ShipmentSummary {
+  status: ShipmentStatus;
+  courierName: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  statusDetail: string | null;
+  expectedDelivery: string | null;
+  lastUpdateAt: string | null;
+}
+
+export interface ShipmentEvent {
+  status: ShipmentStatus;
+  description: string;
+  location: string | null;
+  occurredAt: string;
+}
+
+/** A delivery with its full history, newest update first. */
+export interface Shipment extends ShipmentSummary {
+  source: string;
+  events: ShipmentEvent[];
+}
+
 export interface Order {
   id: string;
   date: string;
@@ -61,6 +106,10 @@ export interface Order {
   customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
+  /** Absent for in-store orders. */
+  deliveryAddress?: DeliveryAddress | null;
+  /** Absent until the order has tracking details. */
+  shipment?: ShipmentSummary | null;
 }
 
 export interface UserProfile {

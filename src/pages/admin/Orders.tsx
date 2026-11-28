@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchAdminOrders, updateOrderStatus, sendCustomEmail } from "@/store/slices/adminSlice";
 import { useToast } from "@/hooks/use-toast";
+import OrderDelivery from "@/components/admin/OrderDelivery";
+import { shipmentStatusLabel } from "@/lib/delivery";
 import type { Order } from "@/types";
 
 const statuses: Order["status"][] = ["pending", "processing", "shipped", "delivered", "cancelled"];
@@ -29,7 +31,10 @@ const AdminOrders = () => {
   const { toast } = useToast();
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  // The open order is looked up in the store by id, so it always shows what was
+  // last loaded: a delivery update can change the order's status behind it.
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const selectedOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailTo, setEmailTo] = useState({ email: "", name: "" });
   const [emailForm, setEmailForm] = useState({ subject: "", message: "" });
@@ -50,9 +55,8 @@ const AdminOrders = () => {
 
   const handleStatusChange = async (id: string, status: Order["status"]) => {
     try {
-      const updated = await dispatch(updateOrderStatus({ id, status })).unwrap();
+      await dispatch(updateOrderStatus({ id, status })).unwrap();
       toast({ title: `Order status updated to ${status}` });
-      if (selectedOrder?.id === id) setSelectedOrder(updated);
     } catch {
       toast({ title: "Failed to update", variant: "destructive" });
     }
@@ -87,7 +91,7 @@ const AdminOrders = () => {
     return (
       <div>
         <button
-          onClick={() => setSelectedOrder(null)}
+          onClick={() => setSelectedOrderId(null)}
           className="group inline-flex items-center gap-2 text-muted-foreground hover:text-foreground text-[11px] font-body font-medium uppercase tracking-[0.15em] mb-6 transition-colors"
         >
           <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" /> Back to Orders
@@ -125,6 +129,8 @@ const AdminOrders = () => {
                 <p className="text-sm font-body font-semibold">₹{o.total.toLocaleString("en-IN")}</p>
               </div>
             </div>
+
+            <OrderDelivery key={o.id} order={o} onChanged={() => dispatch(fetchAdminOrders())} />
 
             {/* Status update */}
             <div className="rounded-xl border border-border p-5">
@@ -273,7 +279,7 @@ const AdminOrders = () => {
         ) : filtered.map((o) => (
           <button
             key={o.id}
-            onClick={() => setSelectedOrder(o)}
+            onClick={() => setSelectedOrderId(o.id)}
             className="w-full text-left rounded-xl border border-border bg-card p-4 sm:p-5 hover:border-foreground/20 hover:shadow-sm transition-all group"
           >
             <div className="flex items-start justify-between gap-3 mb-3">
@@ -284,6 +290,11 @@ const AdminOrders = () => {
                 </div>
                 <p className="text-sm font-body font-medium mt-1">{o.customerName || "—"}</p>
                 {o.customerEmail && <p className="text-[11px] text-muted-foreground font-body">{o.customerEmail}</p>}
+                {o.shipment && (
+                  <p className="text-[11px] text-muted-foreground font-body mt-0.5">
+                    {[o.shipment.courierName, shipmentStatusLabel[o.shipment.status]].filter(Boolean).join(" · ")}
+                  </p>
+                )}
               </div>
               <div className="text-right flex-shrink-0">
                 <p className="text-sm font-body font-semibold">₹{o.total.toLocaleString("en-IN")}</p>

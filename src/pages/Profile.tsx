@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
 import AddressForm, { emptyAddress } from "@/components/AddressForm";
+import OrderTracking from "@/components/orders/OrderTracking";
 import { ProfileSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { fetchOrders, updateProfile, addAddress, updateAddress, deleteAddress } from "@/store/slices/userSlice";
@@ -254,6 +255,7 @@ const Profile = () => {
                         <span>Total</span>
                         <span>{"\u20B9"}{order.total.toLocaleString("en-IN")}</span>
                       </div>
+                      <OrderTracking order={order} />
                     </div>
                   ))}
                 </div>
