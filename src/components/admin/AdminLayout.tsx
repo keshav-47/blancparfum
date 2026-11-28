@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Package, ShoppingCart, Sparkles, ArrowLeft, Layers, Store, Menu, X, TicketPercent, Star } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, Sparkles, ArrowLeft, Layers, Store, Menu, X, TicketPercent, Star, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { fetchUnreadCount } from "@/api/whatsappApi";
+import { UNREAD_MAY_HAVE_CHANGED } from "@/lib/whatsapp";
+
+const WHATSAPP = "/admin/whatsapp";
+const UNREAD_EVERY_MS = 60_000;
 
 const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -12,11 +17,26 @@ const navItems = [
   { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { to: "/admin/reviews", label: "Reviews", icon: Star },
   { to: "/admin/custom-requests", label: "Requests", icon: Sparkles },
+  { to: WHATSAPP, label: "WhatsApp", icon: MessageCircle },
 ];
 
 const AdminLayout = () => {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // How many messages from customers nobody has opened yet. Asked now and then, and again
+  // whenever the inbox says one was read; a failure just leaves the last count showing.
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    const ask = () => { fetchUnreadCount().then(setUnread).catch(() => { /* keep the last count */ }); };
+    ask();
+    const timer = window.setInterval(ask, UNREAD_EVERY_MS);
+    window.addEventListener(UNREAD_MAY_HAVE_CHANGED, ask);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(UNREAD_MAY_HAVE_CHANGED, ask);
+    };
+  }, []);
 
   const NavContent = ({ onNavigate }: { onNavigate?: () => void }) => (
     <>
@@ -37,6 +57,14 @@ const AdminLayout = () => {
             >
               <item.icon size={14} />
               {item.label}
+              {item.to === WHATSAPP && unread > 0 && (
+                <span
+                  aria-label={`${unread} unread`}
+                  className="ml-auto rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-medium leading-none tracking-normal text-background"
+                >
+                  {unread}
+                </span>
+              )}
             </Link>
           );
         })}

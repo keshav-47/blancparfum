@@ -137,6 +137,166 @@ export interface UserProfile {
   addresses: Address[];
 }
 
+/** An order as its link shows it to whoever holds the link: no name, address or amount. */
+export interface FollowedOrder {
+  /** The short order number customers know from their emails. */
+  reference: string;
+  placedAt: string;
+  status: Order["status"];
+  fulfillmentType: "delivery" | "in_store";
+  refunded: boolean;
+  items: { name: string; size: number; quantity: number }[];
+  /** Null until the order has tracking details. */
+  shipment: Shipment | null;
+}
+
+// ──── WhatsApp, as the admin panel sees it ────
+
+export type WhatsAppMessageStatus = "queued" | "sending" | "sent" | "delivered" | "read" | "failed" | "received";
+
+export interface WhatsAppMessage {
+  id: string;
+  fromCustomer: boolean;
+  /** ORDER_CONFIRMED and the like for an order update; CUSTOM, PROMOTION, REPLY, AUTO_REPLY or INCOMING otherwise. */
+  kind: string;
+  text: string;
+  status: WhatsAppMessageStatus;
+  /** Why a failed message failed, in plain words. */
+  problem: string | null;
+  hasAttachment: boolean;
+  attachmentType: string | null;
+  orderId: string | null;
+  at: string;
+}
+
+export interface WhatsAppConversation {
+  /** Digits with the country code, as WhatsApp writes a number. */
+  phone: string;
+  /** The same number the way people write it. */
+  number: string;
+  name: string | null;
+  lastText: string;
+  lastFromCustomer: boolean;
+  lastAt: string;
+  unread: number;
+  /** Until when the store may answer in its own words; null once 24 hours have passed since the customer last wrote. */
+  canAnswerUntil: string | null;
+}
+
+export interface WhatsAppThread {
+  phone: string;
+  number: string;
+  name: string | null;
+  hasAccount: boolean;
+  /** False for a customer without an account, and for one who answered STOP to an offer. */
+  getsOffers: boolean;
+  /** True for a number that wants no messages at all. */
+  askedToStop: boolean;
+  canAnswerUntil: string | null;
+  messages: WhatsAppMessage[];
+}
+
+/** What the order page shows about WhatsApp. */
+export interface WhatsAppOrderChat {
+  phone: string | null;
+  number: string | null;
+  askedToStop: boolean;
+  canAnswerUntil: string | null;
+  /** TEXT: a note goes out as written. TEMPLATE: inside the approved wording. Null: the store cannot write to this customer. */
+  sendsAs: "TEXT" | "TEMPLATE" | null;
+  whyNot: string | null;
+  messages: WhatsAppMessage[];
+}
+
+/** What a promotional template needs filled in. */
+export interface WhatsAppTemplateForm {
+  name: string;
+  language: string;
+  /** True for the two templates the store submits itself. */
+  storeOwn: boolean;
+  text: string;
+  blanks: number;
+  header: "IMAGE" | "TEXT" | null;
+  headerText: string | null;
+  footer: string | null;
+  linkButton: number | null;
+  linkLabel: string | null;
+  linkBase: string | null;
+  codeButton: number | null;
+  otherButtons: string[];
+  whyNotUsable: string | null;
+}
+
+export interface WhatsAppPromotionRequest {
+  name: string;
+  templateName: string;
+  language: string | null;
+  audience: "EVERYONE" | "BUYERS";
+  values: string[];
+  picture: string | null;
+  heading: string | null;
+  linkEnding: string | null;
+  code: string | null;
+}
+
+export interface WhatsAppPromotionPreview {
+  /** How many customers the promotion is meant for; `recipients` is how many of them it can reach today. */
+  reachable: number;
+  recipients: number;
+  roomToday: number;
+  dailyLimit: number;
+  keptFreeForOrders: number;
+  estimatedCost: number;
+  sample: string;
+  link: string | null;
+}
+
+export interface WhatsAppPromotion {
+  id: string;
+  name: string;
+  templateName: string;
+  audience: string;
+  message: string;
+  link: string | null;
+  recipients: number;
+  estimatedCost: number;
+  sentAt: string;
+  waiting: number;
+  accepted: number;
+  /** Includes the ones that were read. */
+  delivered: number;
+  read: number;
+  failed: number;
+}
+
+export interface WhatsAppTemplateState {
+  name: string;
+  category: "UTILITY" | "MARKETING";
+  text: string;
+  button: string;
+  /** NOT_CONNECTED, NOT_SUBMITTED, or WhatsApp's own word: PENDING, APPROVED, REJECTED, PAUSED, DISABLED. */
+  state: string;
+  note: string | null;
+}
+
+export interface WhatsAppSetupState {
+  switchedOn: boolean;
+  canSend: boolean;
+  canReceive: boolean;
+  /** The settings missing on the server, by the names they have in its .env file. */
+  stillNeeded: string[];
+  number: string | null;
+  displayName: string | null;
+  quality: string | null;
+  problem: string | null;
+  dailyLimit: number;
+  keptFreeForOrders: number;
+  writtenToToday: number;
+  priceOfAnOrderMessage: number;
+  priceOfAnOffer: number;
+  templates: WhatsAppTemplateState[];
+}
+
 export interface DashboardStats {
   totalRevenue: number;
   processingOrders: number;

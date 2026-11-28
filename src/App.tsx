@@ -13,6 +13,7 @@ import { restoreSession } from "@/store/slices/authSlice";
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import Lenis from "lenis";
 import RootLayout from "@/components/layout/RootLayout";
+import OfferCodeFromLink from "@/components/OfferCodeFromLink";
 import {
   HomeSkeleton,
   ShopSkeleton,
@@ -85,6 +86,7 @@ const Pricing = lazy(() => import("./pages/Pricing"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
+const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminGuard = lazy(() => import("./components/admin/AdminGuard"));
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
@@ -95,6 +97,7 @@ const AdminOrders = lazy(() => import("./pages/admin/Orders"));
 const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
 const AdminReviews = lazy(() => import("./pages/admin/Reviews"));
 const AdminCustomRequests = lazy(() => import("./pages/admin/CustomRequests"));
+const AdminWhatsApp = lazy(() => import("./pages/admin/WhatsApp"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -125,6 +128,7 @@ const App = () => (
             <AuthBootstrap />
             <SmoothScroll />
             <ScrollToTop />
+            <OfferCodeFromLink />
             <Routes>
               {/* Public routes share a persistent shell: the navbar/footer stay
                   mounted and only the page content cross-dissolves. */}
@@ -144,6 +148,7 @@ const App = () => (
                 <Route path="/privacy" element={route(<Privacy />, <PageSkeleton />)} />
                 <Route path="/terms" element={route(<Terms />, <PageSkeleton />)} />
                 <Route path="/refund-policy" element={route(<RefundPolicy />, <PageSkeleton />)} />
+                <Route path="/track/:orderId" element={route(<TrackOrder />, <PageSkeleton />)} />
                 <Route path="*" element={route(<NotFound />, <PageSkeleton />)} />
               </Route>
               {/* Admin routes — own sidebar chrome (AdminLayout), guarded by role. */}
@@ -156,6 +161,7 @@ const App = () => (
                   <Route path="/admin/coupons" element={route(<AdminCoupons />, <PageSkeleton />)} />
                   <Route path="/admin/reviews" element={route(<AdminReviews />, <PageSkeleton />)} />
                   <Route path="/admin/custom-requests" element={route(<AdminCustomRequests />, <PageSkeleton />)} />
+                  <Route path="/admin/whatsapp" element={route(<AdminWhatsApp />, <PageSkeleton />)} />
                 </Route>
               </Route>
             </Routes>

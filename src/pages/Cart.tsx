@@ -18,6 +18,7 @@ import { addAddress } from "@/store/slices/userSlice";
 import { previewCoupon } from "@/api/couponApi";
 import { serverMessage } from "@/api/errors";
 import { rupees, sameAmount } from "@/lib/money";
+import { rememberCode, rememberedCode } from "@/lib/rememberedCode";
 import { useToast } from "@/hooks/use-toast";
 import { useCheckout } from "@/hooks/useCheckout";
 import { useEnsureProfile } from "@/hooks/useEnsureProfile";
@@ -25,19 +26,6 @@ import type { Address, CouponPreview } from "@/types";
 
 const GIFT_NOTE_LIMIT = 300;
 
-// The code a customer applied is remembered for the visit, so leaving the cart to
-// add one more perfume does not lose it. sessionStorage can be unavailable (private
-// windows with storage blocked); the code then simply lasts as long as the page.
-const REMEMBERED_CODE = "bp_coupon_code";
-const rememberedCode = () => {
-  try { return sessionStorage.getItem(REMEMBERED_CODE); } catch { return null; }
-};
-const rememberCode = (code: string | null) => {
-  try {
-    if (code) sessionStorage.setItem(REMEMBERED_CODE, code);
-    else sessionStorage.removeItem(REMEMBERED_CODE);
-  } catch { /* nothing to remember it in */ }
-};
 
 const Cart = () => {
   const dispatch = useAppDispatch();
@@ -548,6 +536,10 @@ const Cart = () => {
                         <><span>Pay {rupees(deliveryTotal)}</span><ChevronRight size={14} /></>
                       )}
                     </Button>
+                    <p className="text-center text-[11px] text-muted-foreground font-body leading-relaxed">
+                      By placing this order you agree to get order updates and offers from BLANC PARFUM on WhatsApp.
+                      Reply STOP to end them at any time.
+                    </p>
                   </div>
                 </>
               )
@@ -619,6 +611,10 @@ const Cart = () => {
                       <><span>Pay in-store {rupees(subtotal)}</span><ChevronRight size={14} /></>
                     )}
                   </Button>
+                  <p className="text-center text-[11px] text-muted-foreground font-body leading-relaxed">
+                    By placing this order you agree to get order updates and offers from BLANC PARFUM on WhatsApp.
+                    Reply STOP to end them at any time.
+                  </p>
                 </div>
               </div>
             )}

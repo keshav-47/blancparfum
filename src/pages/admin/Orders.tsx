@@ -13,6 +13,7 @@ import { fetchAdminOrders, updateOrderStatus, sendCustomEmail } from "@/store/sl
 import { useToast } from "@/hooks/use-toast";
 import OrderCancellation from "@/components/admin/OrderCancellation";
 import OrderDelivery from "@/components/admin/OrderDelivery";
+import OrderWhatsApp from "@/components/admin/OrderWhatsApp";
 import { shipmentStatusLabel } from "@/lib/delivery";
 import { rupees } from "@/lib/money";
 import type { Order } from "@/types";
@@ -196,6 +197,8 @@ const AdminOrders = () => {
             )}
 
             <OrderCancellation key={`cancel-${o.id}`} order={o} />
+
+            <OrderWhatsApp key={`whatsapp-${o.id}`} order={o} />
           </div>
 
           {/* Right: Customer info + Actions */}
