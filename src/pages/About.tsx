@@ -102,7 +102,7 @@ const About = () => (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-20 md:py-28">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center max-w-5xl mx-auto">
           <ImageReveal
-            src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=800&q=80"
+            src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=800&q=80"
             alt="BLANC craftsmanship"
             className="aspect-[4/5] rounded-2xl"
             aspect={[4, 5]}

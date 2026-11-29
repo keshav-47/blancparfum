@@ -37,12 +37,12 @@ const heroData: Record<string, { title: string; subtitle: string; image: string 
   unisex: {
     title: "Beyond Gender",
     subtitle: "Scent has no boundaries — fragrances for the free-spirited",
-    image: "https://images.unsplash.com/photo-1594035910387-fbd1a3fbb128?w=1920&q=80",
+    image: "https://images.unsplash.com/photo-1619994403073-2cec844b8e63?w=1920&q=80",
   },
   new: {
     title: "New Arrivals",
     subtitle: "The latest additions to the BLANC universe",
-    image: "https://images.unsplash.com/photo-1595425964272-fc617fa15e70?w=1920&q=80",
+    image: "https://images.unsplash.com/photo-1566977776052-6e61e35bf9be?w=1920&q=80",
   },
 };
 
