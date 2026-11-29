@@ -98,25 +98,29 @@ const RootLayout = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 14 }}
             transition={{ type: "spring", stiffness: 280, damping: 24 }}
-            className="fixed bottom-5 right-4 z-[70] flex flex-col items-end gap-3 md:bottom-6 md:right-6 md:flex-row md:items-center"
+            className="fixed bottom-5 right-4 z-[70] flex flex-col items-center gap-3 md:bottom-6 md:right-6 md:flex-row"
           >
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="Back to top"
               className={`w-12 h-12 rounded-full flex items-center justify-center ${floatBtn}`}
             >
-              <ArrowUp size={16} strokeWidth={2} />
+              <ArrowUp size={18} strokeWidth={2} />
             </button>
             <span className="relative inline-flex">
               {/* Soft gold "ping" halo so the launcher hints it's alive */}
               {!reduce && <span aria-hidden className="animate-halo absolute inset-0 rounded-full bg-accent/30" />}
+              {/* On a phone: a circle the size of the one above it, with the mark in its middle, so
+                  the two stand as a pair. (It used to keep the padding of the pill it is on a wider
+                  screen: eight pixels wider than the arrow's circle, its mark off to one side.)
+                  From a tablet's width up there is room for the words, and it is a pill beside the arrow. */}
               <button
                 onClick={() => dispatch(openChat())}
                 aria-label="Ask the scent concierge"
-                className={`relative flex items-center gap-2.5 h-12 pl-3 pr-4 sm:pr-5 rounded-full ${floatBtn}`}
+                className={`relative flex h-12 w-12 items-center justify-center rounded-full md:w-auto md:justify-start md:gap-2.5 md:pl-3 md:pr-5 ${floatBtn}`}
               >
-                <img src="/brand-mark-96.png" alt="BLANC" width={93} height={96} className="h-7 w-7 object-contain transition duration-300 group-hover:brightness-0 group-hover:invert" />
-                <span className="hidden sm:inline text-[11px] font-body font-medium uppercase tracking-[0.18em]">Ask concierge</span>
+                <img src="/brand-mark-96.png" alt="BLANC" width={93} height={96} className="h-6 w-6 md:h-7 md:w-7 object-contain transition duration-300 group-hover:brightness-0 group-hover:invert" />
+                <span className="hidden md:inline text-[11px] font-body font-medium uppercase tracking-[0.18em]">Ask concierge</span>
               </button>
             </span>
           </motion.div>
