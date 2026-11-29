@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { keyAsBytes, pushSupport } from "@/lib/push";
+import { keyAsBytes, pushSupport, refreshBackgroundScript } from "@/lib/push";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -40,6 +40,34 @@ describe("whether this browser can be notified", () => {
     browser("Mozilla/5.0 (Windows NT 10.0) SomeOldBrowser/1.0", false, "Win32", 0);
 
     expect(pushSupport()).toBe("unsupported");
+  });
+});
+
+describe("keeping the background script current", () => {
+  const withRegistration = (registered: unknown) => {
+    const getRegistration = vi.fn().mockResolvedValue(registered);
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile", serviceWorker: { getRegistration } });
+    vi.stubGlobal("PushManager", class {});
+    vi.stubGlobal("Notification", class {});
+    return getRegistration;
+  };
+
+  it("has the browser look for a newer one on a device that has the admin panel's script", async () => {
+    const update = vi.fn().mockResolvedValue(undefined);
+    const getRegistration = withRegistration({ update });
+
+    await refreshBackgroundScript();
+
+    expect(getRegistration).toHaveBeenCalledWith("/admin");
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing on a device that never switched notifications on, or cannot have them", async () => {
+    withRegistration(undefined);
+    await expect(refreshBackgroundScript()).resolves.toBeUndefined();
+
+    browser("Mozilla/5.0 (Windows NT 10.0) SomeOldBrowser/1.0", false, "Win32", 0);
+    await expect(refreshBackgroundScript()).resolves.toBeUndefined();
   });
 });
 

@@ -76,7 +76,7 @@ const AdminWhatsApp = () => {
         </TabsList>
 
         <TabsContent value="inbox" className="mt-0">
-          <PhoneNotifications />
+          <div className="mb-6"><PhoneNotifications /></div>
           <Inbox phone={phone} onOpen={openConversation} onRead={unreadChanged} />
         </TabsContent>
         <TabsContent value="promotions" className="mt-0">

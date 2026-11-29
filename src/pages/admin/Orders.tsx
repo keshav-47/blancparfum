@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 import { Mail, Phone, User, Package, ChevronRight, ArrowLeft, Gift, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -37,9 +38,13 @@ const AdminOrders = () => {
   const { toast } = useToast();
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-  // The open order is looked up in the store by id, so it always shows what was
-  // last loaded: a delivery update can change the order's status behind it.
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  // Which order is open is in the address (?order=…), so a notification on the phone can
+  // lead straight to it and the browser's back button returns to the list. The order is
+  // looked up in the store by id, so it always shows what was last loaded: a delivery
+  // update can change the order's status behind it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedOrderId = searchParams.get("order");
+  const setSelectedOrderId = (id: string | null) => setSearchParams(id ? { order: id } : {});
   const selectedOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailTo, setEmailTo] = useState({ email: "", name: "" });

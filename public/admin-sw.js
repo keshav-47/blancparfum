@@ -1,47 +1,68 @@
 // Runs in the background of an admin's browser, for one purpose: to show a notification
-// when the store's server wakes this device. The wake-up call carries no text (nothing a
-// customer wrote passes through the browser maker's notification service), so the
-// wording lives here.
+// when the store has something to tell (a new order, a review to approve, a customer
+// writing on WhatsApp). What it says arrives with the call, sealed by the store's server
+// for this device alone: the browser maker's notification service in between carries it
+// without being able to read it.
 
-const INBOX = "/admin/whatsapp";
-const A_TEST_IS_COMING_FOR_MS = 60000;
+const ADMIN_PANEL = "/admin";
+const ICON = "/admin-icon-192.png";
 
-// Set by the admin page a moment before it asks the server for a test notification
-let testAskedAt = 0;
+// A call that comes without words, or with words that cannot be read, still shows
+// something: a browser takes the permission away from a site whose calls show nothing.
+const SOMETHING_NEW = {
+  title: "BLANC PARFUM",
+  body: "Something new needs your attention. Tap to open the admin panel.",
+  url: ADMIN_PANEL,
+  tag: "store",
+};
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "a-test-is-coming") testAskedAt = Date.now();
-});
+// A tap only ever leads into the admin panel, whatever a notice says
+const inTheAdminPanel = (url) => (typeof url === "string" && /^\/admin([/?#]|$)/.test(url) ? url : ADMIN_PANEL);
+
+const noticeIn = (event) => {
+  try {
+    const sent = event.data ? event.data.json() : null;
+    if (sent && typeof sent.title === "string" && sent.title) {
+      return {
+        title: sent.title,
+        body: typeof sent.body === "string" ? sent.body : "",
+        url: inTheAdminPanel(sent.url),
+        tag: typeof sent.tag === "string" && sent.tag ? sent.tag : SOMETHING_NEW.tag,
+      };
+    }
+  } catch (notTheStoresWords) {
+    // shown as something new, below
+  }
+  return SOMETHING_NEW;
+};
 
 self.addEventListener("push", (event) => {
-  const isTheTest = Date.now() - testAskedAt < A_TEST_IS_COMING_FOR_MS;
-  testAskedAt = 0;
+  const notice = noticeIn(event);
   event.waitUntil(
-    self.registration.showNotification("BLANC PARFUM", {
-      body: isTheTest
-        ? "This is the test. Notifications work on this device."
-        : "A customer wrote on WhatsApp. Tap to read and answer.",
-      icon: "/admin-icon-192.png",
-      badge: "/admin-icon-192.png",
-      // One notification that rings again, not a pile of them
-      tag: "whatsapp-inbox",
+    self.registration.showNotification(notice.title, {
+      body: notice.body,
+      icon: ICON,
+      badge: ICON,
+      // A later notice about the same thing takes the earlier one's place and rings again,
+      // so three lines from one customer are one notification, not a pile of them
+      tag: notice.tag,
       renotify: true,
-      data: { url: INBOX },
+      data: { url: notice.url },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || INBOX;
+  const url = inTheAdminPanel(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      const admin = windows.find((open) => new URL(open.url).pathname.startsWith("/admin"));
+      const admin = windows.find((open) => new URL(open.url).pathname.startsWith(ADMIN_PANEL));
       if (!admin) return self.clients.openWindow(url);
-      // A window that is already open is brought forward and shown the inbox
+      // A window that is already open is brought forward and shown the page the notice is about
       return admin.focus().then((focused) => (focused.navigate ? focused.navigate(url).catch(() => focused) : focused));
     }),
   );

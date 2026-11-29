@@ -9,10 +9,10 @@ import {
   serverMessage,
 } from "@/api/pushApi";
 import {
-  announceTest,
   deviceSubscription,
   NotificationsBlocked,
   pushSupport,
+  refreshBackgroundScript,
   subscribeDevice,
   unsubscribeDevice,
 } from "@/lib/push";
@@ -21,10 +21,14 @@ import { useToast } from "@/hooks/use-toast";
 const hint = "text-[12px] text-muted-foreground font-body leading-relaxed";
 const action = "h-9 rounded-full px-4 text-[11px] uppercase tracking-[0.13em] font-body font-medium";
 
+/** Everything the store sends a notification about, as the card says it. */
+const WHAT_FOR = "new orders, bespoke requests, reviews, delivery problems and WhatsApp messages";
+
 /**
- * Lets an admin be notified on the device in hand when a customer writes on WhatsApp.
- * Each phone or computer is switched on by itself, because each has its own address at
- * its browser maker's notification service.
+ * Lets an admin be notified on the device in hand when something in the store needs
+ * them: an order, a bespoke request, a review, a parcel in trouble, a customer writing
+ * on WhatsApp. Each phone or computer is switched on by itself, because each has its
+ * own address at its browser maker's notification service.
  */
 const PhoneNotifications = () => {
   const { toast } = useToast();
@@ -39,6 +43,7 @@ const PhoneNotifications = () => {
 
   useEffect(() => {
     let cancelled = false;
+    refreshBackgroundScript().catch(() => { /* the browser looks again by itself within a day */ });
     fetchPushState()
       .then(async (state) => {
         if (cancelled) return;
@@ -91,7 +96,6 @@ const PhoneNotifications = () => {
   const test = async () => {
     setBusy(true);
     try {
-      await announceTest();
       const reached = await sendTestPush();
       toast(reached > 0
         ? { title: "A test notification is on its way", description: `Sent to ${reached} of your devices. It should appear within a few seconds.` }
@@ -116,14 +120,14 @@ const PhoneNotifications = () => {
   } else if (blocked) {
     words = "Notifications are blocked for this site in the browser's settings. Allow them there, then come back and switch them on.";
   } else if (on) {
-    words = "This device is notified when a customer writes on WhatsApp.";
+    words = `This device gets a notification for ${WHAT_FOR}.`;
   } else {
-    words = "Get a notification on this device when a customer writes on WhatsApp. Switch it on once on each phone you use.";
+    words = `Get a notification on this device for ${WHAT_FOR}. Switch it on once on each phone you use.`;
   }
   const canSwitch = publicKey !== null && support === "ready" && !blocked;
 
   return (
-    <div className="mb-6 flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className={`${hint} flex min-w-0 items-start gap-2.5`}>
         {on
           ? <BellRing size={15} strokeWidth={1.5} className="mt-0.5 flex-shrink-0 text-foreground" aria-hidden />

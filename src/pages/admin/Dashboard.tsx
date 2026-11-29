@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { IndianRupee, Package, Truck, Sparkles, Layers, ArrowRight, ShoppingCart } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import PhoneNotifications from "@/components/admin/PhoneNotifications";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchDashboard, fetchAdminOrders } from "@/store/slices/adminSlice";
 import { format } from "date-fns";
@@ -87,6 +88,8 @@ const AdminDashboard = () => {
         </p>
         <h1 className="font-display text-3xl tracking-wider">{greeting()}</h1>
       </div>
+
+      <PhoneNotifications />
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

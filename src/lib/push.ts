@@ -1,7 +1,8 @@
 /**
  * Notifications on an admin's own phone or browser. The browser subscribes at its maker's
- * notification service and hands the store an address there; the store's server calls
- * that address to wake the device, and a small background script shows the notification.
+ * notification service and hands the store an address there and a key. The store's server
+ * sends what it has to tell to that address, sealed with that key, and a small background
+ * script shows it as a notification.
  */
 
 const BACKGROUND_SCRIPT = "/admin-sw.js";
@@ -90,8 +91,13 @@ export const unsubscribeDevice = async (): Promise<string | null> => {
   return endpoint;
 };
 
-/** Lets the background script word the next notification as the test it is. */
-export const announceTest = async () => {
+/**
+ * Has the browser look for a newer background script now. Left to itself a browser looks
+ * once a day at most, and until then a device would go on showing notifications the way
+ * the script it already has does.
+ */
+export const refreshBackgroundScript = async (): Promise<void> => {
+  if (pushSupport() !== "ready") return;
   const registered = await registration();
-  registered?.active?.postMessage({ type: "a-test-is-coming" });
+  await registered?.update();
 };

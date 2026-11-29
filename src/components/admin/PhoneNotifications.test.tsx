@@ -18,7 +18,7 @@ const device = vi.hoisted(() => ({
   deviceSubscription: vi.fn(),
   subscribeDevice: vi.fn(),
   unsubscribeDevice: vi.fn(),
-  announceTest: vi.fn(),
+  refreshBackgroundScript: vi.fn(),
 }));
 vi.mock("@/lib/push", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/push")>()),
@@ -42,7 +42,7 @@ beforeEach(async () => {
   api.removePushSubscription.mockResolvedValue(available);
   device.pushSupport.mockReturnValue("ready");
   device.deviceSubscription.mockResolvedValue(null);
-  device.announceTest.mockResolvedValue(undefined);
+  device.refreshBackgroundScript.mockResolvedValue(undefined);
 });
 
 describe("notifications on an admin's own device", () => {
@@ -54,7 +54,9 @@ describe("notifications on an admin's own device", () => {
 
     await waitFor(() => expect(api.savePushSubscription).toHaveBeenCalledWith(asStored));
     expect(device.subscribeDevice).toHaveBeenCalledWith("BPublicKey");
-    expect(await screen.findByText("This device is notified when a customer writes on WhatsApp.")).toBeInTheDocument();
+    expect(await screen.findByText(
+      "This device gets a notification for new orders, bespoke requests, reviews, delivery problems and WhatsApp messages.",
+    )).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send a test" })).toBeInTheDocument();
   });
 
@@ -87,7 +89,14 @@ describe("notifications on an admin's own device", () => {
 
     await waitFor(() => expect(lastToast()?.title).toBe("A test notification is on its way"));
     expect(lastToast().description).toContain("Sent to 2 of your devices");
-    expect(device.announceTest).toHaveBeenCalled();
+  });
+
+  it("has the browser fetch the newest background script on every visit, and is not stopped when that fails", async () => {
+    device.refreshBackgroundScript.mockRejectedValue(new Error("offline"));
+    render(<PhoneNotifications />);
+
+    expect(await screen.findByRole("button", { name: "Turn on notifications" })).toBeInTheDocument();
+    expect(device.refreshBackgroundScript).toHaveBeenCalledTimes(1);
   });
 
   it("switches off on the device and on the server", async () => {
