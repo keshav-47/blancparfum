@@ -6,6 +6,9 @@
 
 const ADMIN_PANEL = "/admin";
 const ICON = "/admin-icon-192.png";
+// The small mark in the phone's status bar. Android draws only the shape of this picture,
+// in one colour: a picture without a transparent background comes out as a plain square.
+const STATUS_BAR_MARK = "/admin-badge-96.png";
 
 // A call that comes without words, or with words that cannot be read, still shows
 // something: a browser takes the permission away from a site whose calls show nothing.
@@ -45,7 +48,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(notice.title, {
       body: notice.body,
       icon: ICON,
-      badge: ICON,
+      badge: STATUS_BAR_MARK,
       // A later notice about the same thing takes the earlier one's place and rings again,
       // so three lines from one customer are one notification, not a pile of them
       tag: notice.tag,

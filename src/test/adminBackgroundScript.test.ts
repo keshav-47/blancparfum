@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { inflateSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -7,7 +8,8 @@ import { describe, expect, it, vi } from "vitest";
  * background, outside the app. It is run here as the browser would run it, with a
  * stand-in for the browser's side.
  */
-const script = readFileSync(resolve(__dirname, "../../public/admin-sw.js"), "utf8");
+const inPublic = (file: string) => resolve(__dirname, "../../public", file.replace(/^\//, ""));
+const script = readFileSync(inPublic("/admin-sw.js"), "utf8");
 
 interface OpenWindow { url: string; focus: () => Promise<OpenWindow>; navigate?: (url: string) => Promise<OpenWindow> }
 type Listener = (event: Record<string, unknown>) => void;
@@ -62,6 +64,7 @@ describe("the notification an admin's phone shows", () => {
     expect(shown.tag).toBe("order-1a2b3c4d-0000");
     expect(shown.renotify).toBe(true);
     expect(shown.icon).toBe("/admin-icon-192.png");
+    expect(shown.badge).toBe("/admin-badge-96.png");
   });
 
   it("still shows something when a call comes without words, or with words that cannot be read", async () => {
@@ -115,5 +118,45 @@ describe("a tap on the notification", () => {
     await tap("https://evil.example.test/");
 
     expect(openWindow).toHaveBeenCalledWith("/admin");
+  });
+});
+
+describe("the pictures a phone shows with it", () => {
+  /** The data of a PNG's chunks of one kind. A PNG is 8 bytes of signature, then chunks: length, name, data, checksum. */
+  const chunks = (png: Buffer, kind: string) => {
+    const found: Buffer[] = [];
+    for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at)) {
+      if (png.toString("ascii", at + 4, at + 8) === kind) found.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
+    }
+    return found;
+  };
+
+  // Android draws only the shape of this picture, in one colour. A picture that fills its
+  // square, like the app icon, shows as a plain white square next to the clock.
+  it("has a mark for the status bar that is a shape on a transparent background", () => {
+    const png = readFileSync(inPublic("/admin-badge-96.png"));
+    const header = chunks(png, "IHDR")[0];
+
+    expect([header.readUInt32BE(0), header.readUInt32BE(4)]).toEqual([96, 96]);
+    expect([header[8], header[9]], "8 bits each of red, green, blue and transparency").toEqual([8, 6]);
+
+    // Each row starts with one byte naming how it is packed; the very first pixel is stored as it is whichever way
+    const pixels = inflateSync(Buffer.concat(chunks(png, "IDAT")));
+    expect(pixels).toHaveLength(96 * (1 + 96 * 4));
+    expect(pixels[4], "the corner is empty").toBe(0);
+  });
+
+  it("lets the admin panel be installed as an app of its own, with pictures that exist", () => {
+    const manifest = JSON.parse(readFileSync(inPublic("/admin.webmanifest"), "utf8"));
+    const sizesFor = (purpose: string) =>
+      manifest.icons.filter((icon: { purpose: string }) => icon.purpose === purpose).map((icon: { sizes: string }) => icon.sizes);
+
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.start_url.startsWith(manifest.scope)).toBe(true);
+    // What Chrome asks for before it offers to install: a 192 and a 512 pixel icon
+    expect(sizesFor("any")).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+    expect(sizesFor("maskable")).toContain("512x512");
+    expect(sizesFor("monochrome")).toEqual(["96x96"]);
+    for (const icon of manifest.icons) expect(existsSync(inPublic(icon.src)), icon.src).toBe(true);
   });
 });
