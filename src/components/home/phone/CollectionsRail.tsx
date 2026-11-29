@@ -35,19 +35,24 @@ const CollectionsRail = () => {
         </p>
       </div>
 
+      {/* The row starts at the left, in line with the heading above it, and the pictures lie
+          flat on the page: no shadow under them, and no numbered line between a picture and
+          its collection's name. (Which collection of how many is showing is said once, beside
+          the heading.) */}
       <SnapRail
         items={collections}
         keyOf={(collection) => collection.id}
         label="Collections"
         cardWidth="min(78vw, 340px)"
+        rest="left"
         onActiveChange={setActive}
       >
-        {(collection, index) => (
+        {(collection) => (
           <Link
             to={`/collection/${collection.slug || collection.id}`}
             className="block transition-transform duration-150 ease-out active:scale-[0.985]"
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary shadow-lg shadow-black/10">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
               <img
                 {...pictureOf(collection.image, CARD_WIDTHS, CARD_SHAPE)}
                 sizes="78vw"
@@ -57,10 +62,7 @@ const CollectionsRail = () => {
                 className="absolute inset-0 h-full w-full object-cover"
               />
             </div>
-            <p className="mt-5 text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent">
-              {numbered(index + 1)} — Collection
-            </p>
-            <h3 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.05]">{collection.name}</h3>
+            <h3 className="mt-4 font-display text-[1.75rem] font-semibold leading-[1.05]">{collection.name}</h3>
             {collection.description && (
               <p className="mt-2 line-clamp-2 text-sm font-body leading-relaxed text-muted-foreground">{collection.description}</p>
             )}

@@ -106,8 +106,8 @@ describe("knowing a phone from the first render", () => {
 });
 
 describe("a row of cards swiped through sideways", () => {
-  const rail = (onActiveChange?: (index: number) => void) => render(
-    <SnapRail items={["a", "b", "c"]} keyOf={(item) => item} label="Letters" cardWidth="min(70vw, 300px)" onActiveChange={onActiveChange}>
+  const rail = (onActiveChange?: (index: number) => void, rest?: "middle" | "left") => render(
+    <SnapRail items={["a", "b", "c"]} keyOf={(item) => item} label="Letters" cardWidth="min(70vw, 300px)" rest={rest} onActiveChange={onActiveChange}>
       {(item) => <p>{`card ${item}`}</p>}
     </SnapRail>,
   );
@@ -131,6 +131,20 @@ describe("a row of cards swiped through sideways", () => {
     expect(row.className).toContain("after:w-[calc((100%-var(--card))/2-1rem)]");
     expect(row.className).toContain("snap-mandatory");
     within(row).getAllByRole("group").forEach((card) => expect(card.className).toContain("snap-center"));
+  });
+
+  it("can instead start at the page's left margin and stop each card there, with the next one showing beside it", () => {
+    rail(undefined, "left");
+
+    const row = screen.getByRole("group", { name: "Letters" });
+    const classes = [...row.classList];
+    // The margin the section's heading starts at: 1.25rem, made of the gap (1rem) and a 0.25rem piece
+    expect(classes).toEqual(expect.arrayContaining(["scroll-pl-5", "gap-4", "before:w-1", "after:w-1", "snap-mandatory"]));
+    expect(classes.filter((name) => name.includes("calc"))).toEqual([]);
+    within(row).getAllByRole("group").forEach((card) => {
+      expect([...card.classList]).toContain("snap-start");
+      expect([...card.classList]).not.toContain("snap-center");
+    });
   });
 
   it("moves its marks to the card that has come to the middle, and says which one that is", () => {
@@ -254,16 +268,37 @@ describe("the concierge and the signature scents on a phone", () => {
 });
 
 describe("the collections on a phone", () => {
-  it("is a row of one card per collection, numbered, each leading to its page", () => {
+  it("is a row of one card per collection, each leading to its page", () => {
     state.products.collections = [1, 2, 3, 4, 5].map(collection);
     onThePage(<CollectionsRail />);
 
     const row = screen.getByRole("group", { name: "Collections" });
     expect(within(row).getAllByRole("group")).toHaveLength(5);
     expect(screen.getByText("01 / 05")).toBeInTheDocument();
-    expect(screen.getByText("03 — Collection")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Collection 2/ })).toHaveAttribute("href", "/collection/collection-2");
     expect(screen.getByText("About collection 2")).toBeInTheDocument();
+  });
+
+  it("starts at the left, in line with its heading, and not in the middle of the screen", () => {
+    state.products.collections = [1, 2, 3].map(collection);
+    onThePage(<CollectionsRail />);
+
+    const row = screen.getByRole("group", { name: "Collections" });
+    expect([...row.classList]).toContain("scroll-pl-5");
+    within(row).getAllByRole("group").forEach((card) => expect([...card.classList]).toContain("snap-start"));
+  });
+
+  it("shows each picture flat, with the collection's name straight under it", () => {
+    state.products.collections = [1, 2, 3].map(collection);
+    onThePage(<CollectionsRail />);
+
+    const card = screen.getByRole("link", { name: /Collection 3/ });
+    const pictureBox = (screen.getByAltText("Collection 3") as HTMLImageElement).parentElement as HTMLElement;
+    // No shadow under a picture, here or on anything else in the card
+    expect([...card.querySelectorAll("*"), card].flatMap((element) => [...element.classList]).filter((name) => name.includes("shadow"))).toEqual([]);
+    // No numbered line ("03 — Collection") between a picture and its name
+    expect(screen.queryByText(/— Collection/)).not.toBeInTheDocument();
+    expect(pictureBox.nextElementSibling).toBe(screen.getByRole("heading", { name: "Collection 3" }));
   });
 
   it("counts along as the row is swiped", () => {
