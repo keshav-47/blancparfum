@@ -24,6 +24,19 @@ const AdminLayout = () => {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // While the admin panel is open the page says how it goes on a phone's Home Screen: under its
+  // own name and icon, opening the WhatsApp inbox. An iPhone only delivers notifications to a
+  // site that was put there. The storefront itself has no such entry, so shoppers are not offered one.
+  useEffect(() => {
+    const links = [
+      Object.assign(document.createElement("link"), { rel: "manifest", href: "/admin.webmanifest" }),
+      Object.assign(document.createElement("link"), { rel: "apple-touch-icon", href: "/admin-icon-192.png" }),
+    ];
+    const title = Object.assign(document.createElement("meta"), { name: "apple-mobile-web-app-title", content: "BLANC Admin" });
+    document.head.append(...links, title);
+    return () => { [...links, title].forEach((added) => added.remove()); };
+  }, []);
+
   // How many messages from customers nobody has opened yet. Asked now and then, and again
   // whenever the inbox says one was read; a failure just leaves the last count showing.
   const [unread, setUnread] = useState(0);

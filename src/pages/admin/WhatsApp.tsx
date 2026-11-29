@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Inbox as InboxIcon, Megaphone, Settings2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PhoneNotifications from "@/components/admin/PhoneNotifications";
 import Inbox from "@/components/admin/whatsapp/Inbox";
 import Promotions from "@/components/admin/whatsapp/Promotions";
 import Setup from "@/components/admin/whatsapp/Setup";
@@ -75,6 +76,7 @@ const AdminWhatsApp = () => {
         </TabsList>
 
         <TabsContent value="inbox" className="mt-0">
+          <PhoneNotifications />
           <Inbox phone={phone} onOpen={openConversation} onRead={unreadChanged} />
         </TabsContent>
         <TabsContent value="promotions" className="mt-0">
