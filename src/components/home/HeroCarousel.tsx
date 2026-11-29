@@ -3,31 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Magnetic from "@/components/animations/Magnetic";
+import { heroSlides as slides, shopAddressFor, SLIDE_MS } from "@/components/home/heroSlides";
+import { FETCH_FIRST, pictureOf } from "@/lib/images";
 
-const slides = [
-  {
-    image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=1920&q=80",
-    label: "The Collection",
-    title: "The Art\nof Scent",
-    cta: "Explore All",
-    filter: "all",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=1920&q=80",
-    label: "Women's Edit",
-    title: "Lumiere\nd'Or",
-    cta: "Shop Women",
-    filter: "women",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=1920&q=80",
-    label: "Men's Edit",
-    title: "Noir\nAbsolu",
-    cta: "Shop Men",
-    filter: "men",
-  },
-];
+/** The picture fills the window: from a tablet's width to a wide desktop's. */
+const WIDTHS = [828, 1080, 1440, 1920] as const;
 
+// Tablets and desktops only: a phone shows HeroSwipe instead (see pages/Index.tsx).
 const HeroCarousel = () => {
   const navigate = useNavigate();
   const [current, setCurrent] = useState(0);
@@ -45,7 +27,7 @@ const HeroCarousel = () => {
   const contentOpacity = useTransform(scrollYProgress, [0, 0.5], reduce ? [1, 1] : [1, 0]);
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrent((c) => (c + 1) % slides.length), 6000);
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % slides.length), SLIDE_MS);
     return () => clearInterval(timer);
   }, []);
 
@@ -63,8 +45,11 @@ const HeroCarousel = () => {
             className="absolute inset-0"
           >
             <img
-              src={slides[current].image}
+              {...pictureOf(slides[current].image, WIDTHS)}
+              sizes="100vw"
               alt={slides[current].title}
+              {...(current === 0 ? FETCH_FIRST : null)}
+              decoding="async"
               className="w-full h-full object-cover opacity-60"
             />
           </motion.div>
@@ -103,10 +88,7 @@ const HeroCarousel = () => {
               </h1>
               <Magnetic strength={0.4}>
                 <button
-                  onClick={() => {
-                    const f = slides[current].filter;
-                    navigate(f === "all" ? "/shop" : `/shop?category=${f}`);
-                  }}
+                  onClick={() => navigate(shopAddressFor(slides[current]))}
                   className="group inline-flex items-center gap-3 text-[11px] font-body font-medium uppercase tracking-[0.25em] text-white/80 hover:text-white transition-colors duration-300"
                 >
                   {slides[current].cta}
@@ -149,12 +131,10 @@ const HeroCarousel = () => {
 
       {/* Bottom progress bar */}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10">
-        <motion.div
+        <div
           key={current}
-          className="h-full bg-white/40"
-          initial={{ width: "0%" }}
-          animate={{ width: "100%" }}
-          transition={{ duration: 6, ease: "linear" }}
+          className="fill-across h-full bg-white/40"
+          style={{ animationDuration: `${SLIDE_MS}ms` }}
         />
       </div>
     </section>

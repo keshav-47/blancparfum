@@ -73,7 +73,7 @@ const TrackOrder = () => {
   return (
     <Layout>
       <SEO title="Track your order" canonical="/track" noindex />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-24 pb-16">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 md:pt-24 pb-16">
         {unreachable ? (
           <div className="py-16 text-center">
             <h1 className="font-display text-3xl mb-3">We could not load this order</h1>

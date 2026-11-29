@@ -1,5 +1,6 @@
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface TextRevealProps {
   children: string;
@@ -9,9 +10,38 @@ interface TextRevealProps {
   by?: "word" | "line";
 }
 
+/**
+ * A heading that rises into place the first time it is scrolled into view: word by word
+ * on a desktop.
+ *
+ * On a phone it comes in as one piece. Word by word means a moving box per word, each
+ * behind its own clipping edge, and a heading that is still assembling itself while a
+ * thumb scrolls past it. Someone who asked for less motion gets the heading as it is.
+ */
 const TextReveal = ({ children, className, as: Tag = "h2", delay = 0, by = "word" }: TextRevealProps) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const phone = useIsMobile();
+  const reduce = useReducedMotion();
+
+  if (reduce) {
+    return <Tag ref={ref} className={className}>{children}</Tag>;
+  }
+
+  if (phone) {
+    return (
+      <Tag ref={ref} className={className}>
+        <motion.span
+          className="block"
+          initial={{ opacity: 0, y: 12 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.35, delay: Math.min(delay, 0.1), ease: [0.23, 1, 0.32, 1] }}
+        >
+          {children}
+        </motion.span>
+      </Tag>
+    );
+  }
 
   if (by === "line") {
     return (

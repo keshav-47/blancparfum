@@ -69,7 +69,7 @@ const RootLayout = () => {
   // Shared "floating 3D" surface for the corner buttons (raised, lifts + flips
   // to a dark fill on hover — like the "View all fragrances" button).
   const floatBtn =
-    "group bg-white text-foreground border border-border ring-1 ring-inset ring-white/60 shadow-[0_10px_26px_-8px_rgba(0,0,0,0.3),0_3px_8px_-3px_rgba(0,0,0,0.14)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.38)] hover:bg-foreground hover:text-background hover:border-foreground hover:ring-0 transition-all duration-300";
+    "group bg-white text-foreground border border-border ring-1 ring-inset ring-white/60 shadow-[0_10px_26px_-8px_rgba(0,0,0,0.3),0_3px_8px_-3px_rgba(0,0,0,0.14)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.38)] hover:bg-foreground hover:text-background hover:border-foreground hover:ring-0 active:scale-95 transition-[transform,box-shadow,background-color,color,border-color] duration-300";
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip">
@@ -89,7 +89,8 @@ const RootLayout = () => {
       </main>
       <Footer />
 
-      {/* Back-to-top + concierge launcher — same light theme, side by side, appear together */}
+      {/* Back-to-top + concierge launcher — same light theme, appear together: side by side on a
+          desktop, one above the other at the edge of a phone, clear of what is centred on the page */}
       <AnimatePresence>
         {showTop && !chatOpen && (
           <motion.div
@@ -97,7 +98,7 @@ const RootLayout = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 14 }}
             transition={{ type: "spring", stiffness: 280, damping: 24 }}
-            className="fixed bottom-6 right-6 z-[70] flex items-center gap-3"
+            className="fixed bottom-5 right-4 z-[70] flex flex-col items-end gap-3 md:bottom-6 md:right-6 md:flex-row md:items-center"
           >
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -108,20 +109,13 @@ const RootLayout = () => {
             </button>
             <span className="relative inline-flex">
               {/* Soft gold "ping" halo so the launcher hints it's alive */}
-              {!reduce && (
-                <motion.span
-                  aria-hidden
-                  className="absolute inset-0 rounded-full bg-accent/30"
-                  animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0, 0.5] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-                />
-              )}
+              {!reduce && <span aria-hidden className="animate-halo absolute inset-0 rounded-full bg-accent/30" />}
               <button
                 onClick={() => dispatch(openChat())}
                 aria-label="Ask the scent concierge"
                 className={`relative flex items-center gap-2.5 h-12 pl-3 pr-4 sm:pr-5 rounded-full ${floatBtn}`}
               >
-                <img src="/favicon.png" alt="BLANC" className="h-7 w-7 object-contain transition duration-300 group-hover:brightness-0 group-hover:invert" />
+                <img src="/brand-mark-96.png" alt="BLANC" width={93} height={96} className="h-7 w-7 object-contain transition duration-300 group-hover:brightness-0 group-hover:invert" />
                 <span className="hidden sm:inline text-[11px] font-body font-medium uppercase tracking-[0.18em]">Ask concierge</span>
               </button>
             </span>

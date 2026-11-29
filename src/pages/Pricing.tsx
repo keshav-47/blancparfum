@@ -39,7 +39,7 @@ const Pricing = () => (
       description="BLANC PARFUM pricing — Handcrafted Extrait de Parfum starting from ₹1,299. Free shipping on all orders."
       canonical="/pricing"
     />
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-28 pb-20">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-6 md:pt-28 pb-20">
       <div className="text-center mb-16">
         <ScrollReveal>
           <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Pricing</p>

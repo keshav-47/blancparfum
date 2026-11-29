@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeChat } from "@/store/slices/assistantSlice";
+import { CARD_SHAPE, pictureOf } from "@/lib/images";
 
 const AssistantProductResults = () => {
   const ids = useAppSelector((s) => s.assistant.lastProductIds);
@@ -36,9 +37,11 @@ const AssistantProductResults = () => {
           >
             <div className="aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-2 shadow-[0_6px_20px_-10px_rgba(0,0,0,0.3)]">
               <img
-                src={p.images?.[0] || p.image || ""}
+                {...pictureOf(p.images?.[0] || p.image, [160, 240, 320, 480], CARD_SHAPE)}
+                sizes="(min-width: 640px) 200px, 44vw"
                 alt={p.name}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-[700ms] ease-out group-hover:scale-110"
               />
             </div>

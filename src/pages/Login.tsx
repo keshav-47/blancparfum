@@ -12,7 +12,7 @@ import { loginWithGoogle, loginWithFirebase, clearAuthError } from "@/store/slic
 import { safeReturnTo } from "@/lib/returnTo";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
-import logo from "@/assets/blanc-logo.png";
+import logo from "@/assets/blanc-logo-240.png";
 
 declare global {
   interface Window {

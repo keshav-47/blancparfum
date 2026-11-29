@@ -11,15 +11,9 @@ import {
 } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { submitMessage } from "@/store/slices/assistantSlice";
-
-const EXAMPLES = [
-  "Something fresh for summer",
-  "A warm oud for him",
-  "Like Dior Sauvage",
-  "A gift under ₹3000",
-];
+import { CONCIERGE_EXAMPLES as EXAMPLES } from "@/components/home/conciergeExamples";
+import { pictureOf } from "@/lib/images";
 
 // Each card's SCATTERED offset from its grid slot (vw/vh so it stays responsive).
 // At rest the cards sit at these offsets — spread around the centred concierge;
@@ -69,7 +63,14 @@ const CrossCard = ({
         style={{ x, y, rotate, scale, transformPerspective: 1200 }}
         className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary shadow-2xl shadow-black/25 will-change-transform"
       >
-        <img src={card.image} alt={card.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <img
+          {...pictureOf(card.image, [320, 480, 640, 828], [4, 5])}
+          sizes="(min-width: 1600px) 380px, 24vw"
+          alt={card.name}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent" />
       </motion.div>
       <div ref={capRef} style={{ opacity: 0 }} className="mt-3 text-left">
@@ -89,7 +90,6 @@ const AssistantHero = () => {
   const conciergeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const reduce = !!useReducedMotion();
-  const isMobile = useIsMobile();
 
   // RAW progress, no spring — a spring lags fast scrolls so late keyframes
   // (card landings, heading fade-in) could miss before the stage unpins.
@@ -126,9 +126,8 @@ const AssistantHero = () => {
     .map((p) => ({ id: p.id, slug: p.slug, name: p.name, price: p.price, image: (p.images?.[0] || p.image) as string }));
 
   return (
-    // Mobile: short track so one swipe carries the scatter→assemble; desktop keeps
-    // the longer cinematic scrub.
-    <div ref={trackRef} className="relative" style={{ height: isMobile ? "150vh" : "220vh" }}>
+    // Tablets and desktops only: a phone shows ConciergePhone instead (see pages/Index.tsx).
+    <div ref={trackRef} className="relative" style={{ height: "220vh" }}>
         <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-hidden border-t border-border/60 flex flex-col items-center justify-center gap-7 md:gap-12 px-4 sm:px-6 md:px-12 lg:px-20">
           {/* Ambient wash */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-secondary/30 via-transparent to-secondary/20" />

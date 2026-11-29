@@ -11,7 +11,7 @@ const Contact = () => (
       description="Get in touch with BLANC PARFUM. Customer support, order queries, and bespoke fragrance consultations."
       canonical="/contact"
     />
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-28 pb-20">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-6 md:pt-28 pb-20">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Get in Touch</p>
         <h1 className="font-display text-4xl md:text-5xl font-semibold mb-6">Contact Us</h1>

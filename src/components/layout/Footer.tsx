@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Instagram } from "lucide-react";
-import logo from "@/assets/blanc-logo.png";
+import logo from "@/assets/blanc-logo-240.png";
 
 const Footer = () => {
   return (

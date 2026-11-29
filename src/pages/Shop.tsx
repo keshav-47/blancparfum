@@ -7,6 +7,7 @@ import SEO from "@/components/SEO";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { fetchProducts, setFilter } from "@/store/slices/productsSlice";
 import { ProductGridSkeleton } from "@/components/skeletons/PageSkeletons";
+import { BANNER_WIDTHS, CARD_SHAPE, CARD_SIZES, CARD_WIDTHS, FETCH_FIRST, pictureOf } from "@/lib/images";
 import type { Product } from "@/types";
 
 const filters = [
@@ -47,16 +48,26 @@ const heroData: Record<string, { title: string; subtitle: string; image: string 
 
 const containerVariants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
+  show: {},
 };
 
+/** Only the cards that can be on screen when the page opens come in one after the other. */
+const STAGGERED = 6;
+
+// The cards used to come in 70 ms apart, every one of them: the fifty-second arrived
+// three and a half seconds after the first, and a phone scrolled down faster than that
+// was looking at empty space. Now the first few follow each other closely and the rest
+// are simply there.
 const cardVariants = {
-  hidden: { opacity: 0, y: 25 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } },
-  exit: { opacity: 0, scale: 0.97, transition: { duration: 0.25 } },
+  hidden: { opacity: 0, y: 14 },
+  show: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.32, delay: Math.min(index, STAGGERED) * 0.03, ease: [0.23, 1, 0.32, 1] as const },
+  }),
 };
 
-const ShopCard = ({ product }: { product: Product }) => {
+const ShopCard = ({ product, index }: { product: Product; index: number }) => {
   const notes = [
     ...(product.notes?.top?.slice(0, 1) || []),
     ...(product.notes?.heart?.slice(0, 1) || []),
@@ -64,19 +75,21 @@ const ShopCard = ({ product }: { product: Product }) => {
   ];
 
   return (
-    <motion.div variants={cardVariants} layout>
-      <Link to={`/product/${product.slug || product.id}`} className="group block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-5">
+    <motion.div variants={cardVariants} custom={index}>
+      <Link to={`/product/${product.slug || product.id}`} className="group block transition-transform duration-150 ease-out active:scale-[0.985]">
+        <div className="relative aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-3 sm:mb-5">
           <motion.img
-            src={product.images?.[0] || product.image || ""}
+            {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
+            sizes={CARD_SIZES}
             alt={product.name}
             className="w-full h-full object-cover"
             loading="lazy"
+            decoding="async"
             whileHover={{ scale: 1.04 }}
             transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           />
           {product.isNew && (
-            <span className="absolute top-4 left-4 text-[10px] font-body font-medium uppercase tracking-[0.15em] bg-white/90 backdrop-blur-sm text-foreground px-2.5 py-1 rounded-full border border-foreground/20">
+            <span className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 text-[10px] font-body font-medium uppercase tracking-[0.15em] bg-white/95 text-foreground px-2.5 py-1 rounded-full border border-foreground/20">
               New
             </span>
           )}
@@ -92,12 +105,12 @@ const ShopCard = ({ product }: { product: Product }) => {
             </div>
           </div>
         </div>
-        <div className="text-center space-y-1.5 px-2">
-          <h3 className="font-display text-lg md:text-xl tracking-wider">{product.name}</h3>
-          <p className="text-[11px] font-body text-muted-foreground uppercase tracking-[0.15em]">
+        <div className="text-center space-y-1 sm:space-y-1.5 px-1 sm:px-2">
+          <h3 className="font-display text-[17px] leading-tight sm:text-lg md:text-xl sm:tracking-wider text-balance">{product.name}</h3>
+          <p className="text-[10px] sm:text-[11px] font-body text-muted-foreground uppercase tracking-[0.15em]">
             Extrait de Parfum
           </p>
-          <p className="text-sm font-body text-foreground/70 pt-0.5">
+          <p className="text-[13px] sm:text-sm font-body text-foreground/70 pt-0.5">
             {product.price > 0
               ? `From \u20B9${product.price.toLocaleString("en-IN")}`
               : ""}
@@ -157,8 +170,10 @@ const Shop = () => {
         <AnimatePresence mode="wait">
           <motion.img
             key={category}
-            src={hero.image}
+            {...pictureOf(hero.image, BANNER_WIDTHS)}
+            sizes="100vw"
             alt={hero.title}
+            {...FETCH_FIRST}
             className="absolute inset-0 w-full h-full object-cover"
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -191,7 +206,7 @@ const Shop = () => {
 
       {/* Sticky filters + search */}
       <nav className="sticky top-[76px] md:top-[88px] z-40 px-3 sm:px-4 md:px-6 py-3 pointer-events-none">
-        <div className="pointer-events-auto max-w-[1600px] mx-auto rounded-[1.75rem] md:rounded-full bg-background/90 backdrop-blur-xl border border-white/60 ring-1 ring-inset ring-white/40 shadow-[0_12px_34px_-14px_rgba(0,0,0,0.28),0_4px_12px_-6px_rgba(0,0,0,0.12)] px-3 sm:px-4 md:px-5 py-2.5">
+        <div className="pointer-events-auto max-w-[1600px] mx-auto rounded-[1.75rem] md:rounded-full bg-background/95 md:bg-background/90 md:backdrop-blur-xl border border-white/60 ring-1 ring-inset ring-white/40 shadow-[0_12px_34px_-14px_rgba(0,0,0,0.28),0_4px_12px_-6px_rgba(0,0,0,0.12)] px-3 sm:px-4 md:px-5 py-2.5">
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
           {/* Search bar */}
           <div className="relative min-w-0 flex-1">
@@ -201,12 +216,14 @@ const Shop = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, notes, occasion..."
-              className="w-full h-10 md:h-11 pl-10 pr-10 rounded-full bg-secondary/55 border border-border/40 text-sm font-body placeholder:text-muted-foreground/55 focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/25 transition-all"
+              enterKeyHint="search"
+              className="w-full h-10 md:h-11 pl-10 pr-10 rounded-full bg-secondary/55 border border-border/40 text-base md:text-sm font-body placeholder:text-muted-foreground/55 focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent/25 transition-[box-shadow,border-color]"
             />
             {query && (
               <button
                 onClick={() => setQuery("")}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Clear the search"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <X size={14} />
               </button>
@@ -218,7 +235,7 @@ const Shop = () => {
               <button
                 key={f.key}
                 onClick={() => handleFilter(f.key)}
-                className={`h-10 px-4 sm:px-5 rounded-full text-[10px] sm:text-[11px] font-body font-medium uppercase tracking-[0.15em] whitespace-nowrap flex-shrink-0 transition-all duration-300 ${
+                className={`h-10 px-4 sm:px-5 rounded-full text-[10px] sm:text-[11px] font-body font-medium uppercase tracking-[0.15em] whitespace-nowrap flex-shrink-0 transition-colors duration-200 active:scale-[0.97] ${
                   category === f.key
                     ? "bg-foreground text-background"
                     : "bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -233,7 +250,7 @@ const Shop = () => {
       </nav>
 
       {/* Product grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-16 md:py-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-10 sm:py-16 md:py-20">
         {loading && items.length === 0 ? (
           <ProductGridSkeleton count={6} />
         ) : (
@@ -254,10 +271,10 @@ const Shop = () => {
                   variants={containerVariants}
                   initial="hidden"
                   animate="show"
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-14 md:gap-x-8 md:gap-y-16"
+                  className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-14 md:gap-x-8 md:gap-y-16"
                 >
-                  {filtered.map((product) => (
-                    <ShopCard key={product.id} product={product} />
+                  {filtered.map((product, index) => (
+                    <ShopCard key={product.id} product={product} index={index} />
                   ))}
                 </motion.div>
               )}

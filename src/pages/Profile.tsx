@@ -186,7 +186,7 @@ const Profile = () => {
   return (
     <Layout>
       <SEO title="Profile" canonical="/profile" noindex />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-24 pb-16 overflow-hidden">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-4 md:pt-24 pb-16 overflow-hidden">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
 
           {/* Header */}

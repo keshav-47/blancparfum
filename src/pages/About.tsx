@@ -8,6 +8,7 @@ import ImageReveal from "@/components/animations/ImageReveal";
 import ScrollReveal from "@/components/animations/ScrollReveal";
 import AnimatedCounter from "@/components/animations/AnimatedCounter";
 import MagneticButton from "@/components/animations/MagneticButton";
+import { BANNER_WIDTHS, FETCH_FIRST, pictureOf } from "@/lib/images";
 
 const values = [
   {
@@ -45,8 +46,10 @@ const About = () => (
     {/* Hero */}
     <section className="relative h-[50vh] md:h-[60vh] w-full overflow-hidden">
       <img
-        src="https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?w=1920&q=80"
+        {...pictureOf("https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?w=1920&q=80", BANNER_WIDTHS)}
+        sizes="100vw"
         alt="BLANC PARFUM"
+        {...FETCH_FIRST}
         className="absolute inset-0 w-full h-full object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/10" />
@@ -102,6 +105,7 @@ const About = () => (
             src="https://images.unsplash.com/photo-1590736969955-71cc94901144?w=800&q=80"
             alt="BLANC craftsmanship"
             className="aspect-[4/5] rounded-2xl"
+            aspect={[4, 5]}
             direction="left"
           />
           <div className="space-y-6">
@@ -162,8 +166,11 @@ const About = () => (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0">
         <img
-          src="https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=1920&q=80"
+          {...pictureOf("https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=1920&q=80", BANNER_WIDTHS)}
+          sizes="100vw"
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/60" />

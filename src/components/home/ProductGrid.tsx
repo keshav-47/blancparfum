@@ -10,9 +10,14 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useAppSelector } from "@/store/hooks";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { pictureOf } from "@/lib/images";
 
-const COUNT = 15; // 5×3 on desktop, 3×5 on mobile
+// Tablets and desktops only: a phone shows FragranceRail instead (see pages/Index.tsx).
+const COUNT = 15; // five across, three down
+const COLS = 5;
+const GAP = 16; // must match the grid's gap-4
+/** A tile is about a fifth of the page wide; on a sharp screen that is up to 640 pixels. */
+const TILE_WIDTHS = [240, 320, 480, 640] as const;
 
 // Three staged beats (one per swipe):
 //   A — the first (centre) image rises in from the bottom of the screen.
@@ -86,9 +91,11 @@ const Tile = ({
     <motion.div style={{ x, y, scale, zIndex: z }} className="relative will-change-transform">
       <Link to={`/product/${slug}`} className="group relative block w-full h-full overflow-hidden rounded-lg md:rounded-xl shadow-lg shadow-black/15">
         <img
-          src={src}
+          {...pictureOf(src, TILE_WIDTHS)}
+          sizes="(min-width: 1600px) 310px, 20vw"
           alt={name}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-[800ms] ease-out group-hover:scale-110"
         />
         {/* Name + hover affordance */}
@@ -96,7 +103,7 @@ const Tile = ({
         <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5">
           <div className="flex items-end justify-between gap-3 border-t border-white/25 pt-2.5 md:pt-3">
             <span className="min-w-0">
-              <span className="block font-display text-[15px] sm:text-base md:text-[21px] font-semibold text-white leading-[1.04] break-words [text-shadow:0_2px_16px_rgba(0,0,0,0.95),0_1px_2px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:-translate-y-0.5">
+              <span className="block font-display text-base lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 [text-shadow:0_2px_16px_rgba(0,0,0,0.95),0_1px_2px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:-translate-y-0.5">
                 {name}
               </span>
             </span>
@@ -115,11 +122,6 @@ const ProductGrid = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const reduce = !!useReducedMotion();
-  const isMobile = useIsMobile();
-  // Mobile: 3×5 layout (bigger tiles) and a much shorter track so roughly one
-  // swipe carries the whole grow + fly-out; desktop keeps the long cinematic scrub.
-  const cols = isMobile ? 3 : 5;
-  const gap = isMobile ? 8 : 16; // must match the grid's gap-2 / md:gap-4
 
   // RAW progress, no spring — a spring lags fast scrolls, so the stage could
   // unpin before the lagged value finished the burst (Lenis already smooths).
@@ -140,17 +142,16 @@ const ProductGrid = () => {
 
   return (
     <>
-      {/* Track sized so each beat (first image · second image · burst) gets
-          roughly one swipe on mobile and a comfortable scrub on desktop. */}
-      <section id="product-grid" ref={trackRef} className="relative bg-background" style={{ height: isMobile ? "300vh" : "360vh" }}>
+      {/* Track sized so each beat (first image · second image · burst) gets a comfortable scrub. */}
+      <section id="product-grid" ref={trackRef} className="relative bg-background" style={{ height: "360vh" }}>
         {/* Pinned below the floating header (top-24) with a shorter stage, so the
             top row clears the header and the tiles are a touch smaller. */}
-        <div className="sticky top-20 md:top-24 h-[calc(100vh-9rem)] md:h-[calc(100vh-12rem)] overflow-hidden">
+        <div className="sticky top-24 h-[calc(100vh-12rem)] overflow-hidden">
           {/* Collage: tiles stack at the centre then fly out — capped to the header width */}
-          <div className="absolute inset-0 flex justify-center px-3 sm:px-4 md:px-6">
-            <div className="w-full max-w-[1600px] h-full grid grid-cols-3 md:grid-cols-5 auto-rows-fr gap-2 md:gap-4">
+          <div className="absolute inset-0 flex justify-center px-6">
+            <div className="w-full max-w-[1600px] h-full grid grid-cols-5 auto-rows-fr gap-4">
               {tiles.map((t, i) => (
-                <Tile key={i} src={t.src} name={t.name} slug={t.slug} index={i} cols={cols} gap={gap} progress={progress} reduce={reduce} />
+                <Tile key={i} src={t.src} name={t.name} slug={t.slug} index={i} cols={COLS} gap={GAP} progress={progress} reduce={reduce} />
               ))}
             </div>
           </div>

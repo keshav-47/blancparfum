@@ -14,6 +14,11 @@ import { useEnsureProfile } from "@/hooks/useEnsureProfile";
 import { toast } from "@/hooks/use-toast";
 import type { Address } from "@/types";
 import type { AssistantAction } from "@/api/assistantApi";
+import { pictureOf } from "@/lib/images";
+
+/** A cart line's thumbnail: 40 px wide, five wide to six high. */
+const THUMB_SHAPE = [5, 6] as const;
+const THUMB_WIDTHS = [80, 160] as const;
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const btn = "rounded-full text-[11px] uppercase tracking-[0.15em] h-10 font-body font-medium";
@@ -140,7 +145,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
               {items.map((i) => (
                 <div key={`${i.productId}-${i.size}`} className="flex items-center gap-3">
                   <div className="w-10 h-12 rounded-md bg-secondary overflow-hidden shrink-0">
-                    {i.image ? <img src={i.image} alt={i.name} className="w-full h-full object-cover" /> : null}
+                    {i.image ? <img {...pictureOf(i.image, THUMB_WIDTHS, THUMB_SHAPE)} sizes="40px" alt={i.name} loading="lazy" decoding="async" className="w-full h-full object-cover" /> : null}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-body truncate">{i.name}</p>
@@ -264,7 +269,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
             className="flex items-center gap-3"
           >
             <div className="w-10 h-12 rounded-md bg-secondary overflow-hidden shrink-0">
-              {i.image ? <img src={i.image} alt={i.name} className="w-full h-full object-cover" /> : null}
+              {i.image ? <img {...pictureOf(i.image, THUMB_WIDTHS, THUMB_SHAPE)} sizes="40px" alt={i.name} loading="lazy" decoding="async" className="w-full h-full object-cover" /> : null}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-body truncate">{i.name}</p>

@@ -17,7 +17,7 @@ const CONTAINER = "max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20";
 
 /** Reusable 3-up product card grid (matches Shop/Collection/Home cards). */
 export const ProductGridSkeleton = ({ count = 6 }: { count?: number }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-14 md:gap-x-8 md:gap-y-16">
+  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-14 md:gap-x-8 md:gap-y-16">
     {Array.from({ length: count }).map((_, i) => (
       <div key={i} className="space-y-4">
         <Skeleton className="aspect-[3/4] w-full rounded-lg" />
@@ -62,7 +62,7 @@ export const ShopSkeleton = () => (
 );
 
 export const ProductDetailSkeleton = () => (
-  <div className={`${CONTAINER} pt-24 pb-16`}>
+  <div className={`${CONTAINER} pt-4 md:pt-24 pb-16`}>
     <Skeleton className="h-3 w-28 mb-10" />
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
       {/* Images */}
@@ -120,7 +120,7 @@ export const CollectionDetailSkeleton = () => (
 );
 
 export const CartSkeleton = () => (
-  <div className={`${CONTAINER} pt-24 pb-16`}>
+  <div className={`${CONTAINER} pt-4 md:pt-24 pb-16`}>
     <Skeleton className="h-8 w-40 mb-10" />
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
       <div className="lg:col-span-2 space-y-6">
@@ -147,7 +147,7 @@ export const CartSkeleton = () => (
 );
 
 export const ProfileSkeleton = () => (
-  <div className={`max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-24 pb-16`}>
+  <div className={`max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-4 md:pt-24 pb-16`}>
     <div className="flex items-center gap-4 mb-10">
       <Skeleton className="w-16 h-16 rounded-full flex-shrink-0" />
       <div className="space-y-2">
@@ -166,7 +166,7 @@ export const ProfileSkeleton = () => (
 
 /** Generic fallback for simple/static pages (login, legal, contact, admin, etc.). */
 export const PageSkeleton = () => (
-  <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-28 pb-16 space-y-6">
+  <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-6 md:pt-28 pb-16 space-y-6">
     <Skeleton className="h-9 w-1/2" />
     <Skeleton className="h-4 w-full" />
     <Skeleton className="h-4 w-full" />

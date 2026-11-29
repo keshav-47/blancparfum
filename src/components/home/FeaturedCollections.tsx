@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion, type MotionValue } from "framer-motion";
 import { useAppSelector } from "@/store/hooks";
 import type { Collection } from "@/types";
+import { pictureOf } from "@/lib/images";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -86,9 +87,11 @@ const CollectionPanel = ({
             className="relative h-[34vh] md:h-[56vh] w-full overflow-hidden rounded-2xl bg-secondary shadow-2xl shadow-black/20 will-change-transform"
           >
             <motion.img
-              src={col.image}
+              {...pictureOf(col.image, [640, 828, 1080, 1440])}
+              sizes="(min-width: 1280px) 600px, 46vw"
               alt={col.name}
               loading="lazy"
+              decoding="async"
               style={{ scale: imgScale }}
               className="absolute inset-0 w-full h-full object-cover will-change-transform"
             />

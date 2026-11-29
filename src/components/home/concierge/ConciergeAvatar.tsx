@@ -37,7 +37,7 @@ const ConciergeAvatar = ({ size = 32, showStatus = false, pulsing = false, class
         transition={loop}
         className="relative w-full h-full rounded-full bg-foreground flex items-center justify-center overflow-hidden ring-1 ring-white/10"
       >
-        <img src="/favicon.png" alt="BLANC concierge" className="w-3/4 h-3/4 object-contain brightness-0 invert" />
+        <img src="/brand-mark-96.png" alt="BLANC concierge" width={93} height={96} className="w-3/4 h-3/4 object-contain brightness-0 invert" />
       </motion.span>
       {showStatus && (
         <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />

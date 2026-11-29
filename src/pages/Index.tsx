@@ -6,11 +6,16 @@ import FeaturedCollections from "@/components/home/FeaturedCollections";
 import ProductGrid from "@/components/home/ProductGrid";
 import StatsBand from "@/components/home/StatsBand";
 import AssistantHero from "@/components/home/AssistantHero";
+import HeroSwipe from "@/components/home/phone/HeroSwipe";
+import ConciergePhone from "@/components/home/phone/ConciergePhone";
+import CollectionsRail from "@/components/home/phone/CollectionsRail";
+import FragranceRail from "@/components/home/phone/FragranceRail";
 import SEO from "@/components/SEO";
 import { HomeSkeleton } from "@/components/skeletons/PageSkeletons";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchProducts, fetchCollections } from "@/store/slices/productsSlice";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Smooth reading-progress bar tied to scroll.
 const ScrollProgress = () => {
@@ -27,6 +32,12 @@ const ScrollProgress = () => {
 const Index = () => {
   const dispatch = useAppDispatch();
   const { items, loading } = useAppSelector((s) => s.products);
+  // A phone gets layouts of its own for the four sections that, on a desktop, are pinned
+  // in place and played through with the scroll wheel. Those are worked out in script
+  // from the scroll position; a touch screen scrolls off the script's thread, so there
+  // they trail the finger, and they hold the page still for screens at a time. The phone
+  // layouts use the browser's own scrolling instead (see components/home/phone).
+  const phone = useIsMobile();
 
   useEffect(() => {
     dispatch(fetchProducts());
@@ -62,14 +73,14 @@ const Index = () => {
           },
         }}
       />
-      <ScrollProgress />
+      {!phone && <ScrollProgress />}
       <main>
-        <HeroCarousel />
+        {phone ? <HeroSwipe /> : <HeroCarousel />}
         <BrandMarquee />
-        <AssistantHero />
-        <FeaturedCollections />
+        {phone ? <ConciergePhone /> : <AssistantHero />}
+        {phone ? <CollectionsRail /> : <FeaturedCollections />}
         <StatsBand />
-        <ProductGrid />
+        {phone ? <FragranceRail /> : <ProductGrid />}
       </main>
     </Layout>
   );

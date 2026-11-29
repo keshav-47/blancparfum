@@ -2,6 +2,10 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
+  // `hover:` styles only where a pointer can hover. A phone has no hover, so its browser
+  // fakes one: the first tap puts the hover style on and leaves it there until the
+  // next tap somewhere else (a card that stays zoomed, a button that stays dark).
+  future: { hoverOnlyWhenSupported: true },
   // index.html too: its pre-mount skeleton is drawn with these classes before the app has loaded
   content: ["./index.html", "./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",

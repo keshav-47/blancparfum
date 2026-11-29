@@ -8,6 +8,7 @@ import AssistantMessageList from "./AssistantMessageList";
 import AssistantProductResults from "./AssistantProductResults";
 import AssistantActionBar from "./AssistantActionBar";
 import ConciergeAvatar from "./concierge/ConciergeAvatar";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Smart-prompt style quick replies (Razorpay RAY-inspired).
 const SUGGESTIONS = [
@@ -35,6 +36,7 @@ const AssistantChat = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const wasNearBottom = useRef(true);
   const reduce = useReducedMotion();
+  const phone = useIsMobile();
 
   const send = (text: string) => {
     const t = text.trim();
@@ -93,18 +95,28 @@ const AssistantChat = () => {
       {/* Warm ivory atmosphere */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[hsl(36_38%_97%)] via-background to-[hsl(30_24%_96%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.03] mix-blend-multiply" style={{ backgroundImage: GRAIN }} />
-      {/* Drifting gold orbs */}
-      {orb(
+      {/* Drifting gold orbs: three large shapes under a 120-pixel blur, moving for as long as the
+          chat is open, with the header and the message bar blurring them again from above.
+          A desktop's graphics card shrugs at that. A phone's spends every frame on it while
+          someone is trying to type and scroll, so a phone gets the same warmth as two still
+          gradients, which cost nothing once drawn. */}
+      {phone && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_38%_at_50%_0%,hsl(36_45%_48%/0.13),transparent_70%),radial-gradient(60%_30%_at_100%_100%,hsl(36_45%_55%/0.10),transparent_70%)]"
+        />
+      )}
+      {!phone && orb(
         "-top-24 left-1/2 -translate-x-1/2 w-[80vw] h-[42vh] max-w-[720px] bg-[hsl(36_45%_48%/0.12)] blur-[130px]",
         { x: [0, 40, 0], y: [0, -20, 0], scale: [1, 1.08, 1], opacity: [0.5, 0.85, 0.5] },
         16,
       )}
-      {orb(
+      {!phone && orb(
         "bottom-[-10%] right-[-5%] w-[42vw] h-[34vh] max-w-[460px] bg-[hsl(36_45%_55%/0.1)] blur-[120px]",
         { x: [0, -30, 0], y: [0, 24, 0], scale: [1, 1.12, 1], opacity: [0.4, 0.7, 0.4] },
         20,
       )}
-      {orb(
+      {!phone && orb(
         "top-[30%] left-[-8%] w-[34vw] h-[28vh] max-w-[380px] bg-foreground/[0.04] blur-[120px]",
         { x: [0, 26, 0], y: [0, 18, 0], scale: [1, 1.1, 1], opacity: [0.5, 0.8, 0.5] },
         24,
@@ -115,7 +127,7 @@ const AssistantChat = () => {
         initial={reduce ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 flex items-center justify-between px-4 sm:px-6 md:px-10 h-16 border-b border-border/50 bg-background/60 backdrop-blur-xl"
+        className="relative z-10 flex items-center justify-between px-4 sm:px-6 md:px-10 h-16 border-b border-border/50 bg-background/95 md:bg-background/60 md:backdrop-blur-xl"
       >
         <div className="flex items-center gap-3">
           <ConciergeAvatar size={34} showStatus />
@@ -135,7 +147,7 @@ const AssistantChat = () => {
           <button
             onClick={() => dispatch(closeChat())}
             aria-label="Close concierge"
-            className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            className="w-11 h-11 md:w-9 md:h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
           >
             <X size={16} />
           </button>
@@ -163,7 +175,7 @@ const AssistantChat = () => {
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.14, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 border-t border-border/50 bg-background/60 backdrop-blur-xl px-4 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
+        className="relative z-10 border-t border-border/50 bg-background/95 md:bg-background/60 md:backdrop-blur-xl px-4 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
       >
         <div className="max-w-2xl mx-auto">
           <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-3 -mx-1 px-1">
@@ -177,7 +189,7 @@ const AssistantChat = () => {
                 whileTap={{ scale: 0.96 }}
                 onClick={() => send(s)}
                 disabled={status === "loading"}
-                className="shrink-0 text-[11px] font-body uppercase tracking-[0.1em] px-3.5 py-1.5 rounded-full border border-border bg-background/60 text-muted-foreground hover:text-foreground hover:border-accent/50 transition-colors disabled:opacity-50"
+                className="shrink-0 text-[11px] font-body uppercase tracking-[0.1em] px-3.5 py-2 md:py-1.5 rounded-full border border-border bg-background/60 text-muted-foreground hover:text-foreground hover:border-accent/50 transition-colors disabled:opacity-50"
               >
                 {s}
               </motion.button>
@@ -194,7 +206,8 @@ const AssistantChat = () => {
               placeholder="Ask about a scent, size, or gift…"
               disabled={status === "loading"}
               aria-label="Message the concierge"
-              className="h-14 rounded-full pl-6 pr-14 text-sm bg-secondary/40 border-border focus-visible:ring-1 focus-visible:ring-accent"
+              enterKeyHint="send"
+              className="h-14 rounded-full pl-6 pr-14 text-base md:text-sm bg-secondary/40 border-border focus-visible:ring-1 focus-visible:ring-accent"
             />
             <motion.button
               type="submit"

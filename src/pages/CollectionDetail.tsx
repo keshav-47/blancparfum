@@ -9,16 +9,24 @@ import { fetchProducts, fetchCollections } from "@/store/slices/productsSlice";
 import { addItemToCart } from "@/store/slices/cartSlice";
 import { toast } from "@/hooks/use-toast";
 import { CollectionDetailSkeleton } from "@/components/skeletons/PageSkeletons";
+import { BANNER_WIDTHS, CARD_SHAPE, CARD_SIZES, CARD_WIDTHS, FETCH_FIRST, pictureOf } from "@/lib/images";
 import type { Product } from "@/types";
 
 const containerVariants: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08 } },
+  show: {},
 };
 
+/** Only the cards that can be on screen when the page opens come in one after the other (as in the shop). */
+const STAGGERED = 6;
+
 const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 25 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 14 },
+  show: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.32, delay: Math.min(index, STAGGERED) * 0.03, ease: [0.23, 1, 0.32, 1] },
+  }),
 };
 
 const CollectionDetail = () => {
@@ -89,8 +97,10 @@ const CollectionDetail = () => {
       {/* Hero */}
       <section className="relative h-[50vh] md:h-[60vh] w-full overflow-hidden">
         <img
-          src={collection.image}
+          {...pictureOf(collection.image, BANNER_WIDTHS)}
+          sizes="100vw"
           alt={collection.name}
+          {...FETCH_FIRST}
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
@@ -122,8 +132,8 @@ const CollectionDetail = () => {
       </section>
 
       {/* Products */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-16 md:py-24">
-        <div className="flex items-end justify-between mb-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-10 sm:py-16 md:py-24">
+        <div className="flex items-end justify-between mb-7 sm:mb-12">
           <p className="text-[11px] font-body font-medium text-muted-foreground uppercase tracking-[0.15em]">
             {collectionProducts.length} fragrance{collectionProducts.length !== 1 ? "s" : ""}
           </p>
@@ -138,41 +148,52 @@ const CollectionDetail = () => {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-14 md:gap-x-8 md:gap-y-16"
+            className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-14 md:gap-x-8 md:gap-y-16"
           >
-            {collectionProducts.map((product) => (
-              <motion.div key={product.id} variants={cardVariants}>
-                <div className="group relative">
-                  <Link to={`/product/${product.slug || product.id}`} className="block">
-                    <div className="relative aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-5">
+            {collectionProducts.map((product, index) => (
+              <motion.div key={product.id} variants={cardVariants} custom={index}>
+                <div className="group">
+                  <div className="relative mb-3 sm:mb-5">
+                    <Link to={`/product/${product.slug || product.id}`} className="relative block aspect-[3/4] overflow-hidden bg-secondary rounded-lg">
                       <motion.img
-                        src={product.images?.[0] || product.image || ""}
+                        {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
+                        sizes={CARD_SIZES}
                         alt={product.name}
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        decoding="async"
                         whileHover={{ scale: 1.04 }}
                         transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
                       />
                       {product.isNew && (
-                        <span className="absolute top-4 left-4 text-[10px] font-body font-medium uppercase tracking-[0.15em] bg-white/90 backdrop-blur-sm text-foreground px-2.5 py-1 rounded-full border border-foreground/20">
+                        <span className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 text-[10px] font-body font-medium uppercase tracking-[0.15em] bg-white/95 text-foreground px-2.5 py-1 rounded-full border border-foreground/20">
                           New
                         </span>
                       )}
-                    </div>
-                  </Link>
-                  {/* Quick add */}
-                  <button
-                    onClick={() => handleQuickAdd(product)}
-                    className="absolute bottom-[88px] left-1/2 -translate-x-1/2 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 bg-foreground text-background rounded-full px-5 py-2.5 text-[10px] font-body font-medium uppercase tracking-[0.15em] flex items-center gap-2 hover:bg-foreground/90 shadow-lg"
-                  >
-                    <ShoppingBag size={12} strokeWidth={2} /> Quick Add
-                  </button>
-                  <Link to={`/product/${product.slug || product.id}`} className="block text-center space-y-1.5">
-                    <h3 className="font-display text-xl tracking-wider">{product.name}</h3>
-                    <p className="text-[11px] font-body text-muted-foreground uppercase tracking-[0.15em]">
+                    </Link>
+                    {/* Quick add. Where a pointer can hover it is a pill that rises into the picture on
+                        hover. A touch screen has no hover, so there it used to be out of reach; it is
+                        a round button in the picture's corner instead, always there. */}
+                    <button
+                      onClick={() => handleQuickAdd(product)}
+                      aria-label={`Add ${product.name} to the cart`}
+                      className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-transform duration-150 ease-out active:scale-95 [@media(hover:hover)_and_(pointer:fine)]:hidden"
+                    >
+                      <ShoppingBag size={15} strokeWidth={2} />
+                    </button>
+                    <button
+                      onClick={() => handleQuickAdd(product)}
+                      className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 translate-y-4 items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[10px] font-body font-medium uppercase tracking-[0.15em] text-background opacity-0 shadow-lg transition-[transform,opacity] duration-300 hover:bg-foreground/90 group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:flex"
+                    >
+                      <ShoppingBag size={12} strokeWidth={2} /> Quick Add
+                    </button>
+                  </div>
+                  <Link to={`/product/${product.slug || product.id}`} className="block text-center space-y-1 sm:space-y-1.5">
+                    <h3 className="font-display text-[17px] leading-tight sm:text-xl sm:tracking-wider text-balance">{product.name}</h3>
+                    <p className="text-[10px] sm:text-[11px] font-body text-muted-foreground uppercase tracking-[0.15em] line-clamp-2">
                       {product.tagline}
                     </p>
-                    <p className="text-sm font-body text-foreground/70">
+                    <p className="text-[13px] sm:text-sm font-body text-foreground/70">
                       From {"\u20B9"}{(product.sizes?.[0]?.price ?? product.price).toLocaleString("en-IN")}
                     </p>
                   </Link>
@@ -202,10 +223,12 @@ const CollectionDetail = () => {
                 >
                   <Link to={`/collection/${col.slug || col.id}`} className="group block relative aspect-[3/4] overflow-hidden rounded-lg">
                     <img
-                      src={col.image}
+                      {...pictureOf(col.image, [320, 480, 640, 828], CARD_SHAPE)}
+                      sizes="(min-width: 768px) 30vw, 92vw"
                       alt={col.name}
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">

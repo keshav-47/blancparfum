@@ -16,6 +16,10 @@ import ProductReviews from "@/components/reviews/ProductReviews";
 import { Stars } from "@/components/reviews/Stars";
 import { averageLabel, reviewCountLabel } from "@/lib/reviews";
 import type { Product, ProductReviews as Reviews } from "@/types";
+import { CARD_SHAPE, CARD_SIZES, CARD_WIDTHS, FETCH_FIRST, pictureOf } from "@/lib/images";
+
+/** The product's own picture: the page's width on a phone, half of it on a desktop. */
+const MAIN_WIDTHS = [480, 640, 828, 1080, 1440] as const;
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -126,7 +130,7 @@ const ProductDetail = () => {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-24 pb-16 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-4 md:pt-24 pb-16 overflow-hidden">
         {/* Back */}
         <Link
           to="/shop"
@@ -141,8 +145,10 @@ const ProductDetail = () => {
             <div className="aspect-[3/4] bg-secondary overflow-hidden rounded-xl mb-4">
               <motion.img
                 key={activeImage}
-                src={product.images[activeImage]}
+                {...pictureOf(product.images[activeImage], MAIN_WIDTHS, CARD_SHAPE)}
+                sizes="(min-width: 1280px) 560px, (min-width: 1024px) 42vw, 92vw"
                 alt={product.name}
+                {...FETCH_FIRST}
                 className="w-full h-full object-cover"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -159,7 +165,7 @@ const ProductDetail = () => {
                       i === activeImage ? "border-accent ring-1 ring-accent/30" : "border-transparent opacity-60 hover:opacity-100"
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img {...pictureOf(img, [160, 240], [1, 1])} sizes="80px" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -308,7 +314,7 @@ const ProductDetail = () => {
               <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Discover More</p>
               <h2 className="font-display text-3xl md:text-4xl font-semibold">You May Also Like</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-9 sm:gap-6 md:gap-8">
               {related.map((p) => (
                 <motion.div
                   key={p.id}
@@ -318,20 +324,22 @@ const ProductDetail = () => {
                   transition={{ duration: 0.5 }}
                 >
                   <Link to={`/product/${p.slug || p.id}`} className="group block">
-                    <div className="aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-4">
+                    <div className="aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-3 sm:mb-4">
                       <motion.img
-                        src={p.images[0]}
+                        {...pictureOf(p.images?.[0] || p.image, CARD_WIDTHS, CARD_SHAPE)}
+                        sizes={CARD_SIZES}
                         alt={p.name}
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        decoding="async"
                         whileHover={{ scale: 1.04 }}
                         transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
                       />
                     </div>
                     <div className="text-center space-y-1">
-                      <h3 className="font-display text-lg tracking-wider">{p.name}</h3>
-                      <p className="text-[11px] font-body text-muted-foreground uppercase tracking-[0.15em]">{p.tagline}</p>
-                      <p className="text-sm font-body text-foreground/70">From {"\u20B9"}{p.sizes[0]?.price.toLocaleString("en-IN")}</p>
+                      <h3 className="font-display text-[17px] leading-tight sm:text-lg sm:tracking-wider text-balance">{p.name}</h3>
+                      <p className="text-[10px] sm:text-[11px] font-body text-muted-foreground uppercase tracking-[0.15em] line-clamp-2">{p.tagline}</p>
+                      <p className="text-[13px] sm:text-sm font-body text-foreground/70">From {"\u20B9"}{(p.sizes?.[0]?.price ?? p.price).toLocaleString("en-IN")}</p>
                     </div>
                   </Link>
                 </motion.div>

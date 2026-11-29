@@ -10,8 +10,8 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { store } from "@/store";
 import { useAppDispatch } from "@/store/hooks";
 import { restoreSession } from "@/store/slices/authSlice";
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
-import Lenis from "lenis";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import type Lenis from "lenis";
 import RootLayout from "@/components/layout/RootLayout";
 import OfferCodeFromLink from "@/components/OfferCodeFromLink";
 import {
@@ -27,18 +27,37 @@ import {
 // Global Lenis instance
 let lenisInstance: Lenis | null = null;
 
+/**
+ * Lenis eases the jumps of a mouse wheel into a glide. A finger needs none of that: a
+ * touch screen is scrolled by the browser itself, off the thread the site's script
+ * runs on, and that is as smooth as scrolling gets. Lenis only gets in the way there:
+ * it listens to every touch with listeners the browser has to wait for before it may
+ * start scrolling, and runs a loop every frame for nothing. So it is switched on only
+ * where the main pointer is a mouse or trackpad.
+ */
+const scrollsWithAWheel = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 const SmoothScroll = () => {
-  const initialized = useRef(false);
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    lenisInstance = new Lenis({ duration: 1.1, smoothWheel: true });
-    function raf(time: number) {
-      lenisInstance?.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    return () => { lenisInstance?.destroy(); lenisInstance = null; };
+    if (!scrollsWithAWheel()) return;
+    let left = false;
+    let frame = 0;
+    // Fetched only where it is used, so a phone does not download and read a library it never runs
+    import("lenis").then(({ default: SmoothWheel }) => {
+      if (left) return;
+      lenisInstance = new SmoothWheel({ duration: 1.1, smoothWheel: true });
+      const raf = (time: number) => {
+        lenisInstance?.raf(time);
+        frame = requestAnimationFrame(raf);
+      };
+      frame = requestAnimationFrame(raf);
+    });
+    return () => {
+      left = true;
+      cancelAnimationFrame(frame);
+      lenisInstance?.destroy();
+      lenisInstance = null;
+    };
   }, []);
   return null;
 };

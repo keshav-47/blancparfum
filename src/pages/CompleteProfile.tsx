@@ -11,7 +11,7 @@ import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { completeRegistration, clearRegistration } from "@/store/slices/authSlice";
 import { useToast } from "@/hooks/use-toast";
 import { safeReturnTo } from "@/lib/returnTo";
-import logo from "@/assets/blanc-logo.png";
+import logo from "@/assets/blanc-logo-240.png";
 
 const CompleteProfile = () => {
   const dispatch = useAppDispatch();
