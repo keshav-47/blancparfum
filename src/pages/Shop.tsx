@@ -206,7 +206,7 @@ const Shop = () => {
 
       {/* Sticky filters + search */}
       <nav className="sticky top-[76px] md:top-[88px] z-40 px-3 sm:px-4 md:px-6 py-3 pointer-events-none">
-        <div className="pointer-events-auto max-w-[1600px] mx-auto rounded-[1.75rem] md:rounded-full bg-background/95 md:bg-background/90 md:backdrop-blur-xl border border-white/60 ring-1 ring-inset ring-white/40 shadow-[0_12px_34px_-14px_rgba(0,0,0,0.28),0_4px_12px_-6px_rgba(0,0,0,0.12)] px-3 sm:px-4 md:px-5 py-2.5">
+        <div className="pointer-events-auto max-w-[1600px] mx-auto rounded-[1.75rem] md:rounded-full bg-background/95 md:bg-background/90 md:backdrop-blur-xl border border-border px-3 sm:px-4 md:px-5 py-2.5">
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
           {/* Search bar */}
           <div className="relative min-w-0 flex-1">

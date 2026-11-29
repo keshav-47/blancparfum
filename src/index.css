@@ -142,14 +142,10 @@
 
    On a phone the page is scrolled by the browser's compositor, off the thread that runs
    the site's script. Motion worked out in script from the scroll position is therefore
-   always a frame or more behind the finger: it trails and stutters. These two are tied
-   to the scroll position by the browser itself and move in the very frame the page
+   always a frame or more behind the finger: it trails and stutters. This is tied to
+   the scroll position by the browser itself and moves in the very frame the page
    does. A browser that cannot do that (older iPhones, Firefox) shows everything in
    place and unmoving, which is also what someone who asked for less motion gets. */
-@keyframes rail-focus {
-  0%, 100% { transform: scale(0.9); opacity: 0.62; }
-  50% { transform: scale(1); opacity: 1; }
-}
 @keyframes settle-in {
   from {
     transform: translate3d(var(--from-x, 0), var(--from-y, 2.5rem), 0) rotate(var(--from-rot, 0deg)) scale(0.92);
@@ -160,11 +156,6 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* A card in a sideways rail: full size in the middle of the screen, smaller towards its edges */
-    .rail-focus {
-      animation: rail-focus linear both;
-      animation-timeline: view(inline);
-    }
     /* A card that glides into its place as the page brings it into view */
     .settle-in {
       animation: settle-in linear both;

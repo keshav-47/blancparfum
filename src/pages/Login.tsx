@@ -213,7 +213,7 @@ const Login = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-[420px] rounded-2xl border border-border/70 bg-background/95 px-5 py-7 shadow-[0_18px_60px_rgba(0,0,0,0.08)] sm:px-8 sm:py-8 space-y-6"
+          className="w-full max-w-[420px] rounded-2xl border border-border/70 bg-background/95 px-5 py-7 sm:px-8 sm:py-8 space-y-6"
         >
           {/* Header */}
           <div className="text-center space-y-2">

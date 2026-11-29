@@ -38,8 +38,8 @@ const MessageBubble = ({ role, content, streaming, showAvatar, onReveal, onDone 
       <div
         className={
           isUser
-            ? "max-w-[82%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm font-body leading-relaxed bg-foreground text-background shadow-[0_4px_14px_-6px_rgba(0,0,0,0.35)]"
-            : "max-w-[82%] rounded-2xl rounded-bl-md px-4 py-2.5 text-sm font-body leading-relaxed bg-secondary text-foreground border border-border/60 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.2)]"
+            ? "max-w-[82%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm font-body leading-relaxed bg-foreground text-background"
+            : "max-w-[82%] rounded-2xl rounded-bl-md px-4 py-2.5 text-sm font-body leading-relaxed bg-secondary text-foreground border border-border/60"
         }
       >
         {isUser ? content : <StreamingText text={content} streaming={streaming} onReveal={onReveal} onDone={onDone} />}

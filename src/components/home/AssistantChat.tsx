@@ -215,7 +215,7 @@ const AssistantChat = () => {
               aria-label="Send"
               whileHover={reduce ? undefined : { scale: 1.06 }}
               whileTap={{ scale: 0.9 }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-accent text-accent-foreground flex items-center justify-center shadow-[0_4px_14px_-4px_hsl(36_45%_48%/0.6)] disabled:opacity-40 disabled:shadow-none"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-accent text-accent-foreground flex items-center justify-center disabled:opacity-40"
             >
               {status === "loading" ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
             </motion.button>

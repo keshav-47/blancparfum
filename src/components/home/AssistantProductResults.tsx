@@ -35,7 +35,7 @@ const AssistantProductResults = () => {
             onClick={() => dispatch(closeChat())}
             className="group block text-left rounded-xl p-1.5 ring-1 ring-transparent hover:ring-accent/40 hover:bg-background/60 transition-all"
           >
-            <div className="aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-2 shadow-[0_6px_20px_-10px_rgba(0,0,0,0.3)]">
+            <div className="aspect-[3/4] overflow-hidden bg-secondary rounded-lg mb-2">
               <img
                 {...pictureOf(p.images?.[0] || p.image, [160, 240, 320, 480], CARD_SHAPE)}
                 sizes="(min-width: 640px) 200px, 44vw"

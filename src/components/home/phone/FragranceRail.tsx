@@ -12,8 +12,9 @@ const SHOWN_HERE = 10;
 
 /**
  * "Our Fragrances", the home page's last word, on a phone: a row of large cards that a
- * thumb swipes through, the one in the middle at full size and its neighbours stepping
- * back.
+ * thumb swipes through, laid out like the collections row above it. It starts at the
+ * page's left margin, each card stops there with the next one showing beside it, and the
+ * pictures lie flat on the page.
  *
  * The desktop page ends on a collage of fifteen tiles that fly apart as the wheel turns.
  * Cut down to a phone's width that was fifteen stamps, each with its name printed across
@@ -51,23 +52,24 @@ const FragranceRail = () => {
         keyOf={(product) => product.id}
         label="Our fragrances"
         cardWidth="min(70vw, 300px)"
+        rest="left"
       >
         {(product) => (
-          <Link to={`/product/${product.slug || product.id}`} className="block">
-            {/* Only the picture steps back with the swipe; the name under it stays put and readable */}
-            <div className="rail-focus">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary shadow-xl shadow-black/15">
-                <img
-                  {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
-                  sizes="70vw"
-                  alt={product.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </div>
+          <Link
+            to={`/product/${product.slug || product.id}`}
+            className="block transition-transform duration-150 ease-out active:scale-[0.985]"
+          >
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
+              <img
+                {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
+                sizes="70vw"
+                alt={product.name}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
             </div>
-            <div className="mt-5 text-center">
+            <div className="mt-4 text-center">
               <h3 className="font-display text-[1.4rem] font-semibold leading-tight">{product.name}</h3>
               <p className="mt-1.5 text-[10px] font-body uppercase tracking-[0.2em] text-muted-foreground">Extrait de Parfum</p>
               {product.price > 0 && (

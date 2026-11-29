@@ -84,7 +84,7 @@ const CollectionPanel = ({
         <div style={{ perspective: 1200 }}>
           <motion.div
             style={{ rotateX, transformPerspective: 1200 }}
-            className="relative h-[34vh] md:h-[56vh] w-full overflow-hidden rounded-2xl bg-secondary shadow-2xl shadow-black/20 will-change-transform"
+            className="relative h-[34vh] md:h-[56vh] w-full overflow-hidden rounded-2xl bg-secondary will-change-transform"
           >
             <motion.img
               {...pictureOf(col.image, [640, 828, 1080, 1440])}

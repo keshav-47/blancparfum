@@ -80,7 +80,7 @@ const ConciergePhone = () => {
               aria-label="Describe the scent you want"
               enterKeyHint="send"
               // 16px text: anything smaller makes an iPhone zoom the page when the box is tapped
-              className="h-14 rounded-2xl border-border bg-background pl-5 pr-16 text-base shadow-lg shadow-black/[0.06] focus-visible:ring-1 focus-visible:ring-accent"
+              className="h-14 rounded-2xl border-border bg-background pl-5 pr-16 text-base focus-visible:ring-1 focus-visible:ring-accent"
             />
             <button
               type="submit"
@@ -121,7 +121,7 @@ const ConciergePhone = () => {
                 className="block transition-transform duration-150 ease-out active:scale-[0.98]"
               >
                 <div className="settle-in" style={FROM[index] as CSSProperties}>
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary shadow-lg shadow-black/10">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
                     <img
                       {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
                       sizes="46vw"

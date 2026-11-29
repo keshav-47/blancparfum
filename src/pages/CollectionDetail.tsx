@@ -177,13 +177,13 @@ const CollectionDetail = () => {
                     <button
                       onClick={() => handleQuickAdd(product)}
                       aria-label={`Add ${product.name} to the cart`}
-                      className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-transform duration-150 ease-out active:scale-95 [@media(hover:hover)_and_(pointer:fine)]:hidden"
+                      className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-150 ease-out active:scale-95 [@media(hover:hover)_and_(pointer:fine)]:hidden"
                     >
                       <ShoppingBag size={15} strokeWidth={2} />
                     </button>
                     <button
                       onClick={() => handleQuickAdd(product)}
-                      className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 translate-y-4 items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[10px] font-body font-medium uppercase tracking-[0.15em] text-background opacity-0 shadow-lg transition-[transform,opacity] duration-300 hover:bg-foreground/90 group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:flex"
+                      className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 translate-y-4 items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[10px] font-body font-medium uppercase tracking-[0.15em] text-background opacity-0 transition-[transform,opacity] duration-300 hover:bg-foreground/90 group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:flex"
                     >
                       <ShoppingBag size={12} strokeWidth={2} /> Quick Add
                     </button>

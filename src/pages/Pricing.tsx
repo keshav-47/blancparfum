@@ -64,7 +64,7 @@ const Pricing = () => (
           <ScrollReveal key={size.ml} delay={i * 0.12}>
             <div className={`relative rounded-2xl border p-8 h-full flex flex-col ${
               size.popular
-                ? "border-accent bg-accent/5 shadow-lg"
+                ? "border-accent bg-accent/5"
                 : "border-border"
             }`}>
               {size.popular && (

@@ -89,7 +89,7 @@ const Tile = ({
 
   return (
     <motion.div style={{ x, y, scale, zIndex: z }} className="relative will-change-transform">
-      <Link to={`/product/${slug}`} className="group relative block w-full h-full overflow-hidden rounded-lg md:rounded-xl shadow-lg shadow-black/15">
+      <Link to={`/product/${slug}`} className="group relative block w-full h-full overflow-hidden rounded-lg md:rounded-xl">
         <img
           {...pictureOf(src, TILE_WIDTHS)}
           sizes="(min-width: 1600px) 310px, 20vw"
@@ -103,11 +103,11 @@ const Tile = ({
         <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5">
           <div className="flex items-end justify-between gap-3 border-t border-white/25 pt-2.5 md:pt-3">
             <span className="min-w-0">
-              <span className="block font-display text-base lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 [text-shadow:0_2px_16px_rgba(0,0,0,0.95),0_1px_2px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:-translate-y-0.5">
+              <span className="block font-display text-base lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 transition-transform duration-500 group-hover:-translate-y-0.5">
                 {name}
               </span>
             </span>
-            <span className="mb-0.5 flex h-7 w-7 shrink-0 translate-y-1 items-center justify-center rounded-full border border-white/30 bg-white/12 text-white opacity-0 shadow-[0_8px_22px_-8px_rgba(0,0,0,0.75)] backdrop-blur-sm transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+            <span className="mb-0.5 flex h-7 w-7 shrink-0 translate-y-1 items-center justify-center rounded-full border border-white/30 bg-white/12 text-white opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
               <ArrowUpRight size={14} strokeWidth={1.8} />
             </span>
           </div>

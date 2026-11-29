@@ -61,7 +61,7 @@ const CrossCard = ({
     <Link to={`/product/${card.slug || card.id}`} className="group block">
       <motion.div
         style={{ x, y, rotate, scale, transformPerspective: 1200 }}
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary shadow-2xl shadow-black/25 will-change-transform"
+        className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary will-change-transform"
       >
         <img
           {...pictureOf(card.image, [320, 480, 640, 828], [4, 5])}
@@ -172,7 +172,7 @@ const AssistantHero = () => {
                   placeholder="e.g. a smoky oud for winter evenings"
                   disabled={status === "loading"}
                   aria-label="Describe the scent you want"
-                  className="h-16 rounded-2xl pl-5 pr-16 text-base bg-background/80 backdrop-blur-md border-border shadow-xl shadow-black/[0.06] focus-visible:ring-1 focus-visible:ring-accent"
+                  className="h-16 rounded-2xl pl-5 pr-16 text-base bg-background/80 backdrop-blur-md border-border focus-visible:ring-1 focus-visible:ring-accent"
                 />
                 <button
                   type="submit"

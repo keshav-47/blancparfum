@@ -341,11 +341,25 @@ describe("the home page's last section on a phone", () => {
     onThePage(<FragranceRail />);
 
     const picture = screen.getByAltText("Scent 6") as HTMLImageElement;
+    const pictureBox = picture.parentElement as HTMLElement;
     const name = screen.getByRole("heading", { name: "Scent 6" });
-    expect(picture.closest(".rail-focus")?.contains(name)).toBe(false);
-    expect(picture.closest(".rail-focus")?.textContent).toBe("");
+    expect(pictureBox.contains(name)).toBe(false);
+    expect(pictureBox.textContent).toBe("");
     expect(name.className).not.toContain("break-words");
     expect(name.className).not.toContain("break-all");
+  });
+
+  it("is laid out like the collections row: from the left margin, each card stopping there, the pictures flat", () => {
+    state.products.items = Array.from({ length: 8 }, (_, i) => product(i + 1));
+    const { container } = onThePage(<FragranceRail />);
+
+    const row = screen.getByRole("group", { name: "Our fragrances" });
+    expect([...row.classList]).toContain("scroll-pl-5");
+    within(row).getAllByRole("group").forEach((card) => expect([...card.classList]).toContain("snap-start"));
+    const classesInTheSection = [...(container.querySelector("#product-grid") as Element).querySelectorAll("*")].flatMap((element) => [...element.classList]);
+    expect(classesInTheSection.filter((name) => name.includes("shadow"))).toEqual([]);
+    // Nothing grows or fades with the swipe any more: that belonged to cards resting in the middle
+    expect(classesInTheSection).not.toContain("rail-focus");
   });
 
   it("asks for each picture cut to its card, at sizes from an ordinary phone to a sharp one", () => {

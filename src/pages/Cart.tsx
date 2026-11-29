@@ -372,7 +372,7 @@ const Cart = () => {
                 type="button"
                 onClick={() => setCheckoutMode("delivery")}
                 className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-[11px] font-body font-medium uppercase tracking-[0.13em] transition-colors ${
-                  checkoutMode === "delivery" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  checkoutMode === "delivery" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Truck size={13} /> Delivery
@@ -381,7 +381,7 @@ const Cart = () => {
                 type="button"
                 onClick={() => setCheckoutMode("in_store")}
                 className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-[11px] font-body font-medium uppercase tracking-[0.13em] transition-colors ${
-                  checkoutMode === "in_store" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  checkoutMode === "in_store" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Store size={13} /> In-store

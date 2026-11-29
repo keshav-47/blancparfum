@@ -13,7 +13,7 @@ const MotionCard = ({ children, className = "", delay = 0 }: { children: ReactNo
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 150, damping: 22, delay }}
-      className={`mt-4 rounded-2xl border border-border bg-background/80 backdrop-blur p-4 text-left shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] ${className}`}
+      className={`mt-4 rounded-2xl border border-border bg-background/80 backdrop-blur p-4 text-left ${className}`}
     >
       {children}
     </motion.div>

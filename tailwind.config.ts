@@ -18,6 +18,12 @@ export default {
       },
     },
     extend: {
+      // The site is flat: nothing casts a shadow. Every named shadow (`shadow-sm` to
+      // `shadow-2xl`, wherever it is written: the pages, the shared ui components, the admin
+      // panel) is switched off here, in one place, so that one cannot come back by accident.
+      // What floats over the page (the header, menus, dialogs, toasts) is marked off by a
+      // hairline border instead. Focus rings are drawn another way and are not affected.
+      boxShadow: { sm: "none", DEFAULT: "none", md: "none", lg: "none", xl: "none", "2xl": "none", inner: "none" },
       fontFamily: {
         display: ['"Cormorant Garamond"', 'serif'],
         body: ['"Inter"', 'sans-serif'],
