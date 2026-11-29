@@ -17,6 +17,36 @@ export type PushSupport =
 
 export class NotificationsBlocked extends Error {}
 
+/**
+ * Where the admin pages leave a note for the background script that this device runs the
+ * admin panel as an installed app. (The same two names are in public/admin-sw.js.)
+ */
+export const DEVICE_NOTES = "blanc-admin-device";
+export const RUNS_AS_APP = "/admin/__runs-as-app";
+
+/** True when the admin panel is open as an installed app, not in a browser tab. */
+export const runsAsApp = (): boolean =>
+  window.matchMedia?.("(display-mode: standalone)").matches === true
+  // What an iPhone says for a site opened from the Home Screen
+  || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+/**
+ * Notes on this device whether the admin panel runs as an installed app. An installed app's
+ * notifications carry the app's icon already, so the background script then leaves out the
+ * picture it would add, which would be the same mark a second time.
+ *
+ * @param inATab what to do when the panel is open in a browser tab. A phone that has the
+ *   app can still open the panel in its browser, so a visit there leaves the note alone;
+ *   switching notifications on there forgets it, which is how a phone the app was removed
+ *   from gets its picture back.
+ */
+export const rememberHowThisDeviceRuns = async (inATab: "leave" | "forget"): Promise<void> => {
+  if (!("caches" in window)) return;
+  const notes = await caches.open(DEVICE_NOTES);
+  if (runsAsApp()) await notes.put(RUNS_AS_APP, new Response("yes"));
+  else if (inATab === "forget") await notes.delete(RUNS_AS_APP);
+};
+
 export const pushSupport = (): PushSupport => {
   if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "ready";
   const appleTouchDevice = /iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -79,6 +109,7 @@ export const subscribeDevice = async (publicKey: string): Promise<PushSubscripti
     subscription = null;
   }
   subscription ??= await registered.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  await rememberHowThisDeviceRuns("forget").catch(() => { /* its notifications then show the picture as well */ });
   return subscription.toJSON();
 };
 

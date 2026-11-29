@@ -4,6 +4,7 @@ import { LayoutDashboard, Package, ShoppingCart, Sparkles, ArrowLeft, Layers, St
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { fetchUnreadCount } from "@/api/whatsappApi";
+import { rememberHowThisDeviceRuns } from "@/lib/push";
 import { UNREAD_MAY_HAVE_CHANGED } from "@/lib/whatsapp";
 
 const WHATSAPP = "/admin/whatsapp";
@@ -25,7 +26,7 @@ const AdminLayout = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // While the admin panel is open the page says how it goes on a phone's Home Screen: under its
-  // own name and icon, opening the WhatsApp inbox. An iPhone only delivers notifications to a
+  // own name and icon, opening the Dashboard. An iPhone only delivers notifications to a
   // site that was put there. The storefront itself has no such entry, so shoppers are not offered one.
   useEffect(() => {
     const links = [
@@ -35,6 +36,12 @@ const AdminLayout = () => {
     const title = Object.assign(document.createElement("meta"), { name: "apple-mobile-web-app-title", content: "BLANC Admin" });
     document.head.append(...links, title);
     return () => { [...links, title].forEach((added) => added.remove()); };
+  }, []);
+
+  // A panel opened as an installed app says so to the script that shows its notifications,
+  // which then leaves out the picture the app's own icon makes superfluous
+  useEffect(() => {
+    rememberHowThisDeviceRuns("leave").catch(() => { /* its notifications then show the picture as well */ });
   }, []);
 
   // How many messages from customers nobody has opened yet. Asked now and then, and again

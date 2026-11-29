@@ -5,7 +5,17 @@
 // without being able to read it.
 
 const ADMIN_PANEL = "/admin";
-const ICON = "/admin-icon-192.png";
+// The picture next to a notification's text. In a browser tab the icon a phone puts on the
+// notification is the browser's, so this is what says BLANC.
+const PICTURE = "/admin-icon-192.png";
+// The admin panel installed as an app has its own icon on every notification already, and
+// the picture would be the same mark a second time. A notice that names no picture at all
+// gets one drawn by the phone (a letter in a circle), so the one named there is an empty one.
+const NO_PICTURE = "/admin-clear.png";
+// Where the admin pages leave a note when they are opened as an installed app. This script
+// cannot see that for itself. (The same two names are in src/lib/push.ts.)
+const DEVICE_NOTES = "blanc-admin-device";
+const RUNS_AS_APP = "/admin/__runs-as-app";
 // The small mark in the phone's status bar. Android draws only the shape of this picture,
 // in one colour: a picture without a transparent background comes out as a plain square.
 const STATUS_BAR_MARK = "/admin-badge-96.png";
@@ -24,6 +34,14 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 
 // A tap only ever leads into the admin panel, whatever a notice says
 const inTheAdminPanel = (url) => (typeof url === "string" && /^\/admin([/?#]|$)/.test(url) ? url : ADMIN_PANEL);
+
+// Without the note, or when it cannot be read, the picture is shown: twice BLANC is better than none
+const runsAsApp = () =>
+  Promise.resolve()
+    .then(() => self.caches.open(DEVICE_NOTES))
+    .then((notes) => notes.match(RUNS_AS_APP))
+    .then(Boolean)
+    .catch(() => false);
 
 const noticeIn = (event) => {
   try {
@@ -45,16 +63,18 @@ const noticeIn = (event) => {
 self.addEventListener("push", (event) => {
   const notice = noticeIn(event);
   event.waitUntil(
-    self.registration.showNotification(notice.title, {
-      body: notice.body,
-      icon: ICON,
-      badge: STATUS_BAR_MARK,
-      // A later notice about the same thing takes the earlier one's place and rings again,
-      // so three lines from one customer are one notification, not a pile of them
-      tag: notice.tag,
-      renotify: true,
-      data: { url: notice.url },
-    }),
+    runsAsApp().then((asApp) =>
+      self.registration.showNotification(notice.title, {
+        body: notice.body,
+        icon: asApp ? NO_PICTURE : PICTURE,
+        badge: STATUS_BAR_MARK,
+        // A later notice about the same thing takes the earlier one's place and rings again,
+        // so three lines from one customer are one notification, not a pile of them
+        tag: notice.tag,
+        renotify: true,
+        data: { url: notice.url },
+      }),
+    ),
   );
 });
 
