@@ -53,6 +53,7 @@ beforeEach(() => {
     configured: false, connected: false, problem: "Shiprocket is not set up on the server yet.",
     pickupName: null, pickupCity: null, pickupPincode: null, pickupPhoneVerified: null, walletBalance: null,
     weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8, updatesArrive: false,
+    booksByItself: false, booksByItselfUpTo: null, notBookedBecause: null,
   });
   api.fetchCourierBooking.mockResolvedValue(null);
   toast.mockReset();

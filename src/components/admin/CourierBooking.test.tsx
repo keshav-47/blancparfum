@@ -37,6 +37,7 @@ const connected: CourierStatus = {
   configured: true, connected: true, problem: null,
   pickupName: "Primary", pickupCity: "Patiala", pickupPincode: "140401", pickupPhoneVerified: true, walletBalance: 500,
   weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8, updatesArrive: true,
+  booksByItself: false, booksByItselfUpTo: null, notBookedBecause: null,
 };
 
 // As the server sends them: cheapest first, and the cheapest one flies
@@ -71,6 +72,7 @@ const booking: CourierBooking = {
   pickupScheduledFor: new Date(2026, 11, 2, 14, 0).toISOString(),
   pickupNote: "Reference No: 194_TEST",
   bookedAt: new Date(2026, 11, 1, 11, 0).toISOString(),
+  automatic: false,
 };
 
 const onChanged = vi.fn();
@@ -108,6 +110,26 @@ describe("booking a courier for an order through Shiprocket", () => {
     fireEvent.click(screen.getByRole("button", { name: /arranged the courier yourself/i }));
 
     expect(screen.getByLabelText("Tracking number")).toBeInTheDocument();
+  });
+
+  it("asks about this order, so the form starts from the parcel estimated for what is in it", async () => {
+    api.fetchCourierStatus.mockResolvedValue({ ...connected, weightKg: 0.7, lengthCm: 20, breadthCm: 15, heightCm: 10 });
+    render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
+
+    expect(await screen.findByLabelText("Weight (kg)")).toHaveValue("0.7");
+    expect(screen.getByLabelText("Length (cm)")).toHaveValue("20");
+    expect(api.fetchCourierStatus).toHaveBeenCalledWith(paidOrder.id);
+  });
+
+  it("says why the store did not book a courier by itself, above the form that lets the admin do it", async () => {
+    api.fetchCourierStatus.mockResolvedValue({
+      ...connected, booksByItself: true, booksByItselfUpTo: 150,
+      notBookedBecause: "The cheapest courier by road (India Post) asks ₹180, more than the ₹150 the store books by itself.",
+    });
+    render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
+
+    expect(await screen.findByText(/did not book a courier for this order by itself\. The cheapest courier by road \(India Post\) asks ₹180/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /see courier prices/i })).toBeInTheDocument();
   });
 
   it("shows what each courier asks and proposes the cheapest one that goes by road", async () => {
@@ -245,6 +267,14 @@ describe("an order whose courier was booked through Shiprocket", () => {
     // The tracking number is the courier's own: there is nothing to correct by hand
     expect(screen.queryByRole("button", { name: /edit tracking details/i })).not.toBeInTheDocument();
     expect(api.fetchCourierStatus).not.toHaveBeenCalled();
+  });
+
+  it("says when the store booked the courier by itself", async () => {
+    api.fetchCourierBooking.mockResolvedValue({ ...booking, automatic: true });
+    render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
+
+    expect(await screen.findByText("Booked by the store itself, through Shiprocket")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /print the label/i })).toBeInTheDocument();
   });
 
   it("asks the courier to come when that did not work at the time of booking", async () => {

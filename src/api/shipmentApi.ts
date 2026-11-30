@@ -1,6 +1,7 @@
 import apiClient from "@/api/apiClient";
 import type {
   BookedCourier,
+  CourierAutomation,
   CourierBooking,
   CourierQuote,
   CourierStatus,
@@ -53,8 +54,20 @@ export const removeTrackingDetails = async (orderId: string): Promise<void> => {
 
 // ──── Admin: booking a courier through Shiprocket ────
 
-export const fetchCourierStatus = async (): Promise<CourierStatus> => {
-  const res = await apiClient.get<CourierStatus>("/admin/shipping/courier");
+/** With an order, the parcel's size is the estimate for what is in that order. */
+export const fetchCourierStatus = async (orderId?: string): Promise<CourierStatus> => {
+  const res = await apiClient.get<CourierStatus>("/admin/shipping/courier", { params: orderId ? { orderId } : undefined });
+  return res.data;
+};
+
+/** Whether the store books a courier by itself as soon as an order is paid, and up to what price. */
+export const fetchCourierAutomation = async (): Promise<CourierAutomation> => {
+  const res = await apiClient.get<CourierAutomation>("/admin/shipping/courier/automation");
+  return res.data;
+};
+
+export const saveCourierAutomation = async (enabled: boolean, maxRate: number | null): Promise<CourierAutomation> => {
+  const res = await apiClient.put<CourierAutomation>("/admin/shipping/courier/automation", { enabled, maxRate });
   return res.data;
 };
 

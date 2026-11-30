@@ -131,6 +131,11 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
             The pickup address's phone number is not verified in Shiprocket yet. Couriers do not come until it is.
           </p>
         )}
+        {status.notBookedBecause && (
+          <p className="mt-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs font-body text-destructive">
+            The store did not book a courier for this order by itself. {status.notBookedBecause}
+          </p>
+        )}
       </div>
 
       {/* items-end: a label that wraps onto two lines must not push its box below the others */}
@@ -149,7 +154,8 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
         ))}
       </div>
       <p className="text-[11px] font-body text-muted-foreground">
-        The packed parcel, on a scale and with a ruler. Couriers measure it again and charge by what they find.
+        Estimated from what is in the order. Put the packed parcel on a scale and correct it if it differs:
+        couriers measure it again and charge by what they find.
       </p>
 
       {quotes === null ? (
@@ -265,7 +271,7 @@ export const BookedCourier = ({ orderId, shipment, onShipment }: BookedCourierPr
 
   return (
     <div className="space-y-3 border-t border-border pt-4">
-      <p className={heading}>Booked through Shiprocket</p>
+      <p className={heading}>{booking.automatic ? "Booked by the store itself, through Shiprocket" : "Booked through Shiprocket"}</p>
       <p className="text-xs font-body text-muted-foreground">
         Order number there: <span className="font-mono">{booking.reference}</span>
         {booking.quotedRate != null && <> · quoted {rupees(booking.quotedRate)}</>}

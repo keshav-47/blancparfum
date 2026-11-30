@@ -90,7 +90,7 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
 
     let cancelled = false;
     setCourier(undefined);
-    fetchCourierStatus()
+    fetchCourierStatus(order.id)
       .then((status) => { if (!cancelled) setCourier(status); })
       .catch(() => { if (!cancelled) setCourier(null); });
     return () => { cancelled = true; };

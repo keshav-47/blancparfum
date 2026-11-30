@@ -11,6 +11,7 @@ vi.mock("@/store/hooks", () => ({
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 // The cards of an open order have tests of their own, and each asks the server for something
+vi.mock("@/components/admin/CourierAutomation", () => ({ default: () => null }));
 vi.mock("@/components/admin/OrderCancellation", () => ({ default: () => null }));
 vi.mock("@/components/admin/OrderDelivery", () => ({ default: () => null }));
 vi.mock("@/components/admin/OrderWhatsApp", () => ({ default: () => null }));

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchAdminOrders, updateOrderStatus, sendCustomEmail } from "@/store/slices/adminSlice";
 import { useToast } from "@/hooks/use-toast";
+import CourierAutomation from "@/components/admin/CourierAutomation";
 import OrderCancellation from "@/components/admin/OrderCancellation";
 import OrderDelivery from "@/components/admin/OrderDelivery";
 import OrderWhatsApp from "@/components/admin/OrderWhatsApp";
@@ -308,6 +309,8 @@ const AdminOrders = () => {
           </SelectContent>
         </Select>
       </div>
+
+      <CourierAutomation />
 
       {/* Search */}
       <div className="relative mb-6">

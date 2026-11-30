@@ -122,6 +122,22 @@ export interface CourierStatus extends ParcelSize {
   walletBalance: number | null;
   /** True when Shiprocket's tracking updates reach the store as they happen. */
   updatesArrive: boolean;
+  /** True when the store books a courier by itself as soon as an order is paid. */
+  booksByItself: boolean;
+  /** Rupees it may spend on one parcel without asking; null for no limit. */
+  booksByItselfUpTo: number | null;
+  /** Why it did not book one for the order asked about, when it tried. */
+  notBookedBecause: string | null;
+}
+
+/** The store's standing instruction about booking couriers by itself. */
+export interface CourierAutomation {
+  /** False while Shiprocket is not set up on the server, when the instruction has no effect. */
+  available: boolean;
+  /** True when a courier is booked as soon as an order is paid. */
+  enabled: boolean;
+  /** Rupees the store may spend on one parcel without asking; null for no limit. */
+  maxRate: number | null;
 }
 
 /** What one courier asks to carry a parcel. */
@@ -152,6 +168,8 @@ export interface CourierBooking {
   pickupScheduledFor: string | null;
   pickupNote: string | null;
   bookedAt: string | null;
+  /** True when the store booked it by itself as the order was paid, false when an admin did. */
+  automatic: boolean;
 }
 
 /** The outcome of booking a courier. */
