@@ -22,9 +22,13 @@ const fieldLabel = "text-[11px] uppercase tracking-[0.15em] font-body font-mediu
 const pill = "rounded-full text-[11px] uppercase tracking-[0.15em] font-body font-medium";
 const wrong = "Something went wrong. Please try again.";
 
-/** The courier a parcel goes with unless the admin picks another: the cheapest that goes by road. */
+/**
+ * The courier a parcel goes with unless the admin picks another: the cheapest that goes by
+ * road. Where only couriers that fly are offered, none is proposed: perfume with alcohol is
+ * not allowed on aircraft, so flying it has to be someone's own decision, never the form's.
+ */
 const usualChoice = (quotes: CourierQuote[]): CourierQuote | undefined =>
-  quotes.find((quote) => quote.surface) ?? quotes[0];
+  quotes.find((quote) => quote.surface);
 
 const SIZE_FIELDS: { key: keyof ParcelSize; label: string }[] = [
   { key: "weightKg", label: "Weight (kg)" },
@@ -98,7 +102,8 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
 
   const book = async () => {
     if (!chosen || !quotedFor) return;
-    if (!confirm(`Book ${chosen.name} for ${rupees(chosen.rate)}? The amount is taken from the Shiprocket wallet.`)) return;
+    const flies = chosen.surface ? "" : " This courier FLIES: perfume with alcohol is not allowed on aircraft and can be held or sent back.";
+    if (!confirm(`Book ${chosen.name} for ${rupees(chosen.rate)}?${flies} The amount is taken from the Shiprocket wallet.`)) return;
     setBusy("booking");
     try {
       const booked = await bookCourier(order.id, chosen, quotedFor);
@@ -166,9 +171,16 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
         <p className="text-sm font-body text-muted-foreground">No courier offered a price for this parcel.</p>
       ) : (
         <div className="space-y-3">
-          <p className="text-[11px] font-body text-muted-foreground">
-            Cheapest first. Perfume travels by road: a courier that flies is marked.
-          </p>
+          {quotes.some((quote) => quote.surface) ? (
+            <p className="text-[11px] font-body text-muted-foreground">
+              Cheapest first. Perfume travels by road: a courier that flies is marked.
+            </p>
+          ) : (
+            <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs font-body text-destructive">
+              No courier that goes by road serves this pincode on your Shiprocket account right now; these are the only ones it
+              offers, and they fly. Perfume with alcohol is not allowed on aircraft. Choose one only if you are sure this parcel may fly.
+            </p>
+          )}
           <div role="radiogroup" aria-label="Couriers" data-lenis-prevent className="max-h-72 space-y-2 overflow-y-auto pr-1">
             {quotes.map((quote) => (
               <label

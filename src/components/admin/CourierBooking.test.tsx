@@ -147,6 +147,26 @@ describe("booking a courier for an order through Shiprocket", () => {
     expect(screen.getByRole("button", { name: "Book Delhivery Surface for ₹54" })).toBeInTheDocument();
   });
 
+  it("proposes nothing where only couriers that fly are offered, and says why", async () => {
+    // What Shiprocket answered for a real order: one courier for the pincode, and it flies
+    api.fetchCourierQuotes.mockResolvedValue([{ courierId: 10, name: "Delhivery Air", rate: 125.72, days: 5, surface: false, rating: 4.8 }]);
+    const asked = confirming(false);
+    render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
+
+    await seePrices();
+
+    expect(screen.getByText(/No courier that goes by road serves this pincode/)).toHaveTextContent("not allowed on aircraft");
+    expect(screen.getByRole("radio", { name: "Delhivery Air, ₹125.72" })).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: /^Book /i })).not.toBeInTheDocument();
+
+    // Flying it is possible, but only as someone's own decision, and it is said once more before booking
+    fireEvent.click(screen.getByRole("radio", { name: "Delhivery Air, ₹125.72" }));
+    fireEvent.click(screen.getByRole("button", { name: "Book Delhivery Air for ₹125.72" }));
+
+    expect(asked).toHaveBeenCalledWith(expect.stringMatching(/This courier FLIES: perfume with alcohol is not allowed on aircraft/));
+    expect(api.bookCourier).not.toHaveBeenCalled();
+  });
+
   it("books nothing until the admin has confirmed the courier and its price", async () => {
     const asked = confirming(false);
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
