@@ -41,10 +41,11 @@ const connected: CourierStatus = {
 };
 
 // As the server sends them: cheapest first, and the cheapest one flies
+// As on a plan where Shiprocket adds nothing to the freight
 const quotes: CourierQuote[] = [
-  { courierId: 1, name: "Blue Dart Air", rate: 48, days: 1, surface: false, rating: 4.7 },
-  { courierId: 43, name: "Delhivery Surface", rate: 54, days: 4, surface: true, rating: 4.9 },
-  { courierId: 225, name: "India Post", rate: 123.9, days: 8, surface: true, rating: null },
+  { courierId: 1, name: "Blue Dart Air", rate: 48, freight: 48, insurance: 0, whatsapp: 0, days: 1, surface: false, rating: 4.7 },
+  { courierId: 43, name: "Delhivery Surface", rate: 54, freight: 54, insurance: 0, whatsapp: 0, days: 4, surface: true, rating: 4.9 },
+  { courierId: 225, name: "India Post", rate: 123.9, freight: 123.9, insurance: 0, whatsapp: 0, days: 8, surface: true, rating: null },
 ];
 
 const usualParcel = { weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8 };
@@ -149,7 +150,9 @@ describe("booking a courier for an order through Shiprocket", () => {
 
   it("proposes nothing where only couriers that fly are offered, and says why", async () => {
     // What Shiprocket answered for a real order: one courier for the pincode, and it flies
-    api.fetchCourierQuotes.mockResolvedValue([{ courierId: 10, name: "Delhivery Air", rate: 125.72, days: 5, surface: false, rating: 4.8 }]);
+    api.fetchCourierQuotes.mockResolvedValue([
+      { courierId: 10, name: "Delhivery Air", rate: 125.72, freight: 125.72, insurance: 0, whatsapp: 0, days: 5, surface: false, rating: 4.8 },
+    ]);
     const asked = confirming(false);
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
 
@@ -165,6 +168,23 @@ describe("booking a courier for an order through Shiprocket", () => {
 
     expect(asked).toHaveBeenCalledWith(expect.stringMatching(/This courier FLIES: perfume with alcohol is not allowed on aircraft/));
     expect(api.bookCourier).not.toHaveBeenCalled();
+  });
+
+  it("prices each courier at what leaves the wallet and says what Shiprocket adds to the freight", async () => {
+    // The store's account on the free plan: Shiprocket's insurance and WhatsApp updates come with every parcel
+    api.fetchCourierQuotes.mockResolvedValue([
+      { courierId: 33, name: "Xpressbees Surface", rate: 127.72, freight: 93.72, insurance: 29, whatsapp: 5, days: 5, surface: true, rating: 4 },
+    ]);
+    const asked = confirming(false);
+    render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
+
+    await seePrices();
+
+    expect(screen.getByRole("radio", { name: "Xpressbees Surface, ₹127.72" })).toBeChecked();
+    expect(screen.getByText(/is ₹93\.72 for the courier/)).toHaveTextContent(
+      "₹127.72 is ₹93.72 for the courier + ₹29 Shiprocket insurance + ₹5 Shiprocket's WhatsApp updates to the buyer.");
+    fireEvent.click(screen.getByRole("button", { name: "Book Xpressbees Surface for ₹127.72" }));
+    expect(asked).toHaveBeenCalledWith("Book Xpressbees Surface for ₹127.72? The amount is taken from the Shiprocket wallet.");
   });
 
   it("books nothing until the admin has confirmed the courier and its price", async () => {

@@ -144,8 +144,14 @@ export interface CourierAutomation {
 export interface CourierQuote {
   courierId: number;
   name: string;
-  /** Rupees, taken from the Shiprocket wallet when this courier is booked. */
+  /** Rupees taken from the Shiprocket wallet when this courier is booked: the freight and Shiprocket's add-ons. */
   rate: number;
+  /** The courier's own part of the rate. */
+  freight: number;
+  /** Shiprocket's cover for the parcel's value, charged while the account has it on (always, on the free plan). */
+  insurance: number;
+  /** Shiprocket's own WhatsApp updates to the buyer, charged while the account has them on (always, on the free plan). */
+  whatsapp: number;
   days: number | null;
   /** True when it goes by road or rail, false when it flies. */
   surface: boolean;

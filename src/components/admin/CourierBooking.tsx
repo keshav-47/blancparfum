@@ -173,7 +173,7 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
         <div className="space-y-3">
           {quotes.some((quote) => quote.surface) ? (
             <p className="text-[11px] font-body text-muted-foreground">
-              Cheapest first. Perfume travels by road: a courier that flies is marked.
+              Cheapest first, with what Shiprocket adds to the freight. Perfume travels by road: a courier that flies is marked.
             </p>
           ) : (
             <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs font-body text-destructive">
@@ -208,13 +208,21 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
               </label>
             ))}
           </div>
+          {chosen && chosen.insurance + chosen.whatsapp > 0 && (
+            <p className="text-[11px] font-body text-muted-foreground">
+              {rupees(chosen.rate)} is {rupees(chosen.freight)} for the courier
+              {chosen.insurance > 0 && <> + {rupees(chosen.insurance)} Shiprocket insurance</>}
+              {chosen.whatsapp > 0 && <> + {rupees(chosen.whatsapp)} Shiprocket's WhatsApp updates to the buyer</>}.
+            </p>
+          )}
           {tooLittle && (
             <p className="text-xs font-body text-destructive">
               The wallet holds less than this courier asks. Recharge it in Shiprocket first.
             </p>
           )}
           {chosen && (
-            <Button onClick={book} disabled={busy !== null} className={pill}>
+            // Courier names run long ("India Post-Business Parcel Surface Prepaid"): on a phone the label wraps inside the card
+            <Button onClick={book} disabled={busy !== null} className={`${pill} h-auto min-h-10 max-w-full whitespace-normal py-2.5`}>
               {busy === "booking" ? "Booking…" : `Book ${chosen.name} for ${rupees(chosen.rate)}`}
             </Button>
           )}
