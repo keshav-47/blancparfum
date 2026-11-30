@@ -3,7 +3,9 @@ import type {
   BookedCourier,
   CourierAutomation,
   CourierBooking,
+  CourierPlatform,
   CourierQuote,
+  CourierQuotes,
   CourierStatus,
   ParcelSize,
   Shipment,
@@ -47,16 +49,28 @@ export const addDeliveryUpdate = async (orderId: string, update: DeliveryUpdate)
   return res.data;
 };
 
-/** Removes the order's tracking details. A courier booked through Shiprocket is cancelled there first. */
+/** Removes the order's tracking details. A courier booked through a shipping platform is cancelled there first. */
 export const removeTrackingDetails = async (orderId: string): Promise<void> => {
   await apiClient.delete(`/admin/orders/${orderId}/shipment`);
 };
 
-// ──── Admin: booking a courier through Shiprocket ────
+// ──── Admin: booking a courier through the shipping platforms ────
 
 /** With an order, the parcel's size is the estimate for what is in that order. */
 export const fetchCourierStatus = async (orderId?: string): Promise<CourierStatus> => {
   const res = await apiClient.get<CourierStatus>("/admin/shipping/courier", { params: orderId ? { orderId } : undefined });
+  return res.data;
+};
+
+/** Every shipping platform the store knows, with its on/off switch and what it says about the account now. */
+export const fetchCourierPlatforms = async (): Promise<CourierPlatform[]> => {
+  const res = await apiClient.get<CourierPlatform[]>("/admin/shipping/courier/platforms");
+  return res.data ?? [];
+};
+
+/** Switches booking through one platform on or off. Parcels already booked through it are not touched. */
+export const saveCourierPlatform = async (id: string, enabled: boolean): Promise<CourierPlatform> => {
+  const res = await apiClient.put<CourierPlatform>(`/admin/shipping/courier/platforms/${id}`, { enabled });
   return res.data;
 };
 
@@ -71,15 +85,16 @@ export const saveCourierAutomation = async (enabled: boolean, maxRate: number | 
   return res.data;
 };
 
-/** What each courier asks to carry this order's parcel, cheapest first. Asking books nothing. */
-export const fetchCourierQuotes = async (orderId: string, parcel: ParcelSize): Promise<CourierQuote[]> => {
-  const res = await apiClient.get<CourierQuote[]>(`/admin/orders/${orderId}/shipment/couriers`, { params: parcel });
-  return res.data ?? [];
+/** What each courier on every platform that is switched on asks to carry this order's parcel, cheapest first. Books nothing. */
+export const fetchCourierQuotes = async (orderId: string, parcel: ParcelSize): Promise<CourierQuotes> => {
+  const res = await apiClient.get<CourierQuotes>(`/admin/orders/${orderId}/shipment/couriers`, { params: parcel });
+  return { quotes: res.data?.quotes ?? [], problems: res.data?.problems ?? [] };
 };
 
-/** Books the courier. The freight leaves the Shiprocket wallet. */
+/** Books the courier. The freight leaves the wallet of the platform it is booked through. */
 export const bookCourier = async (orderId: string, quote: CourierQuote, parcel: ParcelSize): Promise<BookedCourier> => {
   const res = await apiClient.post<BookedCourier>(`/admin/orders/${orderId}/shipment/courier`, {
+    platform: quote.platform,
     courierId: quote.courierId,
     courierName: quote.name,
     rate: quote.rate,
@@ -105,7 +120,7 @@ export const makeCourierLabel = async (orderId: string): Promise<CourierBooking>
   return res.data;
 };
 
-/** Asks Shiprocket where the parcel is now, without waiting for it to say so by itself. */
+/** Asks the platform where the parcel is now, without waiting for it to say so by itself. */
 export const refreshCourierTracking = async (orderId: string): Promise<Shipment> => {
   const res = await apiClient.post<Shipment>(`/admin/orders/${orderId}/shipment/courier/refresh`);
   return res.data;

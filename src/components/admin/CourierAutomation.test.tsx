@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CourierAutomation from "@/components/admin/CourierAutomation";
-import type { CourierAutomation as Instruction } from "@/types";
+import type { CourierPlatform, CourierAutomation as Instruction } from "@/types";
 
 const api = vi.hoisted(() => ({
   fetchCourierAutomation: vi.fn(),
   saveCourierAutomation: vi.fn(),
+  fetchCourierPlatforms: vi.fn(),
+  saveCourierPlatform: vi.fn(),
 }));
 vi.mock("@/api/shipmentApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/shipmentApi")>()),
@@ -18,11 +20,24 @@ vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
 const on: Instruction = { available: true, enabled: true, maxRate: 150 };
 const off: Instruction = { available: true, enabled: false, maxRate: 150 };
 
+const delhivery: CourierPlatform = {
+  id: "delhivery", name: "Delhivery", configured: true, enabled: true, connected: true, problem: null,
+  pickupName: "Home", pickupCity: "Meerut", pickupPincode: "250002", pickupPhoneVerified: null, walletBalance: null,
+  updatesArrive: false,
+};
+const shiprocket: CourierPlatform = {
+  id: "shiprocket", name: "Shiprocket", configured: true, enabled: true, connected: true, problem: null,
+  pickupName: "Home", pickupCity: "Meerut", pickupPincode: "250002", pickupPhoneVerified: true, walletBalance: 0,
+  updatesArrive: true,
+};
+const platformSwitch = (name: string) => screen.findByRole("switch", { name: `Book couriers through ${name}` });
+
 const lastToast = () => toast.mock.calls.at(-1)?.[0];
 const theSwitch = () => screen.findByRole("switch", { name: /book a courier as soon as an order is paid/i });
 
 beforeEach(() => {
   Object.values(api).forEach((mock) => mock.mockReset());
+  api.fetchCourierPlatforms.mockResolvedValue([delhivery, shiprocket]);
   toast.mockReset();
 });
 
@@ -36,23 +51,76 @@ describe("the store's standing instruction about couriers, on the orders page", 
     render(<CourierAutomation />);
 
     expect(await theSwitch()).toBeChecked();
-    expect(screen.getByText(/booked as soon as an order is paid: the cheapest one that goes by road, up to ₹150 a parcel/)).toBeInTheDocument();
+    expect(screen.getByText(/booked as soon as an order is paid: the cheapest one that goes by road on any platform that is on, up to ₹150 a parcel/)).toBeInTheDocument();
     expect(screen.getByLabelText(/most to spend on one parcel/i)).toHaveValue("150");
   });
 
-  it("shows nothing at all where Shiprocket is not connected", async () => {
-    api.fetchCourierAutomation.mockResolvedValue({ available: false, enabled: true, maxRate: 150 });
-    const { container } = render(<CourierAutomation />);
+  it("lists every shipping platform with its switch and how it stands", async () => {
+    api.fetchCourierAutomation.mockResolvedValue(on);
+    api.fetchCourierPlatforms.mockResolvedValue([
+      { ...delhivery, configured: false, connected: false, problem: "Delhivery is not set up on the server yet." },
+      { ...shiprocket, connected: false, problem: "Shiprocket did not accept the API user's email and password" },
+    ]);
+    render(<CourierAutomation />);
 
-    await waitFor(() => expect(api.fetchCourierAutomation).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expect(await platformSwitch("Delhivery")).toBeDisabled();
+    expect(screen.getByText("Not set up on the server yet")).toBeInTheDocument();
+    expect(await platformSwitch("Shiprocket")).toBeChecked();
+    expect(screen.getByText("Shiprocket did not accept the API user's email and password")).toBeInTheDocument();
+  });
+
+  it("says where each connected platform collects from, and its wallet when it tells", async () => {
+    api.fetchCourierAutomation.mockResolvedValue(on);
+    render(<CourierAutomation />);
+
+    expect(await screen.findByText("Connected · collected from Meerut 250002 · wallet ₹0")).toBeInTheDocument();
+    expect(screen.getByText("Connected · collected from Meerut 250002")).toBeInTheDocument();
+  });
+
+  it("switches a platform off after saying what that does, and back on with one press", async () => {
+    api.fetchCourierAutomation.mockResolvedValue(on);
+    api.saveCourierPlatform.mockResolvedValueOnce({ ...delhivery, enabled: false }).mockResolvedValueOnce(delhivery);
+    const asked = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<CourierAutomation />);
+
+    fireEvent.click(await platformSwitch("Delhivery"));
+
+    expect(asked).toHaveBeenCalledWith(expect.stringMatching(/Switch Delhivery off\? No new courier is booked through it/));
+    await waitFor(() => expect(api.saveCourierPlatform).toHaveBeenCalledWith("delhivery", false));
+    await waitFor(async () => expect(await platformSwitch("Delhivery")).not.toBeChecked());
+    expect(lastToast().title).toBe("Delhivery is off");
+
+    asked.mockClear();
+    fireEvent.click(await platformSwitch("Delhivery"));
+    await waitFor(() => expect(api.saveCourierPlatform).toHaveBeenLastCalledWith("delhivery", true));
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("leaves a platform on when the admin changes their mind", async () => {
+    api.fetchCourierAutomation.mockResolvedValue(on);
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<CourierAutomation />);
+
+    fireEvent.click(await platformSwitch("Shiprocket"));
+
+    expect(api.saveCourierPlatform).not.toHaveBeenCalled();
+    expect(await platformSwitch("Shiprocket")).toBeChecked();
+  });
+
+  it("offers no booking by itself where no platform is set up, but still lists the platforms", async () => {
+    api.fetchCourierAutomation.mockResolvedValue({ available: false, enabled: true, maxRate: 150 });
+    render(<CourierAutomation />);
+
+    expect(await platformSwitch("Delhivery")).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: /book a courier as soon as an order is paid/i })).not.toBeInTheDocument();
   });
 
   it("shows nothing when the server cannot be asked, and leaves the orders list alone", async () => {
     api.fetchCourierAutomation.mockRejectedValue(new Error("offline"));
+    api.fetchCourierPlatforms.mockRejectedValue(new Error("offline"));
     const { container } = render(<CourierAutomation />);
 
-    await waitFor(() => expect(api.fetchCourierAutomation).toHaveBeenCalled());
+    await waitFor(() => expect(api.fetchCourierPlatforms).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
     expect(toast).not.toHaveBeenCalled();
   });
@@ -79,7 +147,7 @@ describe("the store's standing instruction about couriers, on the orders page", 
     render(<CourierAutomation />);
 
     fireEvent.click(await theSwitch());
-    expect(asked).toHaveBeenCalledWith(expect.stringMatching(/taken from the Shiprocket wallet without anyone confirming each one/));
+    expect(asked).toHaveBeenCalledWith(expect.stringMatching(/taken from the platform's wallet without anyone confirming each one/));
     expect(api.saveCourierAutomation).not.toHaveBeenCalled();
 
     fireEvent.click(await theSwitch());
@@ -103,7 +171,7 @@ describe("the store's standing instruction about couriers, on the orders page", 
     fireEvent.change(box, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save limit" }));
     await waitFor(() => expect(api.saveCourierAutomation).toHaveBeenLastCalledWith(true, null));
-    expect(await screen.findByText(/the cheapest one that goes by road, whatever it asks/)).toBeInTheDocument();
+    expect(await screen.findByText(/the cheapest one that goes by road on any platform that is on, whatever it asks/)).toBeInTheDocument();
   });
 
   it("refuses a limit that is not an amount, before sending anything", async () => {

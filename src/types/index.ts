@@ -92,7 +92,7 @@ export interface ShipmentEvent {
 
 /** A delivery with its full history, newest update first. */
 export interface Shipment extends ShipmentSummary {
-  /** "manual" when an admin typed the tracking details in, "shiprocket" when a courier was booked through it. */
+  /** "manual" when an admin typed the tracking details in; otherwise the platform the courier was booked through ("delhivery"). */
   source: string;
   events: ShipmentEvent[];
 }
@@ -106,22 +106,39 @@ export interface ParcelSize {
 }
 
 /** Whether couriers can be booked through Shiprocket right now, and what a booking starts from. */
-export interface CourierStatus extends ParcelSize {
-  /** False while the server has no Shiprocket account to use. */
+/** One service the store books couriers through (Shiprocket, Delhivery), with its on/off switch. */
+export interface CourierPlatform {
+  /** "delhivery": what quotes and bookings name it by. */
+  id: string;
+  name: string;
+  /** False while the server has no keys for it: it cannot be used, on or off. */
   configured: boolean;
-  /** True when Shiprocket answered with the store's account just now. */
+  /** The admin's switch. Off: no new bookings through it; parcels already booked there are still followed. */
+  enabled: boolean;
+  /** True when it answered with the store's account just now. */
   connected: boolean;
   /** Why it is not connected, in words for the admin. */
   problem: string | null;
   pickupName: string | null;
   pickupCity: string | null;
   pickupPincode: string | null;
-  /** False until the pickup address's phone number is confirmed in Shiprocket; couriers do not come before. */
+  /** False until the pickup address's phone is confirmed with the platform; null where it has no such check. */
   pickupPhoneVerified: boolean | null;
-  /** Rupees in the Shiprocket wallet, which a booking is paid from. */
+  /** Rupees in its wallet, which a booking is paid from; null when it does not say. */
   walletBalance: number | null;
-  /** True when Shiprocket's tracking updates reach the store as they happen. */
+  /** True when its tracking updates reach the store as they happen. */
   updatesArrive: boolean;
+}
+
+export interface CourierStatus extends ParcelSize {
+  /** False while the server has no shipping platform to use. */
+  configured: boolean;
+  /** True when at least one platform that is switched on answered just now. */
+  connected: boolean;
+  /** Why none can be used, in words for the admin. */
+  problem: string | null;
+  /** Every platform the store knows, with its switch and what it said. */
+  platforms: CourierPlatform[];
   /** True when the store books a courier by itself as soon as an order is paid. */
   booksByItself: boolean;
   /** Rupees it may spend on one parcel without asking; null for no limit. */
@@ -132,7 +149,7 @@ export interface CourierStatus extends ParcelSize {
 
 /** The store's standing instruction about booking couriers by itself. */
 export interface CourierAutomation {
-  /** False while Shiprocket is not set up on the server, when the instruction has no effect. */
+  /** False while no shipping platform is set up on the server, when the instruction has no effect. */
   available: boolean;
   /** True when a courier is booked as soon as an order is paid. */
   enabled: boolean;
@@ -142,27 +159,40 @@ export interface CourierAutomation {
 
 /** What one courier asks to carry a parcel. */
 export interface CourierQuote {
-  courierId: number;
+  /** The platform it is booked through ("delhivery"). */
+  platform: string;
+  platformName: string;
+  /** The platform's own name for the courier, sent back when booking it. */
+  courierId: string;
   name: string;
-  /** Rupees taken from the Shiprocket wallet when this courier is booked: the freight and Shiprocket's add-ons. */
+  /** Rupees taken from the platform's wallet when this courier is booked: the freight and the platform's add-ons. */
   rate: number;
   /** The courier's own part of the rate. */
   freight: number;
-  /** Shiprocket's cover for the parcel's value, charged while the account has it on (always, on the free plan). */
+  /** The platform's cover for the parcel's value, charged while the account has it on (always, on Shiprocket's free plan). */
   insurance: number;
-  /** Shiprocket's own WhatsApp updates to the buyer, charged while the account has them on (always, on the free plan). */
+  /** The platform's own WhatsApp updates to the buyer, charged while the account has them on (always, on Shiprocket's free plan). */
   whatsapp: number;
   days: number | null;
   /** True when it goes by road or rail, false when it flies. */
   surface: boolean;
-  /** Out of 5, Shiprocket's own. */
+  /** Out of 5, the platform's own. */
   rating: number | null;
+}
+
+/** The prices from every platform that is switched on, cheapest first. */
+export interface CourierQuotes {
+  quotes: CourierQuote[];
+  /** One line for each platform that did not answer ("Delhivery: ..."). */
+  problems: string[];
 }
 
 /** The courier booked for an order, as the admin sees it. */
 export interface CourierBooking {
+  /** The platform it was booked through ("delhivery"). */
   provider: string;
-  /** The order number as Shiprocket knows it. */
+  providerName: string;
+  /** The order number as the platform knows it. */
   reference: string;
   courierName: string;
   trackingNumber: string;

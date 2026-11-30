@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import OrderDelivery from "@/components/admin/OrderDelivery";
-import type { CourierBooking, CourierQuote, CourierStatus, Order, Shipment } from "@/types";
+import type { CourierBooking, CourierPlatform, CourierQuote, CourierStatus, Order, Shipment } from "@/types";
 
 const api = vi.hoisted(() => ({
   fetchShipment: vi.fn(),
@@ -33,19 +33,26 @@ const paidOrder: Order = {
   deliveryAddress: { street: "12 Lake Road", city: "Jaipur", state: "Rajasthan", zip: "302001", country: "India" },
 };
 
-const connected: CourierStatus = {
-  configured: true, connected: true, problem: null,
+const shiprocket: CourierPlatform = {
+  id: "shiprocket", name: "Shiprocket", configured: true, enabled: true, connected: true, problem: null,
   pickupName: "Primary", pickupCity: "Patiala", pickupPincode: "140401", pickupPhoneVerified: true, walletBalance: 500,
-  weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8, updatesArrive: true,
+  updatesArrive: true,
+};
+
+const connected: CourierStatus = {
+  configured: true, connected: true, problem: null, platforms: [shiprocket],
+  weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8,
   booksByItself: false, booksByItselfUpTo: null, notBookedBecause: null,
 };
+
+const viaShiprocket = { platform: "shiprocket", platformName: "Shiprocket" };
 
 // As the server sends them: cheapest first, and the cheapest one flies
 // As on a plan where Shiprocket adds nothing to the freight
 const quotes: CourierQuote[] = [
-  { courierId: 1, name: "Blue Dart Air", rate: 48, freight: 48, insurance: 0, whatsapp: 0, days: 1, surface: false, rating: 4.7 },
-  { courierId: 43, name: "Delhivery Surface", rate: 54, freight: 54, insurance: 0, whatsapp: 0, days: 4, surface: true, rating: 4.9 },
-  { courierId: 225, name: "India Post", rate: 123.9, freight: 123.9, insurance: 0, whatsapp: 0, days: 8, surface: true, rating: null },
+  { ...viaShiprocket, courierId: "1", name: "Blue Dart Air", rate: 48, freight: 48, insurance: 0, whatsapp: 0, days: 1, surface: false, rating: 4.7 },
+  { ...viaShiprocket, courierId: "43", name: "Delhivery Surface", rate: 54, freight: 54, insurance: 0, whatsapp: 0, days: 4, surface: true, rating: 4.9 },
+  { ...viaShiprocket, courierId: "225", name: "India Post", rate: 123.9, freight: 123.9, insurance: 0, whatsapp: 0, days: 8, surface: true, rating: null },
 ];
 
 const usualParcel = { weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8 };
@@ -64,6 +71,7 @@ const bookedParcel: Shipment = {
 
 const booking: CourierBooking = {
   provider: "shiprocket",
+  providerName: "Shiprocket",
   reference: "5B0C6F4E",
   courierName: "Delhivery Surface",
   trackingNumber: "19041424751540",
@@ -84,7 +92,7 @@ beforeEach(() => {
   Object.values(api).forEach((mock) => mock.mockReset());
   api.fetchShipment.mockResolvedValue(null);
   api.fetchCourierStatus.mockResolvedValue(connected);
-  api.fetchCourierQuotes.mockResolvedValue(quotes);
+  api.fetchCourierQuotes.mockResolvedValue({ quotes, problems: [] });
   api.fetchCourierBooking.mockResolvedValue(booking);
   toast.mockReset();
   onChanged.mockReset();
@@ -99,12 +107,12 @@ const seePrices = async () => {
   await screen.findByRole("radiogroup", { name: "Couriers" });
 };
 
-describe("booking a courier for an order through Shiprocket", () => {
+describe("booking a courier for an order through the shipping platforms", () => {
   it("offers to book one when Shiprocket is connected, with the hand-typed form a click away", async () => {
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
 
     expect(await screen.findByText("Book a courier")).toBeInTheDocument();
-    expect(screen.getByText(/Collected from Patiala 140401/)).toHaveTextContent("Shiprocket wallet ₹500");
+    expect(screen.getByText(/Shiprocket: collected from Patiala 140401/)).toHaveTextContent("wallet ₹500");
     expect(screen.getByLabelText("Weight (kg)")).toHaveValue("0.5");
     expect(screen.queryByLabelText("Tracking number")).not.toBeInTheDocument();
 
@@ -141,29 +149,29 @@ describe("booking a courier for an order through Shiprocket", () => {
     expect(api.fetchCourierQuotes).toHaveBeenCalledWith(paidOrder.id, usualParcel);
     expect(screen.getAllByRole("radio")).toHaveLength(3);
     // The cheapest courier flies, and perfume does not
-    expect(screen.getByRole("radio", { name: "Blue Dart Air, ₹48" })).not.toBeChecked();
-    expect(screen.getByRole("radio", { name: "Delhivery Surface, ₹54" })).toBeChecked();
-    expect(screen.getByText(/By air · about 1 day · rated 4.7/)).toBeInTheDocument();
-    expect(screen.getByText("By road · about 8 days")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Blue Dart Air via Shiprocket, ₹48" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Delhivery Surface via Shiprocket, ₹54" })).toBeChecked();
+    expect(screen.getByText(/By air · via Shiprocket · about 1 day · rated 4.7/)).toBeInTheDocument();
+    expect(screen.getByText("By road · via Shiprocket · about 8 days")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Book Delhivery Surface for ₹54" })).toBeInTheDocument();
   });
 
   it("proposes nothing where only couriers that fly are offered, and says why", async () => {
     // What Shiprocket answered for a real order: one courier for the pincode, and it flies
-    api.fetchCourierQuotes.mockResolvedValue([
-      { courierId: 10, name: "Delhivery Air", rate: 125.72, freight: 125.72, insurance: 0, whatsapp: 0, days: 5, surface: false, rating: 4.8 },
-    ]);
+    api.fetchCourierQuotes.mockResolvedValue({ quotes: [
+      { ...viaShiprocket, courierId: "10", name: "Delhivery Air", rate: 125.72, freight: 125.72, insurance: 0, whatsapp: 0, days: 5, surface: false, rating: 4.8 },
+    ], problems: [] });
     const asked = confirming(false);
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
 
     await seePrices();
 
     expect(screen.getByText(/No courier that goes by road serves this pincode/)).toHaveTextContent("not allowed on aircraft");
-    expect(screen.getByRole("radio", { name: "Delhivery Air, ₹125.72" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Delhivery Air via Shiprocket, ₹125.72" })).not.toBeChecked();
     expect(screen.queryByRole("button", { name: /^Book /i })).not.toBeInTheDocument();
 
     // Flying it is possible, but only as someone's own decision, and it is said once more before booking
-    fireEvent.click(screen.getByRole("radio", { name: "Delhivery Air, ₹125.72" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Delhivery Air via Shiprocket, ₹125.72" }));
     fireEvent.click(screen.getByRole("button", { name: "Book Delhivery Air for ₹125.72" }));
 
     expect(asked).toHaveBeenCalledWith(expect.stringMatching(/This courier FLIES: perfume with alcohol is not allowed on aircraft/));
@@ -172,19 +180,47 @@ describe("booking a courier for an order through Shiprocket", () => {
 
   it("prices each courier at what leaves the wallet and says what Shiprocket adds to the freight", async () => {
     // The store's account on the free plan: Shiprocket's insurance and WhatsApp updates come with every parcel
-    api.fetchCourierQuotes.mockResolvedValue([
-      { courierId: 33, name: "Xpressbees Surface", rate: 127.72, freight: 93.72, insurance: 29, whatsapp: 5, days: 5, surface: true, rating: 4 },
-    ]);
+    api.fetchCourierQuotes.mockResolvedValue({ quotes: [
+      { ...viaShiprocket, courierId: "33", name: "Xpressbees Surface", rate: 127.72, freight: 93.72, insurance: 29, whatsapp: 5, days: 5, surface: true, rating: 4 },
+    ], problems: [] });
     const asked = confirming(false);
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
 
     await seePrices();
 
-    expect(screen.getByRole("radio", { name: "Xpressbees Surface, ₹127.72" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Xpressbees Surface via Shiprocket, ₹127.72" })).toBeChecked();
     expect(screen.getByText(/is ₹93\.72 for the courier/)).toHaveTextContent(
       "₹127.72 is ₹93.72 for the courier + ₹29 Shiprocket insurance + ₹5 Shiprocket's WhatsApp updates to the buyer.");
     fireEvent.click(screen.getByRole("button", { name: "Book Xpressbees Surface for ₹127.72" }));
-    expect(asked).toHaveBeenCalledWith("Book Xpressbees Surface for ₹127.72? The amount is taken from the Shiprocket wallet.");
+    expect(asked).toHaveBeenCalledWith("Book Xpressbees Surface through Shiprocket for ₹127.72? The amount is taken from the Shiprocket wallet.");
+  });
+
+  it("lists the prices of every platform that is on, and says which did not answer", async () => {
+    const delhivery: CourierPlatform = {
+      ...shiprocket, id: "delhivery", name: "Delhivery", pickupName: "Home", pickupCity: "Meerut", pickupPincode: "250002",
+      pickupPhoneVerified: null, walletBalance: null, updatesArrive: false,
+    };
+    api.fetchCourierStatus.mockResolvedValue({ ...connected, platforms: [delhivery, shiprocket] });
+    api.fetchCourierQuotes.mockResolvedValue({
+      quotes: [
+        { platform: "delhivery", platformName: "Delhivery", courierId: "surface", name: "Delhivery Surface", rate: 68.94, freight: 68.94,
+          insurance: 0, whatsapp: 0, days: null, surface: true, rating: null },
+        { ...viaShiprocket, courierId: "43", name: "Delhivery Surface", rate: 88, freight: 54, insurance: 29, whatsapp: 5, days: 4, surface: true, rating: 4.9 },
+      ],
+      problems: ["Some other platform: could not be reached"],
+    });
+    const asked = confirming(false);
+    render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
+
+    expect(await screen.findByText(/Delhivery: collected from Meerut 250002/)).toBeInTheDocument();
+    await seePrices();
+
+    // The same courier through two platforms is two choices, each with its own price
+    expect(screen.getByRole("radio", { name: "Delhivery Surface via Delhivery, ₹68.94" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Delhivery Surface via Shiprocket, ₹88" })).not.toBeChecked();
+    expect(screen.getByText("Some other platform: could not be reached")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Book Delhivery Surface for ₹68.94" }));
+    expect(asked).toHaveBeenCalledWith("Book Delhivery Surface through Delhivery for ₹68.94? The amount is taken from the Delhivery wallet.");
   });
 
   it("books nothing until the admin has confirmed the courier and its price", async () => {
@@ -194,7 +230,7 @@ describe("booking a courier for an order through Shiprocket", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Book Delhivery Surface for ₹54" }));
 
-    expect(asked).toHaveBeenCalledWith("Book Delhivery Surface for ₹54? The amount is taken from the Shiprocket wallet.");
+    expect(asked).toHaveBeenCalledWith("Book Delhivery Surface through Shiprocket for ₹54? The amount is taken from the Shiprocket wallet.");
     expect(api.bookCourier).not.toHaveBeenCalled();
   });
 
@@ -204,7 +240,7 @@ describe("booking a courier for an order through Shiprocket", () => {
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
     await seePrices();
 
-    fireEvent.click(screen.getByRole("radio", { name: "India Post, ₹123.90" }));
+    fireEvent.click(screen.getByRole("radio", { name: "India Post via Shiprocket, ₹123.90" }));
     fireEvent.click(screen.getByRole("button", { name: "Book India Post for ₹123.90" }));
 
     expect(await screen.findByText("19041424751540")).toBeInTheDocument();
@@ -255,7 +291,7 @@ describe("booking a courier for an order through Shiprocket", () => {
   });
 
   it("warns when the wallet holds less than the courier asks, and when the pickup phone is unverified", async () => {
-    api.fetchCourierStatus.mockResolvedValue({ ...connected, walletBalance: 20, pickupPhoneVerified: false });
+    api.fetchCourierStatus.mockResolvedValue({ ...connected, platforms: [{ ...shiprocket, walletBalance: 20, pickupPhoneVerified: false }] });
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
 
     expect(await screen.findByText(/phone number is not verified in Shiprocket/)).toBeInTheDocument();
@@ -267,11 +303,12 @@ describe("booking a courier for an order through Shiprocket", () => {
   it("says why couriers cannot be booked when Shiprocket refuses the store, and keeps the hand-typed form", async () => {
     api.fetchCourierStatus.mockResolvedValue({
       ...connected, connected: false, problem: "Shiprocket did not accept the API user's email and password",
-      pickupCity: null, pickupPincode: null, walletBalance: null,
+      platforms: [{ ...shiprocket, connected: false, problem: "Shiprocket did not accept the API user's email and password",
+        pickupCity: null, pickupPincode: null, walletBalance: null }],
     });
     render(<OrderDelivery order={paidOrder} onChanged={onChanged} />);
 
-    expect(await screen.findByText(/cannot be booked through Shiprocket right now: Shiprocket did not accept/)).toBeInTheDocument();
+    expect(await screen.findByText(/cannot be booked right now\. Shiprocket did not accept/)).toBeInTheDocument();
     expect(screen.getByLabelText("Tracking number")).toBeInTheDocument();
     expect(screen.queryByText("Book a courier")).not.toBeInTheDocument();
   });
@@ -374,7 +411,7 @@ describe("an order whose courier was booked through Shiprocket", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Cancel the courier booking" }));
 
     await waitFor(() => expect(api.removeTrackingDetails).toHaveBeenCalledWith(paidOrder.id));
-    expect(asked).toHaveBeenCalledWith(expect.stringMatching(/Cancel the courier booked for this order\? Shiprocket returns the freight/));
+    expect(asked).toHaveBeenCalledWith(expect.stringMatching(/Cancel the courier booked for this order\? The platform returns the freight/));
     await waitFor(() => expect(lastToast()?.title).toBe("Courier booking cancelled"));
     // Back to an order that needs a courier
     expect(await screen.findByText("Book a courier")).toBeInTheDocument();

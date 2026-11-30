@@ -30,6 +30,9 @@ const wrong = "Something went wrong. Please try again.";
 const usualChoice = (quotes: CourierQuote[]): CourierQuote | undefined =>
   quotes.find((quote) => quote.surface);
 
+/** A courier is told apart by its platform and its id there: two platforms can both carry "Delhivery Surface". */
+const keyOf = (quote: CourierQuote) => `${quote.platform}:${quote.courierId}`;
+
 const SIZE_FIELDS: { key: keyof ParcelSize; label: string }[] = [
   { key: "weightKg", label: "Weight (kg)" },
   { key: "lengthCm", label: "Length (cm)" },
@@ -39,15 +42,16 @@ const SIZE_FIELDS: { key: keyof ParcelSize; label: string }[] = [
 
 interface BookCourierProps {
   order: Order;
-  /** Shiprocket as it answered just now; this is only shown when it is connected. */
+  /** The shipping platforms as they answered just now; this is only shown when one that is on is connected. */
   status: CourierStatus;
   onBooked: (shipment: Shipment) => void;
 }
 
 /**
  * Booking a courier for a packed order: the admin says what the parcel weighs and measures,
- * sees what each courier asks, and books one. Booking takes the freight from the Shiprocket
- * wallet, so nothing is booked before the price was on screen and confirmed.
+ * sees what each courier on every platform that is switched on asks, and books one. Booking
+ * takes the freight from that platform's wallet, so nothing is booked before the price was on
+ * screen and confirmed.
  */
 export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
   const { toast } = useToast();
@@ -60,16 +64,18 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
   });
   // null until prices were asked for; they belong to the size they were asked with
   const [quotes, setQuotes] = useState<CourierQuote[] | null>(null);
+  const [problems, setProblems] = useState<string[]>([]);
   const [quotedFor, setQuotedFor] = useState<ParcelSize | null>(null);
-  const [chosenId, setChosenId] = useState<number | null>(null);
+  const [chosenKey, setChosenKey] = useState<string | null>(null);
   const [busy, setBusy] = useState<"prices" | "booking" | null>(null);
 
   const changeSize = (key: keyof ParcelSize, value: string) => {
     setSize((current) => ({ ...current, [key]: value }));
     // A price for another weight is not a price for this parcel
     setQuotes(null);
+    setProblems([]);
     setQuotedFor(null);
-    setChosenId(null);
+    setChosenKey(null);
   };
 
   const parcel = (): ParcelSize | null => {
@@ -88,9 +94,11 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
     setBusy("prices");
     try {
       const found = await fetchCourierQuotes(order.id, asked);
-      setQuotes(found);
+      setQuotes(found.quotes);
+      setProblems(found.problems);
       setQuotedFor(asked);
-      setChosenId(usualChoice(found)?.courierId ?? null);
+      const usual = usualChoice(found.quotes);
+      setChosenKey(usual ? keyOf(usual) : null);
     } catch (error) {
       toast({ title: serverMessage(error) ?? wrong, variant: "destructive" });
     } finally {
@@ -98,12 +106,13 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
     }
   };
 
-  const chosen = quotes?.find((quote) => quote.courierId === chosenId);
+  const chosen = quotes?.find((quote) => keyOf(quote) === chosenKey);
 
   const book = async () => {
     if (!chosen || !quotedFor) return;
     const flies = chosen.surface ? "" : " This courier FLIES: perfume with alcohol is not allowed on aircraft and can be held or sent back.";
-    if (!confirm(`Book ${chosen.name} for ${rupees(chosen.rate)}?${flies} The amount is taken from the Shiprocket wallet.`)) return;
+    if (!confirm(`Book ${chosen.name} through ${chosen.platformName} for ${rupees(chosen.rate)}?${flies} `
+      + `The amount is taken from the ${chosen.platformName} wallet.`)) return;
     setBusy("booking");
     try {
       const booked = await bookCourier(order.id, chosen, quotedFor);
@@ -120,22 +129,27 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
     }
   };
 
-  const wallet = status.walletBalance;
+  // The platforms prices are asked from: set up, switched on, and answering
+  const usable = status.platforms.filter((platform) => platform.configured && platform.enabled && platform.connected);
+  const wallet = chosen ? status.platforms.find((platform) => platform.id === chosen.platform)?.walletBalance ?? null : null;
   const tooLittle = chosen != null && wallet != null && wallet < chosen.rate;
 
   return (
     <div className="space-y-4">
       <div>
         <p className={heading}>Book a courier</p>
-        <p className="mt-1 text-xs font-body text-muted-foreground">
-          Collected from {[status.pickupCity, status.pickupPincode].filter(Boolean).join(" ") || "your pickup address"}
-          {wallet != null && <> · Shiprocket wallet {rupees(wallet)}</>}
-        </p>
-        {status.pickupPhoneVerified === false && (
-          <p className="mt-1 text-xs font-body text-destructive">
-            The pickup address's phone number is not verified in Shiprocket yet. Couriers do not come until it is.
+        {usable.map((platform) => (
+          <p key={platform.id} className="mt-1 text-xs font-body text-muted-foreground">
+            {platform.name}: collected from {[platform.pickupCity ?? platform.pickupName, platform.pickupPincode].filter(Boolean).join(" ")
+              || "your pickup address"}
+            {platform.walletBalance != null && <> · wallet {rupees(platform.walletBalance)}</>}
           </p>
-        )}
+        ))}
+        {usable.filter((platform) => platform.pickupPhoneVerified === false).map((platform) => (
+          <p key={platform.id} className="mt-1 text-xs font-body text-destructive">
+            The pickup address's phone number is not verified in {platform.name} yet. Its couriers do not come until it is.
+          </p>
+        ))}
         {status.notBookedBecause && (
           <p className="mt-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs font-body text-destructive">
             The store did not book a courier for this order by itself. {status.notBookedBecause}
@@ -173,33 +187,38 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
         <div className="space-y-3">
           {quotes.some((quote) => quote.surface) ? (
             <p className="text-[11px] font-body text-muted-foreground">
-              Cheapest first, with what Shiprocket adds to the freight. Perfume travels by road: a courier that flies is marked.
+              Cheapest first, from every platform that is switched on, with what each adds to the freight. Perfume travels by
+              road: a courier that flies is marked.
             </p>
           ) : (
             <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs font-body text-destructive">
-              No courier that goes by road serves this pincode on your Shiprocket account right now; these are the only ones it
-              offers, and they fly. Perfume with alcohol is not allowed on aircraft. Choose one only if you are sure this parcel may fly.
+              No courier that goes by road serves this pincode on the platforms that are switched on; these are the only ones
+              offered, and they fly. Perfume with alcohol is not allowed on aircraft. Choose one only if you are sure this parcel may fly.
             </p>
           )}
+          {problems.map((problem) => (
+            <p key={problem} className="text-[11px] font-body text-muted-foreground">{problem}</p>
+          ))}
           <div role="radiogroup" aria-label="Couriers" data-lenis-prevent className="max-h-72 space-y-2 overflow-y-auto pr-1">
             {quotes.map((quote) => (
               <label
-                key={quote.courierId}
+                key={keyOf(quote)}
                 className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${
-                  quote.courierId === chosenId ? "border-foreground" : "border-border"
+                  keyOf(quote) === chosenKey ? "border-foreground" : "border-border"
                 }`}
               >
                 <input
                   type="radio"
                   name={`courier-${order.id}`}
-                  checked={quote.courierId === chosenId}
-                  onChange={() => setChosenId(quote.courierId)}
-                  aria-label={`${quote.name}, ${rupees(quote.rate)}`}
+                  checked={keyOf(quote) === chosenKey}
+                  onChange={() => setChosenKey(keyOf(quote))}
+                  aria-label={`${quote.name} via ${quote.platformName}, ${rupees(quote.rate)}`}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-body font-medium">{quote.name}</span>
                   <span className={`block text-[11px] font-body ${quote.surface ? "text-muted-foreground" : "text-destructive"}`}>
                     {quote.surface ? "By road" : "By air"}
+                    {` · via ${quote.platformName}`}
                     {quote.days != null && ` · about ${quote.days} ${quote.days === 1 ? "day" : "days"}`}
                     {quote.rating != null && ` · rated ${quote.rating}`}
                   </span>
@@ -211,13 +230,13 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
           {chosen && chosen.insurance + chosen.whatsapp > 0 && (
             <p className="text-[11px] font-body text-muted-foreground">
               {rupees(chosen.rate)} is {rupees(chosen.freight)} for the courier
-              {chosen.insurance > 0 && <> + {rupees(chosen.insurance)} Shiprocket insurance</>}
-              {chosen.whatsapp > 0 && <> + {rupees(chosen.whatsapp)} Shiprocket's WhatsApp updates to the buyer</>}.
+              {chosen.insurance > 0 && <> + {rupees(chosen.insurance)} {chosen.platformName} insurance</>}
+              {chosen.whatsapp > 0 && <> + {rupees(chosen.whatsapp)} {chosen.platformName}'s WhatsApp updates to the buyer</>}.
             </p>
           )}
           {tooLittle && (
             <p className="text-xs font-body text-destructive">
-              The wallet holds less than this courier asks. Recharge it in Shiprocket first.
+              The {chosen?.platformName} wallet holds less than this courier asks. Recharge it first.
             </p>
           )}
           {chosen && (
@@ -235,14 +254,14 @@ export const BookCourier = ({ order, status, onBooked }: BookCourierProps) => {
 interface BookedCourierProps {
   orderId: string;
   shipment: Shipment;
-  /** Called with the delivery as it stands after Shiprocket was asked for news. */
+  /** Called with the delivery as it stands after the platform was asked for news. */
   onShipment: (shipment: Shipment) => void;
 }
 
-/** What comes with a courier booked through Shiprocket: the label to print, the pickup, and asking for news. */
+/** What comes with a courier booked through a shipping platform: the label to print, the pickup, and asking for news. */
 export const BookedCourier = ({ orderId, shipment, onShipment }: BookedCourierProps) => {
   const { toast } = useToast();
-  // undefined while loading, null when Shiprocket has no booking for this order (any more)
+  // undefined while loading, null when no platform has a booking for this order (any more)
   const [booking, setBooking] = useState<CourierBooking | null | undefined>(undefined);
   const [busy, setBusy] = useState<"label" | "pickup" | "news" | null>(null);
 
@@ -291,7 +310,9 @@ export const BookedCourier = ({ orderId, shipment, onShipment }: BookedCourierPr
 
   return (
     <div className="space-y-3 border-t border-border pt-4">
-      <p className={heading}>{booking.automatic ? "Booked by the store itself, through Shiprocket" : "Booked through Shiprocket"}</p>
+      <p className={heading}>
+        {booking.automatic ? `Booked by the store itself, through ${booking.providerName}` : `Booked through ${booking.providerName}`}
+      </p>
       <p className="text-xs font-body text-muted-foreground">
         Order number there: <span className="font-mono">{booking.reference}</span>
         {booking.quotedRate != null && <> · quoted {rupees(booking.quotedRate)}</>}

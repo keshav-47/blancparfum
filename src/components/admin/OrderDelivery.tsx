@@ -63,7 +63,7 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
   const [note, setNote] = useState("");
   const [location, setLocation] = useState("");
 
-  // Whether a courier can be booked through Shiprocket: undefined while asking, null when it cannot be told
+  // Whether a courier can be booked through a shipping platform: undefined while asking, null when it cannot be told
   const [courier, setCourier] = useState<CourierStatus | null | undefined>(undefined);
   const [byHand, setByHand] = useState(false);
 
@@ -84,7 +84,7 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
   const canBeShipped = order.status === "processing" || order.status === "shipped";
   const needsACourier = shipment === null && canBeShipped && order.fulfillmentType !== "in_store";
 
-  // Shiprocket is only asked when there is an order to book a courier for
+  // The platforms are only asked when there is an order to book a courier for
   useEffect(() => {
     if (!needsACourier) return;
 
@@ -96,7 +96,8 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
     return () => { cancelled = true; };
   }, [needsACourier, order.id]);
 
-  const booked = shipment?.source === "shiprocket";
+  // Booked through a shipping platform, as opposed to tracking details typed in by hand
+  const booked = shipment != null && shipment.source !== "manual";
 
   const startEditing = () => {
     setCourierName(shipment?.courierName ?? "");
@@ -160,7 +161,7 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
 
   const remove = async () => {
     const question = booked
-      ? "Cancel the courier booked for this order? Shiprocket returns the freight to the wallet when the parcel has not been collected yet."
+      ? "Cancel the courier booked for this order? The platform returns the freight to its wallet when the parcel has not been collected yet."
       : "Remove the tracking details and their history from this order?";
     if (!confirm(question)) return;
     await run(async () => {
@@ -245,7 +246,7 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
         <div className="space-y-4">
           {courier?.configured && courier.problem && (
             <p className="text-xs font-body text-destructive">
-              Couriers cannot be booked through Shiprocket right now: {courier.problem}
+              Couriers cannot be booked right now. {courier.problem}
             </p>
           )}
           {detailsForm}
@@ -310,7 +311,7 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
               Edit tracking details
             </button>
           )}
-          {/* A booked courier can be cancelled until it has collected the parcel; after that only Shiprocket can call it back */}
+          {/* A booked courier can be cancelled until it has collected the parcel; after that only its platform can call it back */}
           {(!booked || !open || shipment.status === "awaiting_pickup") && (
             <button type="button" onClick={remove} disabled={busy} className="text-destructive hover:underline">
               {booked && open ? "Cancel the courier booking" : "Remove tracking details"}
