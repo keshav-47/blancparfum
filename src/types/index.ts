@@ -92,8 +92,74 @@ export interface ShipmentEvent {
 
 /** A delivery with its full history, newest update first. */
 export interface Shipment extends ShipmentSummary {
+  /** "manual" when an admin typed the tracking details in, "shiprocket" when a courier was booked through it. */
   source: string;
   events: ShipmentEvent[];
+}
+
+/** What a packed parcel weighs and measures: couriers price by both. */
+export interface ParcelSize {
+  weightKg: number;
+  lengthCm: number;
+  breadthCm: number;
+  heightCm: number;
+}
+
+/** Whether couriers can be booked through Shiprocket right now, and what a booking starts from. */
+export interface CourierStatus extends ParcelSize {
+  /** False while the server has no Shiprocket account to use. */
+  configured: boolean;
+  /** True when Shiprocket answered with the store's account just now. */
+  connected: boolean;
+  /** Why it is not connected, in words for the admin. */
+  problem: string | null;
+  pickupName: string | null;
+  pickupCity: string | null;
+  pickupPincode: string | null;
+  /** False until the pickup address's phone number is confirmed in Shiprocket; couriers do not come before. */
+  pickupPhoneVerified: boolean | null;
+  /** Rupees in the Shiprocket wallet, which a booking is paid from. */
+  walletBalance: number | null;
+  /** True when Shiprocket's tracking updates reach the store as they happen. */
+  updatesArrive: boolean;
+}
+
+/** What one courier asks to carry a parcel. */
+export interface CourierQuote {
+  courierId: number;
+  name: string;
+  /** Rupees, taken from the Shiprocket wallet when this courier is booked. */
+  rate: number;
+  days: number | null;
+  /** True when it goes by road or rail, false when it flies. */
+  surface: boolean;
+  /** Out of 5, Shiprocket's own. */
+  rating: number | null;
+}
+
+/** The courier booked for an order, as the admin sees it. */
+export interface CourierBooking {
+  provider: string;
+  /** The order number as Shiprocket knows it. */
+  reference: string;
+  courierName: string;
+  trackingNumber: string;
+  quotedRate: number | null;
+  /** The label to print and stick on the parcel; null until it has been made. */
+  labelUrl: string | null;
+  pickupRequested: boolean;
+  /** ISO-8601 instant, when the courier named a time. */
+  pickupScheduledFor: string | null;
+  pickupNote: string | null;
+  bookedAt: string | null;
+}
+
+/** The outcome of booking a courier. */
+export interface BookedCourier {
+  shipment: Shipment;
+  booking: CourierBooking | null;
+  /** What did not get done although the courier is booked: a pickup not scheduled, a label not made. */
+  warnings: string[];
 }
 
 export interface Order {

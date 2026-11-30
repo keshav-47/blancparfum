@@ -8,6 +8,8 @@ const api = vi.hoisted(() => ({
   saveTrackingDetails: vi.fn(),
   addDeliveryUpdate: vi.fn(),
   removeTrackingDetails: vi.fn(),
+  fetchCourierStatus: vi.fn(),
+  fetchCourierBooking: vi.fn(),
 }));
 vi.mock("@/api/shipmentApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/shipmentApi")>()),
@@ -45,6 +47,14 @@ const lastToast = () => toast.mock.calls.at(-1)?.[0];
 
 beforeEach(() => {
   Object.values(api).forEach((mock) => mock.mockReset());
+  // A store that has not connected Shiprocket: couriers are arranged by hand, as these tests describe.
+  // Booking through Shiprocket has its own tests in CourierBooking.test.tsx.
+  api.fetchCourierStatus.mockResolvedValue({
+    configured: false, connected: false, problem: "Shiprocket is not set up on the server yet.",
+    pickupName: null, pickupCity: null, pickupPincode: null, pickupPhoneVerified: null, walletBalance: null,
+    weightKg: 0.5, lengthCm: 15, breadthCm: 12, heightCm: 8, updatesArrive: false,
+  });
+  api.fetchCourierBooking.mockResolvedValue(null);
   toast.mockReset();
   onChanged.mockReset();
 });

@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import DeliveryTimeline from "@/components/orders/DeliveryTimeline";
+import { BookCourier, BookedCourier } from "@/components/admin/CourierBooking";
 import {
   addDeliveryUpdate,
+  fetchCourierStatus,
   fetchShipment,
   removeTrackingDetails,
   saveTrackingDetails,
@@ -15,7 +17,7 @@ import {
 } from "@/api/shipmentApi";
 import { safeTrackingUrl, shipmentStatusLabel } from "@/lib/delivery";
 import { useToast } from "@/hooks/use-toast";
-import type { Order, Shipment, ShipmentStatus } from "@/types";
+import type { CourierStatus, Order, Shipment, ShipmentStatus } from "@/types";
 
 const COURIERS = ["Delhivery", "Blue Dart", "DTDC", "Xpressbees", "Ekart", "Amazon Shipping", "Shadowfax", "India Post"];
 
@@ -61,6 +63,10 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
   const [note, setNote] = useState("");
   const [location, setLocation] = useState("");
 
+  // Whether a courier can be booked through Shiprocket: undefined while asking, null when it cannot be told
+  const [courier, setCourier] = useState<CourierStatus | null | undefined>(undefined);
+  const [byHand, setByHand] = useState(false);
+
   // Reloads when the order's status changes too: marking an order delivered or
   // cancelled by hand closes its delivery on the server.
   useEffect(() => {
@@ -76,6 +82,21 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
 
   const address = order.deliveryAddress;
   const canBeShipped = order.status === "processing" || order.status === "shipped";
+  const needsACourier = shipment === null && canBeShipped && order.fulfillmentType !== "in_store";
+
+  // Shiprocket is only asked when there is an order to book a courier for
+  useEffect(() => {
+    if (!needsACourier) return;
+
+    let cancelled = false;
+    setCourier(undefined);
+    fetchCourierStatus()
+      .then((status) => { if (!cancelled) setCourier(status); })
+      .catch(() => { if (!cancelled) setCourier(null); });
+    return () => { cancelled = true; };
+  }, [needsACourier, order.id]);
+
+  const booked = shipment?.source === "shiprocket";
 
   const startEditing = () => {
     setCourierName(shipment?.courierName ?? "");
@@ -138,11 +159,14 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
   };
 
   const remove = async () => {
-    if (!confirm("Remove the tracking details and their history from this order?")) return;
+    const question = booked
+      ? "Cancel the courier booked for this order? Shiprocket returns the freight to the wallet when the parcel has not been collected yet."
+      : "Remove the tracking details and their history from this order?";
+    if (!confirm(question)) return;
     await run(async () => {
       await removeTrackingDetails(order.id);
       return null;
-    }, "Tracking details removed");
+    }, booked ? "Courier booking cancelled" : "Tracking details removed");
   };
 
   const detailsForm = (
@@ -192,9 +216,42 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
   } else if (shipment === undefined) {
     body = <p className="text-sm text-muted-foreground font-body">Loading…</p>;
   } else if (shipment === null) {
-    body = canBeShipped
-      ? detailsForm
-      : <p className="text-sm text-muted-foreground font-body">Tracking details can be added once an order is paid, and until it is delivered or cancelled.</p>;
+    if (!canBeShipped) {
+      body = <p className="text-sm text-muted-foreground font-body">Tracking details can be added once an order is paid, and until it is delivered or cancelled.</p>;
+    } else if (courier === undefined) {
+      body = <p className="text-sm text-muted-foreground font-body">Loading…</p>;
+    } else if (courier?.connected) {
+      body = (
+        <div className="space-y-5">
+          <BookCourier
+            order={order}
+            status={courier}
+            onBooked={(parcel) => {
+              setShipment(parcel);
+              onChanged();
+            }}
+          />
+          <div className="border-t border-border pt-4">
+            {byHand ? detailsForm : (
+              <button type="button" onClick={() => setByHand(true)} className="text-xs font-body text-muted-foreground hover:text-foreground">
+                Arranged the courier yourself? Enter its tracking details
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    } else {
+      body = (
+        <div className="space-y-4">
+          {courier?.configured && courier.problem && (
+            <p className="text-xs font-body text-destructive">
+              Couriers cannot be booked through Shiprocket right now: {courier.problem}
+            </p>
+          )}
+          {detailsForm}
+        </div>
+      );
+    }
   } else if (editing) {
     body = detailsForm;
   } else {
@@ -214,6 +271,8 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
           </div>
           <Badge variant="outline" className="text-[10px] uppercase">{shipmentStatusLabel[shipment.status]}</Badge>
         </div>
+
+        {booked && <BookedCourier orderId={order.id} shipment={shipment} onShipment={setShipment} />}
 
         {open && (
           <div className="space-y-3 border-t border-border pt-4">
@@ -245,12 +304,18 @@ const OrderDelivery = ({ order, onChanged }: Props) => {
         </div>
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-4 text-xs font-body">
-          <button type="button" onClick={startEditing} disabled={busy} className="text-muted-foreground hover:text-foreground">
-            Edit tracking details
-          </button>
-          <button type="button" onClick={remove} disabled={busy} className="text-destructive hover:underline">
-            Remove tracking details
-          </button>
+          {/* A booked courier's tracking number is the courier's own: there is nothing to correct by hand */}
+          {!booked && (
+            <button type="button" onClick={startEditing} disabled={busy} className="text-muted-foreground hover:text-foreground">
+              Edit tracking details
+            </button>
+          )}
+          {/* A booked courier can be cancelled until it has collected the parcel; after that only Shiprocket can call it back */}
+          {(!booked || !open || shipment.status === "awaiting_pickup") && (
+            <button type="button" onClick={remove} disabled={busy} className="text-destructive hover:underline">
+              {booked && open ? "Cancel the courier booking" : "Remove tracking details"}
+            </button>
+          )}
         </div>
       </div>
     );
