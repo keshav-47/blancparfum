@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script data-bp-recover>
+      /* A new version of the site replaces the files of the old one. Someone who has the shop
+         open at that moment then asks for a file that is gone, and would be left with a blank
+         page. The page is loaded again instead: at most three times in a minute, a little
+         later each time, for the few seconds the switch itself can take. */
+      (function () {
+        function again() {
+          var past;
+          try {
+            past = JSON.parse(sessionStorage.getItem("bp_reloads") || "[]").filter(function (t) { return Date.now() - t < 60000; });
+            if (past.length >= 3) return;
+            sessionStorage.setItem("bp_reloads", JSON.stringify(past.concat(Date.now())));
+          } catch (e) { return; } // without a memory it could go on for ever
+          setTimeout(function () { location.reload(); }, past.length * 2000);
+        }
+        // The app's own files, named in this page …
+        addEventListener("error", function (e) {
+          var file = e.target && (e.target.src || e.target.href);
+          if (typeof file === "string" && file.indexOf(location.origin + "/assets/") === 0) again();
+        }, true);
+        // … and those of a page that is opened later
+        addEventListener("vite:preloadError", again);
+      })();
+    </script>
     <title>BLANC PARFUM — Handcrafted Luxury Fragrances</title>
     <meta name="description" content="Discover handcrafted Extrait de Parfum by BLANC PARFUM. Luxury niche fragrances crafted in India with the world's rarest ingredients. Shop men's, women's & unisex perfumes." />
     <meta name="author" content="BLANC PARFUM" />

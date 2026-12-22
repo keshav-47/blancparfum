@@ -36,7 +36,7 @@ This repo is the BLANC PARFUM customer/admin frontend. It is paired with the bac
 - Vercel `Analytics` and `SpeedInsights`
 - Lenis smooth scrolling and scroll-to-top on route changes
 
-Routes are lazy-loaded with page-specific skeleton fallbacks.
+Routes are lazy-loaded with page-specific skeleton fallbacks. After a deployment the files of the previous version are gone: a script in the head of `index.html` (`data-bp-recover`) reloads the page when one of them cannot be loaded.
 
 Public routes inside `RootLayout`:
 
