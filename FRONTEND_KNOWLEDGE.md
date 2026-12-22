@@ -44,7 +44,7 @@ Public routes inside `RootLayout`:
 - `/shop`
 - `/collection/:slug`
 - `/product/:id`
-- `/custom`
+- `/custom` (only sends old links to `/shop`; the bespoke page was removed on 2026-12-22)
 - `/cart`
 - `/about`
 - `/contact`
@@ -63,7 +63,6 @@ Admin routes are guarded by `src/components/admin/AdminGuard.tsx` and wrapped in
 - `/admin/products`
 - `/admin/collections`
 - `/admin/orders`
-- `/admin/custom-requests`
 
 `AdminGuard` redirects unauthenticated users to `/login`, non-admin users to `/`, and allows only `user.role === "ADMIN"`.
 
@@ -102,8 +101,7 @@ Slices:
 - `cart`: local/server cart with fallback behavior for guests or network errors.
 - `user`: profile, addresses, and user orders.
 - `auth`: Google login, Firebase phone login, complete registration, cookie-backed session restore, cached user profile.
-- `admin`: dashboard, products, collections, orders, custom requests, admin custom email.
-- `customRequests`: user bespoke fragrance requests.
+- `admin`: dashboard, products, collections, orders, email to a customer.
 - `assistant`: global concierge transcript, pending action, recommended product IDs, open/closed state.
 
 Persistent local storage keys:
@@ -124,7 +122,6 @@ Important shapes:
 - `Order`: id, date, status, items, total, optional customer fields.
 - `UserProfile`: id, name, email, phone, avatar, role, addresses.
 - `Address`: label, street, city, state, zip, country, isDefault.
-- `CustomRequest`: status, scentFamilies, occasion, intensity, message/admin notes and customer fields.
 
 Integration note: backend roles are `CUSTOMER` and `ADMIN`, but `UserProfile.role` currently says `"USER" | "ADMIN"`. Since the only frontend role check is `ADMIN`, normal customer behavior is mostly unaffected, but future role work should align this type to backend `CUSTOMER`.
 
@@ -254,10 +251,8 @@ Orders:
 - `GET /admin/orders`.
 - `PUT /admin/orders/{id}/status`.
 
-Custom requests:
+Email to a customer:
 
-- `GET /admin/custom-requests`.
-- `PUT /admin/custom-requests/{id}` with `{ status, adminNotes }`.
 - `POST /admin/send-email`.
 
 Admin pages are in `src/pages/admin`.
@@ -271,7 +266,7 @@ Important backend defaults from `../parfum`:
 - Server port: `8080` unless `PORT` is set.
 - CORS default: `https://blancparfum.in,http://localhost:5173`.
 - Backend public endpoints: auth, products, collections, assistant, webhooks, health.
-- Backend protected endpoints: cart, orders, user profile/addresses, custom requests.
+- Backend protected endpoints: cart, orders, user profile/addresses.
 - Backend admin endpoints require role `ADMIN`.
 
 Local dev warning: frontend Vite is also configured for port `8080`, which conflicts with the backend default. When running both locally, use a different frontend port or backend `PORT`, and set `VITE_API_BASE_URL` accordingly.

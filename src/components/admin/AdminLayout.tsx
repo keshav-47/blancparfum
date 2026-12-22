@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Package, ShoppingCart, Sparkles, ArrowLeft, Layers, Store, Menu, X, TicketPercent, Star, MessageCircle } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, ArrowLeft, Layers, Store, Menu, X, TicketPercent, Star, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { fetchUnreadCount } from "@/api/whatsappApi";
@@ -17,7 +17,6 @@ const navItems = [
   { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { to: "/admin/reviews", label: "Reviews", icon: Star },
-  { to: "/admin/custom-requests", label: "Requests", icon: Sparkles },
   { to: WHATSAPP, label: "WhatsApp", icon: MessageCircle },
 ];
 

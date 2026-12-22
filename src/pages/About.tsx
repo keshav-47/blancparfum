@@ -24,7 +24,7 @@ const values = [
   {
     icon: Heart,
     title: "Made for You",
-    description: "Our bespoke custom fragrance service lets you collaborate with our master perfumers to create a scent that is uniquely yours.",
+    description: "Every fragrance comes in 10, 30 and 50 ml, so you can live with a small bottle first and choose a larger one once you know it is yours.",
   },
 ];
 
@@ -39,7 +39,7 @@ const About = () => (
   <Layout>
     <SEO
       title="About"
-      description="BLANC PARFUM — An exquisite Indian perfume house crafting custom-made Extrait de Parfum with the world's rarest ingredients."
+      description="BLANC PARFUM — An exquisite Indian perfume house making handcrafted Extrait de Parfum with the world's rarest ingredients."
       canonical="/about"
     />
 
@@ -70,7 +70,7 @@ const About = () => (
       <ScrollReveal>
         <p className="font-body text-muted-foreground leading-relaxed text-base md:text-lg max-w-3xl mx-auto text-center">
           BLANC PARFUM is an exquisite Indian perfume house dedicated to the art of
-          fine fragrance. We craft custom-made Extrait de Parfum using the world's
+          fine fragrance. We handcraft Extrait de Parfum using the world's
           rarest ingredients — each bottle a testament to craftsmanship, passion,
           and the belief that scent is the most intimate form of self-expression.
         </p>
@@ -178,14 +178,14 @@ const About = () => (
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-24 md:py-32 text-center">
         <ScrollReveal>
           <TextReveal as="h2" className="font-display text-3xl md:text-4xl text-white mb-4">
-            Create Your Signature Scent
+            Find Your Signature Scent
           </TextReveal>
           <p className="text-sm text-white/60 font-body mb-8 max-w-md mx-auto">
-            Work with our perfumers to craft a fragrance that tells your story.
+            From bright citrus to deep oud, there is one that tells your story.
           </p>
-          <Link to="/custom">
+          <Link to="/shop">
             <MagneticButton className="rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium h-12 px-8 bg-white text-foreground hover:bg-white/90 inline-flex items-center gap-2">
-              Start Your Bespoke Journey <ArrowRight size={14} />
+              Shop Fragrances <ArrowRight size={14} />
             </MagneticButton>
           </Link>
         </ScrollReveal>

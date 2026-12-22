@@ -55,7 +55,7 @@ describe("notifications on an admin's own device", () => {
     await waitFor(() => expect(api.savePushSubscription).toHaveBeenCalledWith(asStored));
     expect(device.subscribeDevice).toHaveBeenCalledWith("BPublicKey");
     expect(await screen.findByText(
-      "This device gets a notification for new orders, bespoke requests, reviews, delivery problems and WhatsApp messages.",
+      "This device gets a notification for new orders, reviews, delivery problems and WhatsApp messages.",
     )).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send a test" })).toBeInTheDocument();
   });

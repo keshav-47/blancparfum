@@ -53,7 +53,6 @@ const Footer = () => {
               {[
                 { label: "About Us", to: "/about" },
                 { label: "Contact Us", to: "/contact" },
-                { label: "Bespoke", to: "/custom" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link to={item.to} className="text-sm font-body text-white/50 hover:text-white transition-colors duration-300">

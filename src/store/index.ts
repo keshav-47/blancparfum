@@ -4,7 +4,6 @@ import cartReducer from "./slices/cartSlice";
 import userReducer from "./slices/userSlice";
 import authReducer from "./slices/authSlice";
 import adminReducer from "./slices/adminSlice";
-import customRequestsReducer from "./slices/customRequestsSlice";
 import assistantReducer from "./slices/assistantSlice";
 import type { CartItem } from "@/types";
 
@@ -26,7 +25,6 @@ export const store = configureStore({
     user: userReducer,
     auth: authReducer,
     admin: adminReducer,
-    customRequests: customRequestsReducer,
     assistant: assistantReducer,
   },
   preloadedState: {

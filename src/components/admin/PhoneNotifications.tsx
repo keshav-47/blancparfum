@@ -22,13 +22,13 @@ const hint = "text-[12px] text-muted-foreground font-body leading-relaxed";
 const action = "h-9 rounded-full px-4 text-[11px] uppercase tracking-[0.13em] font-body font-medium";
 
 /** Everything the store sends a notification about, as the card says it. */
-const WHAT_FOR = "new orders, bespoke requests, reviews, delivery problems and WhatsApp messages";
+const WHAT_FOR = "new orders, reviews, delivery problems and WhatsApp messages";
 
 /**
  * Lets an admin be notified on the device in hand when something in the store needs
- * them: an order, a bespoke request, a review, a parcel in trouble, a customer writing
- * on WhatsApp. Each phone or computer is switched on by itself, because each has its
- * own address at its browser maker's notification service.
+ * them: an order, a review, a parcel in trouble, a customer writing on WhatsApp. Each
+ * phone or computer is switched on by itself, because each has its own address at its
+ * browser maker's notification service.
  */
 const PhoneNotifications = () => {
   const { toast } = useToast();

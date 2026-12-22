@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { format } from "date-fns";
-import { User, MapPin, Clock, Sparkles, LogOut, Plus, Pencil, Trash2, Gift, Star } from "lucide-react";
+import { User, MapPin, Clock, LogOut, Plus, Pencil, Trash2, Gift, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -17,14 +17,13 @@ import MyReviews from "@/components/reviews/MyReviews";
 import { ProfileSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { fetchOrders, updateProfile, addAddress, updateAddress, deleteAddress } from "@/store/slices/userSlice";
-import { fetchCustomRequests } from "@/store/slices/customRequestsSlice";
 import { logoutUser, updateAuthUser } from "@/store/slices/authSlice";
 import { useToast } from "@/hooks/use-toast";
 import { useEnsureProfile } from "@/hooks/useEnsureProfile";
 import { rupees } from "@/lib/money";
 import type { Address } from "@/types";
 
-const TABS = ["orders", "addresses", "reviews", "custom"] as const;
+const TABS = ["orders", "addresses", "reviews"] as const;
 type ProfileTab = (typeof TABS)[number];
 
 const Profile = () => {
@@ -40,7 +39,6 @@ const Profile = () => {
 
   const { isAuthenticated, sessionChecked, user: authUser } = useAppSelector((s) => s.auth);
   const { profile, orders, loading: userLoading } = useAppSelector((s) => s.user);
-  const { requests, loading: reqLoading } = useAppSelector((s) => s.customRequests);
 
   const [addrOpen, setAddrOpen] = useState(false);
   const [editingAddr, setEditingAddr] = useState<Address | null>(null);
@@ -116,7 +114,6 @@ const Profile = () => {
   useEffect(() => {
     if (!isAuthenticated) return;
     dispatch(fetchOrders());
-    dispatch(fetchCustomRequests());
   }, [isAuthenticated, dispatch]);
 
   const displayProfile = profile || authUser;
@@ -224,7 +221,6 @@ const Profile = () => {
                 { value: "orders", label: "Orders", icon: Clock },
                 { value: "addresses", label: "Addresses", icon: MapPin },
                 { value: "reviews", label: "Reviews", icon: Star },
-                { value: "custom", label: "Custom Requests", icon: Sparkles },
               ].map((item) => (
                 <TabsTrigger
                   key={item.value}
@@ -378,43 +374,6 @@ const Profile = () => {
             {/* Reviews: loaded when the tab is opened */}
             <TabsContent value="reviews" className="pt-8">
               <MyReviews />
-            </TabsContent>
-
-            {/* Custom Requests */}
-            <TabsContent value="custom" className="pt-8">
-              {reqLoading ? (
-                <div className="space-y-4">{[1].map((i) => <Skeleton key={i} className="h-32 w-full rounded-xl" />)}</div>
-              ) : requests.length === 0 ? (
-                <div className="text-center py-12 space-y-4">
-                  <p className="text-muted-foreground font-body text-sm">No custom requests yet.</p>
-                  <Link to="/custom">
-                    <Button variant="outline" className="rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium">
-                      Create Custom Fragrance
-                    </Button>
-                  </Link>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {requests.map((req) => (
-                    <div key={req.id} className="border border-border rounded-xl p-4 sm:p-6 overflow-hidden">
-                      <div className="flex flex-wrap justify-between items-start gap-2 mb-3">
-                        <p className="text-[11px] text-muted-foreground uppercase tracking-[0.15em] font-body font-medium">{req.date}</p>
-                        <span className={`text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full flex-shrink-0 ${
-                          req.status === "completed" ? "bg-green-50 text-green-700"
-                            : req.status === "in_progress" ? "bg-blue-50 text-blue-700"
-                            : "bg-secondary text-muted-foreground"
-                        }`}>
-                          {req.status.replace("_", " ")}
-                        </span>
-                      </div>
-                      <p className="text-sm font-body"><span className="text-muted-foreground">Scent Families:</span> {req.scentFamilies.join(", ")}</p>
-                      <p className="text-sm font-body"><span className="text-muted-foreground">Occasion:</span> {req.occasion}</p>
-                      <p className="text-sm font-body"><span className="text-muted-foreground">Intensity:</span> {req.intensity}</p>
-                      {req.notes && <p className="text-sm mt-2 text-muted-foreground italic font-body">"{req.notes}"</p>}
-                    </div>
-                  ))}
-                </div>
-              )}
             </TabsContent>
           </Tabs>
         </motion.div>

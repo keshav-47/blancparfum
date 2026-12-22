@@ -4,7 +4,6 @@ const phrases = [
   "Rare Ingredients",
   "Small Batch",
   "Free Shipping",
-  "Bespoke Fragrances",
   "Luxury Niche Perfumery",
   "Since 2024",
 ];

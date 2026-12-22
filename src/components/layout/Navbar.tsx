@@ -27,7 +27,6 @@ const Navbar = () => {
 
   const navLinks = [
     { to: "/shop", label: "Shop" },
-    { to: "/custom", label: "Bespoke" },
     { to: "/about", label: "About" },
   ];
 

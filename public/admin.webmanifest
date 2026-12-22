@@ -2,7 +2,7 @@
   "id": "/admin",
   "name": "BLANC PARFUM Admin",
   "short_name": "BLANC Admin",
-  "description": "The store's admin panel: orders, bespoke requests, reviews, WhatsApp inbox and promotions.",
+  "description": "The store's admin panel: orders, reviews, WhatsApp inbox and promotions.",
   "start_url": "/admin",
   "scope": "/admin",
   "display": "standalone",

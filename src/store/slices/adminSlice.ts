@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import apiClient from "@/api/apiClient";
-import { Product, Collection, Order, CustomRequest, DashboardStats } from "@/types";
+import { Product, Collection, Order, DashboardStats } from "@/types";
 
 const extractError = (err: unknown, fallback: string): string =>
   (err as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback;
@@ -10,7 +10,6 @@ interface AdminState {
   products: Product[];
   collections: Collection[];
   orders: Order[];
-  customRequests: CustomRequest[];
   loading: boolean;
   error: string | null;
 }
@@ -20,7 +19,6 @@ const initialState: AdminState = {
   products: [],
   collections: [],
   orders: [],
-  customRequests: [],
   loading: false,
   error: null,
 };
@@ -227,16 +225,7 @@ export const refundOrder = createAsyncThunk(
   }
 );
 
-// ──── Custom Requests ────
-
-export const fetchAdminCustomRequests = createAsyncThunk("admin/fetchCustomRequests", async (_, { rejectWithValue }) => {
-  try {
-    const res = await apiClient.get<CustomRequest[]>("/admin/custom-requests");
-    return res.data;
-  } catch {
-    return rejectWithValue("Failed to fetch custom requests");
-  }
-});
+// ──── Email to a customer ────
 
 export const sendCustomEmail = createAsyncThunk(
   "admin/sendCustomEmail",
@@ -246,19 +235,6 @@ export const sendCustomEmail = createAsyncThunk(
       return true;
     } catch (err) {
       return rejectWithValue(extractError(err, "Failed to send email"));
-    }
-  }
-);
-
-export const updateCustomRequestStatus = createAsyncThunk(
-  "admin/updateCustomRequestStatus",
-  async ({ id, status, notes }: { id: string; status: CustomRequest["status"]; notes?: string }, { rejectWithValue }) => {
-    try {
-      // Backend field is `adminNotes`, not `notes`
-      const res = await apiClient.put<CustomRequest>(`/admin/custom-requests/${id}`, { status, adminNotes: notes });
-      return res.data;
-    } catch (err) {
-      return rejectWithValue(extractError(err, "Failed to update custom request"));
     }
   }
 );
@@ -319,14 +295,6 @@ const adminSlice = createSlice({
       .addCase(refundOrder.fulfilled, (state, action) => {
         const idx = state.orders.findIndex((o) => o.id === action.payload.id);
         if (idx !== -1) state.orders[idx] = action.payload;
-      })
-
-      .addCase(fetchAdminCustomRequests.pending, (state) => { state.loading = true; })
-      .addCase(fetchAdminCustomRequests.fulfilled, (state, action) => { state.loading = false; state.customRequests = action.payload; })
-      .addCase(fetchAdminCustomRequests.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
-      .addCase(updateCustomRequestStatus.fulfilled, (state, action) => {
-        const idx = state.customRequests.findIndex((r) => r.id === action.payload.id);
-        if (idx !== -1) state.customRequests[idx] = action.payload;
       });
   },
 });

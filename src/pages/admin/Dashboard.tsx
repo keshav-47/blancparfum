@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { IndianRupee, Package, Truck, Sparkles, Layers, ArrowRight, ShoppingCart } from "lucide-react";
+import { IndianRupee, Package, Truck, Layers, ArrowRight, ShoppingCart } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import PhoneNotifications from "@/components/admin/PhoneNotifications";
@@ -61,21 +61,12 @@ const AdminDashboard = () => {
       iconBg: "bg-violet-500/10 text-violet-600",
       format: (v: number) => String(v),
     },
-    {
-      key: "pendingCustomRequests" as const,
-      label: "Pending Requests",
-      icon: Sparkles,
-      accent: "border-l-amber-500",
-      iconBg: "bg-amber-500/10 text-amber-600",
-      format: (v: number) => String(v),
-    },
   ];
 
   const quickLinks = [
     { to: "/admin/products", label: "Products", icon: Package, desc: "Manage catalogue" },
     { to: "/admin/collections", label: "Collections", icon: Layers, desc: "Curate collections" },
     { to: "/admin/orders", label: "Orders", icon: ShoppingCart, desc: "Fulfil orders" },
-    { to: "/admin/custom-requests", label: "Custom Requests", icon: Sparkles, desc: "Bespoke requests" },
   ];
 
   return (
@@ -92,7 +83,7 @@ const AdminDashboard = () => {
       <PhoneNotifications />
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {stats.map((card) => (
           <Card
             key={card.key}
@@ -122,7 +113,7 @@ const AdminDashboard = () => {
       {/* Quick links */}
       <div>
         <h2 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-body mb-3">Quick Access</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {quickLinks.map((link) => (
             <Link
               key={link.to}

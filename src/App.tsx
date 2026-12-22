@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { Provider } from "react-redux";
 import { HelmetProvider } from "react-helmet-async";
 import { Analytics } from "@vercel/analytics/react";
@@ -92,7 +92,6 @@ const AuthBootstrap = () => {
 
 const Index = lazy(() => import("./pages/Index"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const CustomPerfume = lazy(() => import("./pages/CustomPerfume"));
 const Cart = lazy(() => import("./pages/Cart"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Login = lazy(() => import("./pages/Login"));
@@ -115,7 +114,6 @@ const AdminCollections = lazy(() => import("./pages/admin/Collections"));
 const AdminOrders = lazy(() => import("./pages/admin/Orders"));
 const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
 const AdminReviews = lazy(() => import("./pages/admin/Reviews"));
-const AdminCustomRequests = lazy(() => import("./pages/admin/CustomRequests"));
 const AdminWhatsApp = lazy(() => import("./pages/admin/WhatsApp"));
 
 const queryClient = new QueryClient({
@@ -156,7 +154,8 @@ const App = () => (
                 <Route path="/shop" element={route(<Shop />, <ShopSkeleton />)} />
                 <Route path="/collection/:slug" element={route(<CollectionDetail />, <CollectionDetailSkeleton />)} />
                 <Route path="/product/:id" element={route(<ProductDetail />, <ProductDetailSkeleton />)} />
-                <Route path="/custom" element={route(<CustomPerfume />, <PageSkeleton />)} />
+                {/* The bespoke page is gone; old links and bookmarks lead to the shop */}
+                <Route path="/custom" element={<Navigate to="/shop" replace />} />
                 <Route path="/cart" element={route(<Cart />, <CartSkeleton />)} />
                 <Route path="/about" element={route(<About />, <PageSkeleton />)} />
                 <Route path="/contact" element={route(<Contact />, <PageSkeleton />)} />
@@ -179,7 +178,6 @@ const App = () => (
                   <Route path="/admin/orders" element={route(<AdminOrders />, <PageSkeleton />)} />
                   <Route path="/admin/coupons" element={route(<AdminCoupons />, <PageSkeleton />)} />
                   <Route path="/admin/reviews" element={route(<AdminReviews />, <PageSkeleton />)} />
-                  <Route path="/admin/custom-requests" element={route(<AdminCustomRequests />, <PageSkeleton />)} />
                   <Route path="/admin/whatsapp" element={route(<AdminWhatsApp />, <PageSkeleton />)} />
                 </Route>
               </Route>

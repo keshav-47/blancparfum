@@ -56,7 +56,7 @@ describe("a request made after the access cookie has lapsed", () => {
     const responses = await Promise.all([
       apiClient.get("/user/profile"),
       apiClient.get("/orders"),
-      apiClient.get("/custom-requests"),
+      apiClient.get("/cart"),
     ]);
 
     expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);

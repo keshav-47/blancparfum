@@ -432,7 +432,6 @@ export interface DashboardStats {
   totalRevenue: number;
   processingOrders: number;
   shippedOrders: number;
-  pendingCustomRequests: number;
 }
 
 export interface Address {
@@ -518,19 +517,4 @@ export interface AdminReview {
   body: string | null;
   status: ReviewStatus;
   writtenAt: string;
-}
-
-export interface CustomRequest {
-  id: string;
-  date: string;
-  status: "pending" | "in_progress" | "completed" | "cancelled";
-  scentFamilies: string[];
-  preferredNotes?: string[];
-  occasion: string;
-  intensity: "light" | "moderate" | "strong";
-  message?: string;
-  notes?: string;
-  customerName?: string;
-  customerEmail?: string;
-  customerPhone?: string;
 }

@@ -97,24 +97,6 @@ const Pricing = () => (
         ))}
       </div>
 
-      {/* Bespoke pricing */}
-      <ScrollReveal>
-        <div className="rounded-2xl border border-border p-8 md:p-12 text-center">
-          <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Bespoke</p>
-          <h2 className="font-display text-3xl font-semibold mb-3">Custom Fragrance</h2>
-          <p className="text-muted-foreground font-body text-sm max-w-md mx-auto mb-2">
-            Work with our master perfumers to create a scent that is uniquely yours.
-          </p>
-          <p className="font-display text-2xl font-semibold mb-6">Starting from ₹4,999</p>
-          <p className="text-xs text-muted-foreground font-body mb-6">Consultation is free. Price varies based on ingredients and complexity.</p>
-          <Link to="/custom">
-            <Button variant="outline" className="rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium h-11 px-8 gap-2">
-              Start Your Bespoke Journey <ArrowRight size={13} />
-            </Button>
-          </Link>
-        </div>
-      </ScrollReveal>
-
       {/* Additional info */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-16">
         {[
