@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import AddToCartShortcut from "@/components/AddToCartShortcut";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { closeChat } from "@/store/slices/assistantSlice";
 import { CARD_SHAPE, pictureOf } from "@/lib/images";
@@ -29,6 +30,7 @@ const AssistantProductResults = () => {
             show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 160, damping: 20 } },
           }}
           whileHover={reduce ? undefined : { y: -4 }}
+          className="relative"
         >
           <Link
             to={`/product/${p.slug || p.id}`}
@@ -49,6 +51,10 @@ const AssistantProductResults = () => {
             <p className="text-[11px] font-body text-muted-foreground truncate px-0.5">{p.tagline}</p>
             <p className="text-[11px] font-body text-foreground/70 px-0.5">From ₹{p.price.toLocaleString("en-IN")}</p>
           </Link>
+          {/* Inset by the link's own padding, to lie on the picture */}
+          <div className="pointer-events-none absolute inset-x-1.5 top-1.5">
+            <AddToCartShortcut product={p} picture="aspect-[3/4]" />
+          </div>
         </motion.div>
       ))}
     </motion.div>

@@ -49,12 +49,20 @@ describe("the reviews on a perfume's page", () => {
     expect(api.fetchMyReviews).not.toHaveBeenCalled();
   });
 
-  it("say so when there are none yet, and while they could not be loaded", () => {
-    const { rerender } = render(<ProductReviews productId={PERFUME} reviews={{ average: 0, count: 0, reviews: [] }} />);
-    expect(screen.getByText(/No reviews yet/)).toBeInTheDocument();
+  it("take no room while there are none, or while they could not be loaded", () => {
+    const { container, rerender } = render(<ProductReviews productId={PERFUME} reviews={{ average: 0, count: 0, reviews: [] }} />);
+    expect(container).toBeEmptyDOMElement();
 
     rerender(<ProductReviews productId={PERFUME} reviews={null} />);
-    expect(screen.getByText(/No reviews yet/)).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("let the first customer who received the perfume write one, when there are none", async () => {
+    visitor.signedIn = true;
+    api.fetchMyReviews.mockResolvedValue([mayReview]);
+    render(<ProductReviews productId={PERFUME} reviews={{ average: 0, count: 0, reviews: [] }} />);
+
+    expect(await screen.findByRole("button", { name: "Write a review" })).toBeInTheDocument();
   });
 
   it("let a customer who has received the perfume write theirs, and thank them", async () => {

@@ -12,7 +12,8 @@ const CART_KEY = "bp_cart";
 function loadCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_KEY);
-    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    // Kept from before there was a limit of ten: the cart page refuses any number above it
+    return raw ? (JSON.parse(raw) as CartItem[]).map((item) => ({ ...item, quantity: Math.min(10, item.quantity) })) : [];
   } catch {
     return [];
   }

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { CONCIERGE_EXAMPLES } from "@/components/home/conciergeExamples";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { submitMessage } from "@/store/slices/assistantSlice";
+import AddToCartShortcut from "@/components/AddToCartShortcut";
 import { pictureOf } from "@/lib/images";
 
 const CARD_SHAPE = [4, 5] as const;
@@ -115,12 +116,11 @@ const ConciergePhone = () => {
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-8">
             {signature.map((product, index) => (
-              <Link
-                key={product.id}
-                to={`/product/${product.slug || product.id}`}
-                className="block transition-transform duration-150 ease-out active:scale-[0.98]"
-              >
-                <div className="settle-in" style={FROM[index] as CSSProperties}>
+              <div key={product.id} className="settle-in relative" style={FROM[index] as CSSProperties}>
+                <Link
+                  to={`/product/${product.slug || product.id}`}
+                  className="block transition-transform duration-150 ease-out active:scale-[0.98]"
+                >
                   <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
                     <img
                       {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
@@ -135,8 +135,9 @@ const ConciergePhone = () => {
                   {product.price > 0 && (
                     <p className="mt-1 text-xs font-body text-muted-foreground">From ₹{product.price.toLocaleString("en-IN")}</p>
                   )}
-                </div>
-              </Link>
+                </Link>
+                <AddToCartShortcut product={product} picture="aspect-[4/5]" />
+              </div>
             ))}
           </div>
         </section>

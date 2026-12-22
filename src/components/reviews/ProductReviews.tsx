@@ -18,7 +18,8 @@ interface Props {
 
 /**
  * The reviews of one perfume. Everyone sees the approved ones; a signed-in customer
- * who has received this perfume can also write theirs here.
+ * who has received this perfume can also write theirs here. Takes no room on the page
+ * while there is nothing to read and nothing to write.
  */
 const ProductReviews = ({ productId, reviews }: Props) => {
   const { toast } = useToast();
@@ -50,14 +51,14 @@ const ProductReviews = ({ productId, reviews }: Props) => {
   };
 
   const count = reviews?.count ?? 0;
+  if (count === 0 && !mine) return null;
 
   return (
-    <section id="reviews" className="mt-24 scroll-mt-28" aria-labelledby="reviews-heading">
-      <div className="mb-10 text-center">
-        <p className="mb-3 text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent">From Our Customers</p>
+    <section id="reviews" className="mt-16 max-w-3xl scroll-mt-28 md:mt-24" aria-labelledby="reviews-heading">
+      <div className="mb-8">
         <h2 id="reviews-heading" className="font-display text-3xl font-semibold md:text-4xl">Reviews</h2>
         {count > 0 && reviews && (
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-body text-sm">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-sm">
             <Stars rating={reviews.average} size={16} />
             <span>
               <span className="font-medium">{averageLabel(reviews.average)}</span> out of 5
@@ -67,7 +68,7 @@ const ProductReviews = ({ productId, reviews }: Props) => {
         )}
       </div>
 
-      <div className="mx-auto max-w-3xl">
+      <div>
         {mine && (
           <div className="mb-10 rounded-xl border border-border p-5 sm:p-6">
             {writing ? (
@@ -107,11 +108,7 @@ const ProductReviews = ({ productId, reviews }: Props) => {
           </div>
         )}
 
-        {count === 0 ? (
-          <p className="text-center font-body text-sm text-muted-foreground">
-            No reviews yet. Reviews are written by customers who have received this perfume.
-          </p>
-        ) : (
+        {count > 0 && (
           <>
             <ul className="divide-y divide-border">
               {reviews?.reviews.map((review, index) => (
@@ -131,7 +128,7 @@ const ProductReviews = ({ productId, reviews }: Props) => {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-center font-body text-[11px] text-muted-foreground">
+            <p className="mt-6 font-body text-[11px] text-muted-foreground">
               Every review here is from a customer who has received this perfume.
             </p>
           </>

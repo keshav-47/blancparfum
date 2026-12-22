@@ -94,6 +94,17 @@ const Cart = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, items.length, navigate]);
 
+  /**
+   * Changes a line of the cart, and says why when it could not be changed. The cart is then
+   * fetched again: the server may have made the change and only its answer got lost.
+   */
+  const change = (done: { unwrap: () => Promise<unknown> }) => {
+    done.unwrap().catch((reason: unknown) => {
+      toast({ title: typeof reason === "string" ? reason : "Could not change the cart", variant: "destructive" });
+      if (isAuthenticated) dispatch(fetchServerCart());
+    });
+  };
+
   const dropCoupon = useCallback(() => {
     setCoupon(null);
     checkedFor.current = null;
@@ -287,7 +298,7 @@ const Cart = () => {
                       <p className="text-[11px] text-muted-foreground uppercase tracking-[0.15em] font-body">{item.size}ml</p>
                     </div>
                     <button
-                      onClick={() => dispatch(removeItemFromCart({ productId: item.productId, size: item.size }))}
+                      onClick={() => change(dispatch(removeItemFromCart({ productId: item.productId, size: item.size })))}
                       className="text-muted-foreground hover:text-foreground transition-colors p-1 -mr-1"
                     >
                       <X size={16} strokeWidth={1.5} />
@@ -296,14 +307,14 @@ const Cart = () => {
                   <div className="flex items-center justify-between mt-4">
                     <div className="inline-flex items-center border border-border rounded-full overflow-hidden">
                       <button
-                        onClick={() => dispatch(updateItemQuantity({ productId: item.productId, size: item.size, quantity: item.quantity - 1 }))}
+                        onClick={() => change(dispatch(updateItemQuantity({ productId: item.productId, size: item.size, quantity: item.quantity - 1 })))}
                         className="w-8 h-8 flex items-center justify-center hover:bg-secondary transition-colors"
                       >
                         <Minus size={12} />
                       </button>
                       <span className="text-sm font-body w-7 text-center">{item.quantity}</span>
                       <button
-                        onClick={() => dispatch(updateItemQuantity({ productId: item.productId, size: item.size, quantity: item.quantity + 1 }))}
+                        onClick={() => change(dispatch(updateItemQuantity({ productId: item.productId, size: item.size, quantity: item.quantity + 1 })))}
                         className="w-8 h-8 flex items-center justify-center hover:bg-secondary transition-colors"
                       >
                         <Plus size={12} />

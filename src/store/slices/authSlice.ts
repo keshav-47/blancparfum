@@ -63,7 +63,8 @@ const syncLocalCart = async (
   const localItems = state.cart.items.map((i) => ({
     productId: i.productId,
     sizeMl: i.size,
-    quantity: i.quantity,
+    // The server refuses the whole cart for one line above its limit of ten
+    quantity: Math.min(10, i.quantity),
   }));
 
   if (localItems.length === 0) return;
@@ -174,6 +175,11 @@ const authSlice = createSlice({
       localStorage.removeItem("auth_user");
       localStorage.removeItem("bp_cart");
     },
+    /** The server no longer knows the customer: they are a visitor from here on, and keep their cart. */
+    sessionEnded: (state) => {
+      state.user = null;
+      state.isAuthenticated = false;
+    },
     clearAuthError: (state) => {
       state.error = null;
     },
@@ -246,7 +252,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearAuthError, updateAuthUser, clearRegistration } = authSlice.actions;
+export const { logout, sessionEnded, clearAuthError, updateAuthUser, clearRegistration } = authSlice.actions;
 
 export const logoutUser = createAsyncThunk(
   "auth/logoutUser",

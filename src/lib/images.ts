@@ -57,10 +57,10 @@ export const sized = (src: string, width: number, aspect?: Aspect): string => {
 
 /** A product card's picture: three wide, four high. */
 export const CARD_SHAPE: Aspect = [3, 4];
-/** A product card in the shop's grid: half a phone's width, up to a third of a wide page on a sharp screen. */
+/** A fragrance's card in a grid: half a phone's width, up to a third of a wide page on a sharp screen. */
 export const CARD_WIDTHS = [240, 320, 480, 640, 828] as const;
-/** How wide such a card is on screen, for `sizes`: two a row on a phone and a tablet, three on a desktop. */
-export const CARD_SIZES = "(min-width: 1280px) 380px, (min-width: 1024px) 30vw, 46vw";
+/** How wide such a card is on screen, for `sizes`: two in a row on a phone, three from a tablet's width up. */
+export const CARD_SIZES = "(min-width: 1280px) 356px, (min-width: 768px) 27vw, 46vw";
 /** A picture as wide as the window, from a phone's width to a wide desktop's. */
 export const BANNER_WIDTHS = [640, 828, 1080, 1440, 1920] as const;
 

@@ -97,8 +97,8 @@ Store setup: `src/store/index.ts`.
 
 Slices:
 
-- `products`: public product cards and collections, category filter.
-- `cart`: local/server cart with fallback behavior for guests or network errors.
+- `products`: public product cards and collections.
+- `cart`: local cart for guests, the server's cart for signed-in customers.
 - `user`: profile, addresses, and user orders.
 - `auth`: Google login, Firebase phone login, complete registration, cookie-backed session restore, cached user profile.
 - `admin`: dashboard, products, collections, orders, email to a customer.
@@ -130,9 +130,14 @@ Integration note: backend roles are `CUSTOMER` and `ADMIN`, but `UserProfile.rol
 Products:
 
 - `fetchProducts` calls `GET /products`.
-- Backend returns lightweight product cards only: no notes, no description, no sizes.
+- Backend returns lightweight product cards only: sizes with price and stock, but no notes and no description.
 - `productsSlice` normalizes cards into the full `Product` shape with empty arrays/fields.
 - Product detail page calls `apiClient.get<Product>(/products/:id)` directly and receives full detail by ID or slug.
+- `FragranceGrid` is the one grid of fragrance cards (shop and collection pages): two in a row on a phone, three from 768px; picture, name, price. `ProductGridSkeleton` and `grid()` in `index.html` are its shape while loading.
+- `AddToCartShortcut` is the round bag on the corner of every fragrance picture: shop, collections, both home sections on phone and laptop, concierge suggestions. One tap adds the smallest size in stock through `useAddToCart`. It sits next to the card's link, never inside it, and shows nothing for a sold-out fragrance. It is in the picture's left corner, because the back-to-top and concierge buttons float over the right edge and would cover it; only the laptop home tiles, with the name on the left, have it on the right.
+- The shop filters by `?category=women|men|unisex` (anything else shows all). Its search covers name and tagline, because the card response has no notes. `useReturnToPlace` puts a visitor who comes back where they left the list; "Back to shop" on a fragrance goes back in history when the visitor came from the shop.
+- The fragrance page has no quantity picker: another tap on "Add to cart" adds another bottle. Reviews take no room there until there is one, or the signed-in customer may write one.
+- Not shown on the storefront since the December 2026 redesign: the "New" label, the "New Arrivals" filter, "You may also like". The admin's `isNew` switch has no effect there.
 
 Collections:
 
@@ -142,9 +147,10 @@ Collections:
 Cart:
 
 - Guests use local Redux/localStorage cart only.
-- Authenticated users use server cart endpoints and fall back to local updates on network errors.
+- Authenticated users use server cart endpoints. A change that does not reach the server fails with a message; it is kept locally only when the session is over (401): the customer goes on as a visitor (`sessionEnded`) and the next sign-in sends the local cart. An order is made from the server's cart, so nothing else may differ from it.
 - `fetchServerCart`: `GET /cart`.
-- `addItemToCart` and `updateItemQuantity`: `POST /cart/items`.
+- `addItemToCart`: `POST /cart/items/add`, which adds to what is in the cart; a guest is held to the same ten of one size, and to the stock.
+- `updateItemQuantity`: `POST /cart/items`, which sets the quantity.
 - `removeItemFromCart`: `DELETE /cart/items/{productId}/{size}`.
 - Server stock/validation errors with status 400 are surfaced instead of falling back locally.
 - Auth login/registration syncs local cart to backend with `POST /cart/sync`.
@@ -293,6 +299,6 @@ Local dev warning: frontend Vite is also configured for port `8080`, which confl
 - Remember that `apiClient` unwraps `ApiResponse`; do not expect `res.data.data`.
 - Do not reintroduce access or refresh token storage in localStorage/sessionStorage; browser auth is cookie-backed.
 - Align frontend role type with backend `CUSTOMER`/`ADMIN` before adding customer-role logic.
-- Be careful with cart quantity semantics: `POST /cart/items` sets server quantity, while the local guest add path increments existing quantity.
+- Be careful with cart quantity semantics: `POST /cart/items` sets the quantity, `POST /cart/items/add` adds to it. Every "Add to cart" button uses the second.
 - Product cards intentionally omit detail fields; detail pages must fetch the product directly.
 - Do not expose backend secrets in frontend env/config. Public Firebase and Google client IDs are okay, but JWT/Razorpay secret/LLM/Brevo/Cloudinary credentials belong only in backend env.

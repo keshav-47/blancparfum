@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
 import {
   motion,
   useScroll,
@@ -9,8 +8,10 @@ import {
   useReducedMotion,
   type MotionValue,
 } from "framer-motion";
+import AddToCartShortcut from "@/components/AddToCartShortcut";
 import { useAppSelector } from "@/store/hooks";
 import { pictureOf } from "@/lib/images";
+import type { Product } from "@/types";
 
 // Tablets and desktops only: a phone shows FragranceRail instead (see pages/Index.tsx).
 const COUNT = 15; // five across, three down
@@ -28,18 +29,14 @@ const PHASE_B: [number, number] = [0.38, 0.6];
 const PHASE_C: [number, number] = [0.68, 0.95];
 
 const Tile = ({
-  src,
-  name,
-  slug,
+  product,
   index,
   cols,
   gap,
   progress,
   reduce,
 }: {
-  src: string;
-  name: string;
-  slug: string;
+  product: Product;
   index: number;
   cols: number;
   gap: number;
@@ -88,31 +85,27 @@ const Tile = ({
   const z = isSecond ? COUNT + 3 : isFirst ? COUNT + 2 : COUNT - (Math.abs(dx) + Math.abs(dy));
 
   return (
-    <motion.div style={{ x, y, scale, zIndex: z }} className="relative will-change-transform">
-      <Link to={`/product/${slug}`} className="group relative block w-full h-full overflow-hidden rounded-lg md:rounded-xl">
+    <motion.div style={{ x, y, scale, zIndex: z }} className="group relative will-change-transform">
+      <Link to={`/product/${product.slug || product.id}`} className="relative block w-full h-full overflow-hidden rounded-lg md:rounded-xl">
         <img
-          {...pictureOf(src, TILE_WIDTHS)}
+          {...pictureOf(product.images?.[0] || product.image, TILE_WIDTHS)}
           sizes="(min-width: 1600px) 310px, 20vw"
-          alt={name}
+          alt={product.name}
           loading="lazy"
           decoding="async"
           className="w-full h-full object-cover transition-transform duration-[800ms] ease-out group-hover:scale-110"
         />
-        {/* Name + hover affordance */}
+        {/* The name, with room kept beside it for the cart shortcut in the corner */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_36%,rgba(0,0,0,0.24)_63%,rgba(0,0,0,0.86)_100%)] opacity-95 transition-opacity duration-500 group-hover:opacity-100" />
         <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5">
-          <div className="flex items-end justify-between gap-3 border-t border-white/25 pt-2.5 md:pt-3">
-            <span className="min-w-0">
-              <span className="block font-display text-base lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 transition-transform duration-500 group-hover:-translate-y-0.5">
-                {name}
-              </span>
-            </span>
-            <span className="mb-0.5 flex h-7 w-7 shrink-0 translate-y-1 items-center justify-center rounded-full border border-white/30 bg-white/12 text-white opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-              <ArrowUpRight size={14} strokeWidth={1.8} />
+          <div className="border-t border-white/25 pr-9 pt-2.5 md:pt-3">
+            <span className="block font-display text-base lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 transition-transform duration-500 group-hover:-translate-y-0.5">
+              {product.name}
             </span>
           </div>
         </div>
       </Link>
+      <AddToCartShortcut product={product} picture="h-full" corner="right" />
     </motion.div>
   );
 };
@@ -135,10 +128,7 @@ const ProductGrid = () => {
 
   const withImg = products.filter((p) => p.images?.[0] || p.image);
   if (!withImg.length) return null;
-  const tiles = Array.from({ length: COUNT }, (_, i) => {
-    const p = withImg[i % withImg.length];
-    return { src: (p.images?.[0] || p.image) as string, name: p.name, slug: p.slug || p.id };
-  });
+  const tiles = Array.from({ length: COUNT }, (_, i) => withImg[i % withImg.length]);
 
   return (
     <>
@@ -150,8 +140,8 @@ const ProductGrid = () => {
           {/* Collage: tiles stack at the centre then fly out — capped to the header width */}
           <div className="absolute inset-0 flex justify-center px-6">
             <div className="w-full max-w-[1600px] h-full grid grid-cols-5 auto-rows-fr gap-4">
-              {tiles.map((t, i) => (
-                <Tile key={i} src={t.src} name={t.name} slug={t.slug} index={i} cols={COLS} gap={GAP} progress={progress} reduce={reduce} />
+              {tiles.map((product, i) => (
+                <Tile key={i} product={product} index={i} cols={COLS} gap={GAP} progress={progress} reduce={reduce} />
               ))}
             </div>
           </div>

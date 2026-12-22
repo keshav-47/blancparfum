@@ -56,7 +56,6 @@ const RootLayout = () => {
   // hero image. Content-led pages keep top room to clear the header.
   const hasFullBleedHero =
     location.pathname === "/" ||
-    location.pathname === "/shop" ||
     location.pathname === "/about" ||
     location.pathname.startsWith("/collection/");
 

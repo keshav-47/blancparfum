@@ -15,17 +15,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const CONTAINER = "max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20";
 
-/** Reusable 3-up product card grid (matches Shop/Collection/Home cards). */
+/** The shape of FragranceGrid: a picture with a name and a price under it, from the left. */
 export const ProductGridSkeleton = ({ count = 6 }: { count?: number }) => (
-  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-14 md:gap-x-8 md:gap-y-16">
+  <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-7 md:gap-y-14">
     {Array.from({ length: count }).map((_, i) => (
-      <div key={i} className="space-y-4">
+      <div key={i}>
         <Skeleton className="aspect-[3/4] w-full rounded-lg" />
-        <div className="flex flex-col items-center gap-2">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-4 w-20" />
-        </div>
+        <Skeleton className="mt-4 h-5 w-28 max-w-full md:mt-5" />
+        <Skeleton className="mt-2 h-4 w-20 max-w-full" />
       </div>
     ))}
   </div>
@@ -45,63 +42,33 @@ export const HomeSkeleton = () => (
 );
 
 export const ShopSkeleton = () => (
-  <>
-    <Skeleton className="w-full h-[45vh] md:h-[55vh] rounded-none" />
-    <div className="sticky top-16 z-40 bg-background/95 border-b border-border/50">
-      <div className={`${CONTAINER} py-3 space-y-3`}>
-        <Skeleton className="h-10 w-full rounded-full" />
-        <div className="flex gap-2 sm:gap-3">
-          {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-9 w-20 rounded-full flex-shrink-0" />)}
-        </div>
-      </div>
+  <div className={`${CONTAINER} pt-2 md:pt-10 pb-16 md:pb-24`}>
+    <Skeleton className="h-[45px] w-60 md:h-[60px] md:w-80" />
+    <div className="mb-6 mt-4 flex h-11 items-center gap-1.5 md:mb-9 md:mt-5">
+      {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-[72px] rounded-full" />)}
     </div>
-    <div className={`${CONTAINER} py-16 md:py-20`}>
-      <ProductGridSkeleton count={6} />
-    </div>
-  </>
+    <ProductGridSkeleton count={6} />
+  </div>
 );
 
 export const ProductDetailSkeleton = () => (
-  <div className={`${CONTAINER} pt-4 md:pt-24 pb-16`}>
-    <Skeleton className="h-3 w-28 mb-10" />
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
-      {/* Images */}
-      <div>
-        <Skeleton className="aspect-[3/4] w-full rounded-xl mb-4" />
-        <div className="flex gap-2 sm:gap-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg" />
-          ))}
+  <div className={`${CONTAINER} pb-16 md:pb-24 md:pt-4`}>
+    <div className="flex h-11 items-center">
+      <Skeleton className="h-3 w-28" />
+    </div>
+    <div className="grid grid-cols-1 items-start md:mt-2 md:grid-cols-2 md:gap-x-12 lg:gap-x-[72px]">
+      <Skeleton className="aspect-square w-full rounded-xl" />
+      <div className="pt-[22px] md:max-w-[460px] md:pt-6">
+        <Skeleton className="h-[45px] w-3/4 md:h-[60px]" />
+        <Skeleton className="mt-2 h-4 w-1/2" />
+        <div className="mt-6 flex gap-2">
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-11 w-20 rounded-full" />)}
         </div>
-      </div>
-      {/* Details */}
-      <div className="space-y-6">
-        <Skeleton className="h-3 w-32" />
-        <Skeleton className="h-10 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-7 w-28" />
-        <div className="space-y-3 pt-2">
-          <Skeleton className="h-3 w-16" />
-          <div className="flex gap-2">
-            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-10 w-16 rounded-full" />)}
-          </div>
-        </div>
-        <div className="space-y-3">
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-10 w-32 rounded-full" />
-        </div>
-        <Skeleton className="h-14 w-full rounded-full" />
-        <div className="flex gap-8 border-b border-border pb-3 pt-6">
-          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-3 w-20" />)}
-        </div>
-        <div className="grid grid-cols-3 gap-6 pt-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="flex flex-col items-center gap-2">
-              <Skeleton className="h-3 w-12" />
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-3 w-14" />
-            </div>
-          ))}
+        <Skeleton className="mt-5 h-14 w-full rounded-full" />
+        <div className="mt-8 space-y-3">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-2/3" />
         </div>
       </div>
     </div>
@@ -109,14 +76,13 @@ export const ProductDetailSkeleton = () => (
 );
 
 export const CollectionDetailSkeleton = () => (
-  <div className={`${CONTAINER} pt-24 pb-16`}>
-    <div className="flex flex-col items-center gap-4 mb-14">
-      <Skeleton className="h-3 w-24" />
-      <Skeleton className="h-10 w-64 max-w-[80%]" />
-      <Skeleton className="h-4 w-80 max-w-full" />
+  <>
+    <Skeleton className="h-[50vh] md:h-[60vh] w-full rounded-none" />
+    <div className={`${CONTAINER} py-10 sm:py-16 md:py-24`}>
+      <Skeleton className="h-[16.5px] w-24 mb-7 sm:mb-12" />
+      <ProductGridSkeleton count={6} />
     </div>
-    <ProductGridSkeleton count={6} />
-  </div>
+  </>
 );
 
 export const CartSkeleton = () => (

@@ -85,10 +85,10 @@ describe("the skeleton index.html draws before the app has loaded", () => {
   });
 
   it("keeps a page clear of the floating header, except one that opens with a full-width picture (as RootLayout does)", () => {
-    for (const underTheHeader of ["/", "/shop", "/about", "/collection/signature"]) {
+    for (const underTheHeader of ["/", "/about", "/collection/signature"]) {
       expect(preMount(underTheHeader).querySelector("main")?.className).toBe("flex-1");
     }
-    for (const clearOfIt of ["/product/white-oud", "/cart", "/profile", "/login", "/terms"]) {
+    for (const clearOfIt of ["/shop", "/product/white-oud", "/cart", "/profile", "/login", "/terms"]) {
       expect(preMount(clearOfIt).querySelector("main")?.className).toBe("flex-1 pt-24");
     }
   });

@@ -1,8 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import apiClient from "@/api/apiClient";
+import apiClient, { isSessionGone } from "@/api/apiClient";
 import type { CartItem } from "@/types";
 import type { RootState } from "@/store";
-import { logout } from "./authSlice";
+import { logout, sessionEnded } from "./authSlice";
 
 interface CartState {
   items: CartItem[];
@@ -45,28 +45,47 @@ export const fetchServerCart = createAsyncThunk(
   }
 );
 
+/** The server's own limit, held to for a visitor's cart as well: it is refused at the checkout otherwise. */
+const MOST_OF_ONE = 10;
+const TOO_MANY = `Maximum ${MOST_OF_ONE} units per item allowed`;
+
+// When a signed-in customer's change does not reach the server, it is kept in this browser
+// only if their session is over: they go on as a visitor, and the next sign-in sends the cart.
+// After any other failure the order would be made without the change, so it has to fail in
+// sight of the customer.
+
+/** What the server gave as its reason for refusing: too many, not enough in stock. */
+const refusal = (err: unknown): string | undefined => {
+  const response = (err as { response?: { status?: number; data?: { message?: string } } })?.response;
+  return response?.status === 400 ? response.data?.message : undefined;
+};
+
+/**
+ * Puts more of a fragrance in the cart, on top of what is there. For a signed-in customer
+ * the server does the counting ("/cart/items/add"): this browser's copy of the cart may
+ * not know what was added on another device. (`updateItemQuantity` sets the quantity.)
+ */
 export const addItemToCart = createAsyncThunk(
   "cart/addItem",
-  async (item: CartItem, { getState, rejectWithValue }) => {
-    const { auth } = getState() as RootState;
+  async ({ inStock, ...item }: CartItem & { inStock?: number }, { dispatch, getState, rejectWithValue }) => {
+    const { auth, cart } = getState() as RootState;
     if (auth.isAuthenticated) {
       try {
-        const res = await apiClient.post<{ items: ServerCartItem[] }>("/cart/items", {
+        const res = await apiClient.post<{ items: ServerCartItem[] }>("/cart/items/add", {
           productId: item.productId,
           sizeMl: item.size,
           quantity: item.quantity,
         });
         return { serverItems: res.data.items.map(mapServerItem), local: null };
       } catch (err: unknown) {
-        const status = (err as { response?: { status?: number } })?.response?.status;
-        const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-        // Stock/validation errors (400) — show to user, don't fall back
-        if (status === 400 && msg) {
-          return rejectWithValue(msg);
-        }
-        // Network/other errors — fall back to local
-        return { serverItems: null, local: item };
+        if (!isSessionGone(err)) return rejectWithValue(refusal(err));
+        dispatch(sessionEnded());
       }
+    }
+    const already = cart.items.find((i) => i.productId === item.productId && i.size === item.size)?.quantity ?? 0;
+    const most = Math.min(MOST_OF_ONE, inStock ?? MOST_OF_ONE);
+    if (already + item.quantity > most) {
+      return rejectWithValue(most < MOST_OF_ONE ? `Only ${most} of this size in stock` : TOO_MANY);
     }
     return { serverItems: null, local: item };
   }
@@ -74,7 +93,7 @@ export const addItemToCart = createAsyncThunk(
 
 export const removeItemFromCart = createAsyncThunk(
   "cart/removeItem",
-  async (payload: { productId: string; size: number }, { getState }) => {
+  async (payload: { productId: string; size: number }, { dispatch, getState, rejectWithValue }) => {
     const { auth } = getState() as RootState;
     if (auth.isAuthenticated) {
       try {
@@ -82,8 +101,9 @@ export const removeItemFromCart = createAsyncThunk(
           `/cart/items/${payload.productId}/${payload.size}`
         );
         return { serverItems: res.data.items.map(mapServerItem), local: null };
-      } catch {
-        return { serverItems: null, local: payload };
+      } catch (err: unknown) {
+        if (!isSessionGone(err)) return rejectWithValue(refusal(err));
+        dispatch(sessionEnded());
       }
     }
     return { serverItems: null, local: payload };
@@ -94,10 +114,11 @@ export const updateItemQuantity = createAsyncThunk(
   "cart/updateQuantity",
   async (
     payload: { productId: string; size: number; quantity: number },
-    { getState }
+    { dispatch, getState, rejectWithValue }
   ) => {
     const { auth } = getState() as RootState;
     const qty = Math.max(1, payload.quantity);
+    if (qty > MOST_OF_ONE) return rejectWithValue(TOO_MANY);
     if (auth.isAuthenticated) {
       try {
         const res = await apiClient.post<{ items: ServerCartItem[] }>("/cart/items", {
@@ -106,8 +127,9 @@ export const updateItemQuantity = createAsyncThunk(
           quantity: qty,
         });
         return { serverItems: res.data.items.map(mapServerItem), local: null };
-      } catch {
-        return { serverItems: null, local: { ...payload, quantity: qty } };
+      } catch (err: unknown) {
+        if (!isSessionGone(err)) return rejectWithValue(refusal(err));
+        dispatch(sessionEnded());
       }
     }
     return { serverItems: null, local: { ...payload, quantity: qty } };

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import AddToCartShortcut from "@/components/AddToCartShortcut";
 import SnapRail from "@/components/home/phone/SnapRail";
 import { useAppSelector } from "@/store/hooks";
 import { pictureOf } from "@/lib/images";
@@ -55,28 +56,31 @@ const FragranceRail = () => {
         rest="left"
       >
         {(product) => (
-          <Link
-            to={`/product/${product.slug || product.id}`}
-            className="block transition-transform duration-150 ease-out active:scale-[0.985]"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
-              <img
-                {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
-                sizes="70vw"
-                alt={product.name}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            </div>
-            <div className="mt-4 text-center">
-              <h3 className="font-display text-[1.4rem] font-semibold leading-tight">{product.name}</h3>
-              <p className="mt-1.5 text-[10px] font-body uppercase tracking-[0.2em] text-muted-foreground">Extrait de Parfum</p>
-              {product.price > 0 && (
-                <p className="mt-1.5 text-sm font-body text-foreground/75">From ₹{product.price.toLocaleString("en-IN")}</p>
-              )}
-            </div>
-          </Link>
+          <div className="relative">
+            <Link
+              to={`/product/${product.slug || product.id}`}
+              className="block transition-transform duration-150 ease-out active:scale-[0.985]"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary">
+                <img
+                  {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
+                  sizes="70vw"
+                  alt={product.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+              <div className="mt-4 text-center">
+                <h3 className="font-display text-[1.4rem] font-semibold leading-tight">{product.name}</h3>
+                <p className="mt-1.5 text-[10px] font-body uppercase tracking-[0.2em] text-muted-foreground">Extrait de Parfum</p>
+                {product.price > 0 && (
+                  <p className="mt-1.5 text-sm font-body text-foreground/75">From ₹{product.price.toLocaleString("en-IN")}</p>
+                )}
+              </div>
+            </Link>
+            <AddToCartShortcut product={product} picture="aspect-[4/5]" />
+          </div>
         )}
       </SnapRail>
 

@@ -32,6 +32,7 @@ const product = (n: number, image: string | null = PICTURE) => ({
   price: 1000 + n,
   images: image ? [image] : [],
   image,
+  sizes: [{ ml: 10, price: 1000 + n, stockQuantity: 20 }, { ml: 30, price: 2000 + n, stockQuantity: 20 }],
 });
 const collection = (n: number) => ({
   id: `c${n}`,
@@ -259,6 +260,15 @@ describe("the concierge and the signature scents on a phone", () => {
     expect(picture.closest(".aspect-\\[4\\/5\\]")?.textContent).toBe("");
   });
 
+  it("has the cart shortcut on every signature scent, beside the link and not inside it", () => {
+    state.products.items = [1, 2, 3, 4].map((n) => product(n));
+    onThePage(<ConciergePhone />);
+
+    const shortcuts = screen.getAllByRole("button", { name: /to cart$/ });
+    expect(shortcuts.map((button) => button.getAttribute("aria-label"))).toEqual([1, 2, 3, 4].map((n) => `Add Scent ${n}, 10 ml, to cart`));
+    shortcuts.forEach((button) => expect(button.closest("a")).toBeNull());
+  });
+
   it("leaves the signature scents out while the catalogue has not arrived", () => {
     onThePage(<ConciergePhone />);
 
@@ -371,6 +381,17 @@ describe("the home page's last section on a phone", () => {
     expect(asked(picture).choices).toBe(4);
     expect(picture.getAttribute("sizes")).toBe("70vw");
     expect(picture.getAttribute("loading")).toBe("lazy");
+  });
+
+  it("has the cart shortcut on every card, beside the link and not inside it", () => {
+    state.products.items = Array.from({ length: 8 }, (_, i) => product(i + 1));
+    onThePage(<FragranceRail />);
+
+    const row = screen.getByRole("group", { name: "Our fragrances" });
+    within(row).getAllByRole("group").forEach((card) => {
+      const shortcut = within(card).getByRole("button", { name: /^Add Scent \d, 10 ml, to cart$/ });
+      expect(shortcut.closest("a")).toBeNull();
+    });
   });
 
   it("leads on to every fragrance, and keeps the place a link to this section jumps to", () => {
