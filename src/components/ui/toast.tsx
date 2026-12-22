@@ -14,7 +14,8 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      "fixed bottom-16 right-0 z-[1000] flex max-h-screen flex-col p-3 sm:p-4 max-w-[calc(100vw-24px)] sm:max-w-[360px]",
+      // On a phone along the bottom edge, from margin to margin: in the corner it covered what had just been tapped
+      "fixed inset-x-0 bottom-0 z-[1000] flex max-h-screen flex-col p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-16 sm:left-auto sm:max-w-[360px] sm:pb-4",
       className,
     )}
     {...props}

@@ -107,8 +107,8 @@ describe("knowing a phone from the first render", () => {
 });
 
 describe("a row of cards swiped through sideways", () => {
-  const rail = (onActiveChange?: (index: number) => void, rest?: "middle" | "left") => render(
-    <SnapRail items={["a", "b", "c"]} keyOf={(item) => item} label="Letters" cardWidth="min(70vw, 300px)" rest={rest} onActiveChange={onActiveChange}>
+  const rail = (rest?: "middle" | "left") => render(
+    <SnapRail items={["a", "b", "c"]} keyOf={(item) => item} label="Letters" cardWidth="min(70vw, 300px)" rest={rest}>
       {(item) => <p>{`card ${item}`}</p>}
     </SnapRail>,
   );
@@ -135,12 +135,12 @@ describe("a row of cards swiped through sideways", () => {
   });
 
   it("can instead start at the page's left margin and stop each card there, with the next one showing beside it", () => {
-    rail(undefined, "left");
+    rail("left");
 
     const row = screen.getByRole("group", { name: "Letters" });
     const classes = [...row.classList];
-    // The margin the section's heading starts at: 1.25rem, made of the gap (1rem) and a 0.25rem piece
-    expect(classes).toEqual(expect.arrayContaining(["scroll-pl-5", "gap-4", "before:w-1", "after:w-1", "snap-mandatory"]));
+    // The margin the section's heading starts at: 1rem, which is the gap beside a piece without a width
+    expect(classes).toEqual(expect.arrayContaining(["scroll-pl-4", "gap-4", "before:w-0", "after:w-0", "snap-mandatory"]));
     expect(classes.filter((name) => name.includes("calc"))).toEqual([]);
     within(row).getAllByRole("group").forEach((card) => {
       expect([...card.classList]).toContain("snap-start");
@@ -148,9 +148,8 @@ describe("a row of cards swiped through sideways", () => {
     });
   });
 
-  it("moves its marks to the card that has come to the middle, and says which one that is", () => {
-    const onActiveChange = vi.fn();
-    const { container } = rail(onActiveChange);
+  it("moves its marks to the card that has come to the middle", () => {
+    const { container } = rail();
     const cards = within(screen.getByRole("group", { name: "Letters" })).getAllByRole("group");
     // The mark of the card in the middle is the dark one; the others are faint
     const marks = () => [...(container.querySelector("[aria-hidden]") as Element).children].map((mark) => mark.classList.contains("bg-foreground"));
@@ -161,7 +160,6 @@ describe("a row of cards swiped through sideways", () => {
     act(() => { watchers[0].leavesView(cards[0]); watchers[0].comesIntoView(cards[2]); });
 
     expect(marks()).toEqual([false, false, true]);
-    expect(onActiveChange).toHaveBeenLastCalledWith(2);
   });
 });
 
@@ -256,8 +254,8 @@ describe("the concierge and the signature scents on a phone", () => {
     expect(screen.getByText("From ₹1,003")).toBeInTheDocument();
 
     const picture = screen.getByAltText("Scent 3") as HTMLImageElement;
-    expect(asked(picture).height / asked(picture).width).toBeCloseTo(5 / 4, 1);
-    expect(picture.closest(".aspect-\\[4\\/5\\]")?.textContent).toBe("");
+    expect(asked(picture).height / asked(picture).width).toBeCloseTo(4 / 3, 1);
+    expect(picture.closest(".aspect-\\[3\\/4\\]")?.textContent).toBe("");
   });
 
   it("has the cart shortcut on every signature scent, beside the link and not inside it", () => {
@@ -284,7 +282,8 @@ describe("the collections on a phone", () => {
 
     const row = screen.getByRole("group", { name: "Collections" });
     expect(within(row).getAllByRole("group")).toHaveLength(5);
-    expect(screen.getByText("01 / 05")).toBeInTheDocument();
+    // Said once, by the marks under the row: no "01 / 05" beside the heading as well
+    expect(screen.queryByText(/\d \/ \d/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Collection 2/ })).toHaveAttribute("href", "/collection/collection-2");
     expect(screen.getByText("About collection 2")).toBeInTheDocument();
   });
@@ -294,7 +293,7 @@ describe("the collections on a phone", () => {
     onThePage(<CollectionsRail />);
 
     const row = screen.getByRole("group", { name: "Collections" });
-    expect([...row.classList]).toContain("scroll-pl-5");
+    expect([...row.classList]).toContain("scroll-pl-4");
     within(row).getAllByRole("group").forEach((card) => expect([...card.classList]).toContain("snap-start"));
   });
 
@@ -311,14 +310,12 @@ describe("the collections on a phone", () => {
     expect(pictureBox.nextElementSibling).toBe(screen.getByRole("heading", { name: "Collection 3" }));
   });
 
-  it("counts along as the row is swiped", () => {
+  it("is also the row at the end of a collection's page, without that collection", () => {
     state.products.collections = [1, 2, 3].map(collection);
-    onThePage(<CollectionsRail />);
-    const cards = within(screen.getByRole("group", { name: "Collections" })).getAllByRole("group");
+    onThePage(<CollectionsRail title="Other collections" without="c2" />);
 
-    act(() => { watchers[0].comesIntoView(cards[1]); });
-
-    expect(screen.getByText("02 / 03")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Other collections" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Collection 1", "Collection 3"]);
   });
 
   it("is not there at all without collections", () => {
@@ -364,7 +361,7 @@ describe("the home page's last section on a phone", () => {
     const { container } = onThePage(<FragranceRail />);
 
     const row = screen.getByRole("group", { name: "Our fragrances" });
-    expect([...row.classList]).toContain("scroll-pl-5");
+    expect([...row.classList]).toContain("scroll-pl-4");
     within(row).getAllByRole("group").forEach((card) => expect([...card.classList]).toContain("snap-start"));
     const classesInTheSection = [...(container.querySelector("#product-grid") as Element).querySelectorAll("*")].flatMap((element) => [...element.classList]);
     expect(classesInTheSection.filter((name) => name.includes("shadow"))).toEqual([]);

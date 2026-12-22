@@ -39,12 +39,23 @@ describe("the cart shortcut on the home page of a laptop", () => {
     });
   });
 
-  it("is on each of the fifteen tiles, always in sight and beside the link", () => {
-    render(<MemoryRouter><ProductGrid /></MemoryRouter>);
+  it("ends on two rows of five others, or one row where the window is low, each named under its picture", () => {
+    const wide = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({ matches: query === "(min-height: 740px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList);
+    const { unmount } = render(<MemoryRouter><ProductGrid /></MemoryRouter>);
+    const names = () => screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
 
-    expect(shortcuts()).toHaveLength(15);
+    expect(names()).toEqual(Array.from({ length: 10 }, (_, i) => `Scent ${i + 5}`));
+    // Nothing is written across a picture
+    screen.getAllByRole("img").forEach((picture) => expect(picture.parentElement?.textContent).toBe(""));
+    expect(shortcuts()).toHaveLength(10);
     shortcuts().forEach((button) => expect(button.closest("a")).toBeNull());
-    expect(screen.getByRole("link", { name: /Scent 3/ })).toHaveAttribute("href", "/product/scent-3");
+    expect(screen.getByRole("link", { name: /Scent 7/ })).toHaveAttribute("href", "/product/scent-7");
+    expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/shop");
+    unmount();
+    wide.mockRestore();
+
+    render(<MemoryRouter><ProductGrid /></MemoryRouter>);
+    expect(names()).toHaveLength(5);
   });
 
   it("is on what the concierge suggests", () => {

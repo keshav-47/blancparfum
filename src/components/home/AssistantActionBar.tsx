@@ -16,7 +16,7 @@ const Busy = ({ label }: { label: string }) => (
   <span className="inline-flex items-center gap-1.5"><Loader2 size={13} className="animate-spin" /> {label}</span>
 );
 
-const btn = "rounded-full text-[11px] uppercase tracking-[0.15em] h-10 font-body font-medium";
+const btn = "h-11 rounded-full px-5 font-body text-xs uppercase tracking-[0.12em]";
 
 const AssistantActionBar = () => {
   const dispatch = useAppDispatch();
@@ -67,9 +67,9 @@ const AssistantActionBar = () => {
             <span className="font-medium">{product?.name ?? "That fragrance"}</span>
             {action.sizeMl ? ` (${action.sizeMl}ml)` : ""} is already in your cart. Ready to place your order?
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button onClick={() => dispatch(submitMessage("place my order"))} className={btn}>Place order</Button>
-            <Button variant="outline" onClick={() => decline("No problem — it's saved in your cart whenever you're ready. Anything else?")} className={btn}>Not now</Button>
+            <Button variant="line" onClick={() => decline("No problem — it's saved in your cart whenever you're ready. Anything else?")} className={btn}>Not now</Button>
           </div>
         </Wrap>
       );
@@ -81,9 +81,9 @@ const AssistantActionBar = () => {
           {action.sizeMl ? ` (${action.sizeMl}ml)` : ""}
           {action.unitPrice ? ` — ₹${action.unitPrice.toLocaleString("en-IN")}` : ""} to your cart?
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={confirm} disabled={busy} className={btn}>{busy ? <Busy label="Adding…" /> : "Add to cart"}</Button>
-          <Button variant="outline" onClick={() => decline("No problem — want me to suggest something else, or a different size?")} className={btn}>Not now</Button>
+          <Button variant="line" onClick={() => decline("No problem — want me to suggest something else, or a different size?")} className={btn}>Not now</Button>
         </div>
       </Wrap>
     );
@@ -100,9 +100,9 @@ const AssistantActionBar = () => {
           <p className="text-sm font-body mb-3">
             I don't see <span className="font-medium">{name}</span>{ml ? ` (${ml}ml)` : ""} in your cart right now.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button onClick={() => dispatch(submitMessage("show my cart"))} className={btn}>Show cart</Button>
-            <Button variant="outline" onClick={() => decline("Okay — tell me what you'd like to add or remove next.")} className={btn}>Not now</Button>
+            <Button variant="line" onClick={() => decline("Okay — tell me what you'd like to add or remove next.")} className={btn}>Not now</Button>
           </div>
         </Wrap>
       );
@@ -126,9 +126,9 @@ const AssistantActionBar = () => {
         <p className="text-sm font-body mb-3">
           Remove <span className="font-medium">{name}</span>{ml ? ` (${ml}ml)` : ""} from your cart?
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={remove} disabled={busy} className={btn}>{busy ? <Busy label="Removing…" /> : "Remove"}</Button>
-          <Button variant="outline" onClick={() => decline("Okay — I'll keep it in your cart. Anything else?")} className={btn}>Keep it</Button>
+          <Button variant="line" onClick={() => decline("Okay — I'll keep it in your cart. Anything else?")} className={btn}>Keep it</Button>
         </div>
       </Wrap>
     );
@@ -138,9 +138,9 @@ const AssistantActionBar = () => {
     return (
       <Wrap>
         <p className="text-sm font-body mb-3">Ready to checkout?</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate("/cart"); }} className={btn}>Go to cart</Button>
-          <Button variant="outline" onClick={() => decline("Sure — your cart's saved for whenever you're ready. Anything else I can help with?")} className={btn}>Not now</Button>
+          <Button variant="line" onClick={() => decline("Sure — your cart's saved for whenever you're ready. Anything else I can help with?")} className={btn}>Not now</Button>
         </div>
       </Wrap>
     );
@@ -150,9 +150,9 @@ const AssistantActionBar = () => {
     return (
       <Wrap>
         <p className="text-sm font-body mb-3">You'll need to sign in to continue.</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate(`/login?returnTo=${encodeURIComponent("/?concierge=open")}`); }} className={btn}>Sign in</Button>
-          <Button variant="outline" onClick={() => decline("No worries — keep exploring scents, and sign in whenever you're ready to check out.")} className={btn}>Not now</Button>
+          <Button variant="line" onClick={() => decline("No worries — keep exploring scents, and sign in whenever you're ready to check out.")} className={btn}>Not now</Button>
         </div>
       </Wrap>
     );

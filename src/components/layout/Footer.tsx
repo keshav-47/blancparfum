@@ -2,113 +2,74 @@ import { Link } from "react-router-dom";
 import { Instagram } from "lucide-react";
 import logo from "@/assets/blanc-logo-240.png";
 
-const Footer = () => {
-  return (
-    <footer className="bg-foreground text-white/70">
-      {/* Main footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-12 sm:py-20 overflow-hidden">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8">
-          {/* Brand */}
-          <div className="col-span-2 md:col-span-1">
-            <img src={logo} alt="BLANC" className="h-14 w-auto mb-5 brightness-0 invert" />
-            <p className="text-sm font-body leading-relaxed text-white/40 max-w-sm">
-              Handcrafted Extrait de Parfum made with the world's rarest ingredients.
-            </p>
-            <div className="mt-5">
-              <a
-                href="https://www.instagram.com/blanc.parfume/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-body text-white/50 hover:text-white transition-colors duration-300"
-              >
-                <Instagram size={16} strokeWidth={1.5} /> Instagram
-              </a>
-            </div>
-          </div>
+const COLUMNS = [
+  {
+    title: "Shop",
+    links: [
+      { label: "All fragrances", to: "/shop" },
+      { label: "Women", to: "/shop?category=women" },
+      { label: "Men", to: "/shop?category=men" },
+      { label: "Unisex", to: "/shop?category=unisex" },
+      { label: "Sizes and prices", to: "/pricing" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", to: "/about" },
+      { label: "Contact", to: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy", to: "/privacy" },
+      { label: "Terms & Conditions", to: "/terms" },
+      { label: "Refund Policy", to: "/refund-policy" },
+    ],
+  },
+];
+const LINK = "font-body text-sm text-white/70 transition-colors duration-200 hover:text-white";
 
-          {/* Shop */}
-          <div>
-            <h4 className="text-[10px] font-body font-medium uppercase tracking-[0.25em] text-white/30 mb-5">Shop</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "All Fragrances", to: "/shop" },
-                { label: "Women", to: "/shop?category=women" },
-                { label: "Men", to: "/shop?category=men" },
-                { label: "Unisex", to: "/shop?category=unisex" },
-                { label: "Pricing", to: "/pricing" },
-              ].map((item) => (
-                <li key={item.label}>
-                  <Link to={item.to} className="text-sm font-body text-white/50 hover:text-white transition-colors duration-300">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Company */}
-          <div>
-            <h4 className="text-[10px] font-body font-medium uppercase tracking-[0.25em] text-white/30 mb-5">Company</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "About Us", to: "/about" },
-                { label: "Contact Us", to: "/contact" },
-              ].map((item) => (
-                <li key={item.label}>
-                  <Link to={item.to} className="text-sm font-body text-white/50 hover:text-white transition-colors duration-300">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h4 className="text-[10px] font-body font-medium uppercase tracking-[0.25em] text-white/30 mb-5">Legal</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "Privacy Policy", to: "/privacy" },
-                { label: "Terms & Conditions", to: "/terms" },
-                { label: "Refund Policy", to: "/refund-policy" },
-              ].map((item) => (
-                <li key={item.label}>
-                  <Link to={item.to} className="text-sm font-body text-white/50 hover:text-white transition-colors duration-300">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[11px] text-white/30 font-body">
-            &copy; {new Date().getFullYear()} BLANC PARFUM. All rights reserved.
+const Footer = () => (
+  <footer className="bg-foreground text-white">
+    <div className="page-width py-12 md:py-16">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-4 md:gap-7">
+        <div className="col-span-2 md:col-span-1">
+          {/* The picture has empty room around the mark: taken back, so that the mark starts where the text does */}
+          <img src={logo} alt="BLANC" width={300} height={240} className="-ml-[7px] h-14 w-auto brightness-0 invert" />
+          <p className="mt-4 max-w-[260px] font-body text-sm leading-relaxed text-white/70">
+            Handcrafted Extrait de Parfum made with the world's rarest ingredients.
           </p>
-          <div className="flex flex-wrap justify-center gap-6">
-            {[
-              { label: "Privacy", to: "/privacy" },
-              { label: "Terms", to: "/terms" },
-              { label: "Refunds", to: "/refund-policy" },
-              { label: "Contact", to: "/contact" },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="text-[11px] text-white/30 hover:text-white/60 transition-colors font-body"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          <a
+            href="https://www.instagram.com/blanc.parfume/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`mt-3 inline-flex h-10 items-center gap-2 ${LINK}`}
+          >
+            <Instagram size={16} strokeWidth={1.5} /> Instagram
+          </a>
         </div>
+
+        {/* On a phone the shop's links fill the left column and the two short lists share the right one */}
+        {COLUMNS.map(({ title, links }, i) => (
+          <div key={title} className={i === 0 ? "row-span-2 md:row-span-1" : undefined}>
+            <h2 className="mb-2 font-body text-sm font-medium text-white">{title}</h2>
+            <ul>
+              {links.map(({ label, to }) => (
+                <li key={to}>
+                  <Link to={to} className={`inline-flex h-10 items-center md:h-9 ${LINK}`}>{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-    </footer>
-  );
-};
+      <p className="mt-10 border-t border-white/15 pt-6 font-body text-[13px] text-white/60 md:mt-14">
+        &copy; {new Date().getFullYear()} BLANC PARFUM. All rights reserved.
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

@@ -30,12 +30,9 @@ export const ProductGridSkeleton = ({ count = 6 }: { count?: number }) => (
 
 export const HomeSkeleton = () => (
   <>
-    <Skeleton className="w-full h-[80vh] rounded-none" />
+    <Skeleton className="h-[100svh] min-h-[540px] w-full rounded-none md:h-screen" />
     <div className={`${CONTAINER} py-16 md:py-24 space-y-12`}>
-      <div className="flex flex-col items-center gap-3">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-9 w-72 max-w-[80%]" />
-      </div>
+      <Skeleton className="h-9 w-72 max-w-[80%]" />
       <ProductGridSkeleton count={4} />
     </div>
   </>
@@ -64,7 +61,7 @@ export const ProductDetailSkeleton = () => (
         <div className="mt-6 flex gap-2">
           {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-11 w-20 rounded-full" />)}
         </div>
-        <Skeleton className="mt-5 h-14 w-full rounded-full" />
+        <Skeleton className="mt-5 h-12 w-full rounded-full" />
         <div className="mt-8 space-y-3">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-full" />
@@ -79,24 +76,41 @@ export const CollectionDetailSkeleton = () => (
   <>
     <Skeleton className="h-[50vh] md:h-[60vh] w-full rounded-none" />
     <div className={`${CONTAINER} py-10 sm:py-16 md:py-24`}>
-      <Skeleton className="h-[16.5px] w-24 mb-7 sm:mb-12" />
       <ProductGridSkeleton count={6} />
     </div>
   </>
 );
 
+export const AboutSkeleton = () => (
+  <>
+    <Skeleton className="h-[50vh] md:h-[60vh] w-full rounded-none" />
+    <div className={`${CONTAINER} grid items-center gap-10 py-16 md:grid-cols-2 md:gap-[72px] md:py-24`}>
+      <Skeleton className="aspect-[4/5] w-full rounded-xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
+    </div>
+  </>
+);
+
 export const CartSkeleton = () => (
-  <div className={`${CONTAINER} pt-4 md:pt-24 pb-16`}>
-    <Skeleton className="h-8 w-40 mb-10" />
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-      <div className="lg:col-span-2 space-y-6">
+  <div className={`${CONTAINER} pb-16 md:pb-24 md:pt-4`}>
+    <div className="flex h-11 items-center">
+      <Skeleton className="h-3 w-32" />
+    </div>
+    <Skeleton className="mb-6 h-[45px] w-64 md:mb-9 md:h-[60px]" />
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px] lg:gap-[72px]">
+      <div className="space-y-6">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="flex gap-4 border-b border-border pb-6">
-            <Skeleton className="w-24 h-28 rounded-lg flex-shrink-0" />
+            <Skeleton className="w-20 sm:w-24 h-24 sm:h-28 rounded-lg flex-shrink-0" />
             <div className="flex-1 space-y-3">
               <Skeleton className="h-5 w-40" />
               <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-8 w-28 rounded-full" />
+              <Skeleton className="h-10 w-28 rounded-full" />
             </div>
             <Skeleton className="h-5 w-16" />
           </div>
@@ -113,7 +127,7 @@ export const CartSkeleton = () => (
 );
 
 export const ProfileSkeleton = () => (
-  <div className={`max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-4 md:pt-24 pb-16`}>
+  <div className={`${CONTAINER} pb-16 pt-2 md:pb-24 md:pt-10`}>
     <div className="flex items-center gap-4 mb-10">
       <Skeleton className="w-16 h-16 rounded-full flex-shrink-0" />
       <div className="space-y-2">
@@ -132,8 +146,8 @@ export const ProfileSkeleton = () => (
 
 /** Generic fallback for simple/static pages (login, legal, contact, admin, etc.). */
 export const PageSkeleton = () => (
-  <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-6 md:pt-28 pb-16 space-y-6">
-    <Skeleton className="h-9 w-1/2" />
+  <div className={`${CONTAINER} space-y-6 pb-16 pt-2 md:pb-24 md:pt-10`}>
+    <Skeleton className="h-[45px] w-64 md:h-[60px] md:w-96" />
     <Skeleton className="h-4 w-full" />
     <Skeleton className="h-4 w-full" />
     <Skeleton className="h-4 w-5/6" />

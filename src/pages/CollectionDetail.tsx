@@ -1,11 +1,14 @@
 import { useCallback, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import FragranceGrid from "@/components/FragranceGrid";
 import Layout from "@/components/layout/Layout";
 import Nothing from "@/components/Nothing";
 import SEO from "@/components/SEO";
+import { Button } from "@/components/ui/button";
+import CollectionsRail from "@/components/home/phone/CollectionsRail";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { fetchProducts, fetchCollections } from "@/store/slices/productsSlice";
 import { CollectionDetailSkeleton } from "@/components/skeletons/PageSkeletons";
@@ -14,6 +17,7 @@ import { BANNER_WIDTHS, CARD_SHAPE, FETCH_FIRST, pictureOf } from "@/lib/images"
 const CollectionDetail = () => {
   const { slug } = useParams();
   const dispatch = useAppDispatch();
+  const phone = useIsMobile();
   const { items: products, collections, productsLoaded, collectionsLoaded, loading, error } = useAppSelector((s) => s.products);
 
   const load = useCallback(() => {
@@ -48,9 +52,9 @@ const CollectionDetail = () => {
   if (!collection) {
     return (
       <Layout>
-        <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 pt-24">
-          <h2 className="font-display text-3xl mb-4">Collection not found</h2>
-          <Link to="/" className="text-accent hover:underline font-body text-sm">Return home</Link>
+        <div className="page-width flex min-h-[60vh] flex-col items-start justify-center pt-24">
+          <h1 className="title-page">Collection not found</h1>
+          <Button asChild size="pill" className="mt-8"><Link to="/shop">Go to the shop</Link></Button>
         </div>
       </Layout>
     );
@@ -81,27 +85,24 @@ const CollectionDetail = () => {
           {...FETCH_FIRST}
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
         <div className="absolute inset-0 flex items-end">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pb-12 md:pb-16 w-full">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pb-10 md:pb-16 w-full">
             <Link
               to="/"
-              className="group inline-flex items-center gap-2 text-white/50 hover:text-white text-[11px] font-body font-medium uppercase tracking-[0.15em] mb-6 transition-colors"
+              className="mb-2 inline-flex h-11 items-center gap-2 font-body text-sm text-white/80 transition-colors hover:text-white"
             >
-              <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" /> Home
+              <ArrowLeft size={16} strokeWidth={1.5} /> Home
             </Link>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-white/40 mb-3">
-                Collection
-              </p>
-              <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-white mb-3">
+              <h1 className="title-page mb-2 text-white">
                 {collection.name}
               </h1>
-              <p className="font-body text-sm md:text-base text-white/60 max-w-xl leading-relaxed">
+              <p className="font-body text-white/80 max-w-xl leading-relaxed">
                 {collection.description}
               </p>
             </motion.div>
@@ -111,14 +112,8 @@ const CollectionDetail = () => {
 
       {/* Products */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-10 sm:py-16 md:py-24">
-        <div className="flex items-end justify-between mb-7 sm:mb-12">
-          <p className="text-[11px] font-body font-medium text-muted-foreground uppercase tracking-[0.15em]">
-            {collectionProducts.length} fragrance{collectionProducts.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-
         {collectionProducts.length === 0 ? (
-          <p className="text-center text-muted-foreground py-20 font-body">
+          <p className="py-10 font-body text-muted-foreground">
             No products in this collection yet.
           </p>
         ) : (
@@ -127,43 +122,27 @@ const CollectionDetail = () => {
       </section>
 
       {/* Explore More Collections */}
-      {otherCollections.length > 0 && (
-        <section className="bg-secondary/30 py-16 md:py-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20">
-            <div className="text-center mb-12">
-              <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Discover</p>
-              <h2 className="font-display text-3xl md:text-4xl font-semibold">Explore More Collections</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-              {otherCollections.map((col) => (
-                <motion.div
-                  key={col.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <Link to={`/collection/${col.slug || col.id}`} className="group block relative aspect-[3/4] overflow-hidden rounded-lg">
-                    <img
-                      {...pictureOf(col.image, [320, 480, 640, 828], CARD_SHAPE)}
-                      sizes="(min-width: 768px) 30vw, 92vw"
-                      alt={col.name}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                      <h3 className="font-display text-2xl md:text-3xl text-white mb-1.5">{col.name}</h3>
-                      <p className="text-[11px] font-body text-white/60 uppercase tracking-[0.15em] mb-3">{col.description}</p>
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-body font-medium uppercase tracking-[0.2em] text-white/80 group-hover:text-white transition-colors">
-                        Explore <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
+      {phone && <CollectionsRail title="Other collections" without={collection.id} />}
+      {!phone && otherCollections.length > 0 && (
+        <section className="page-width pb-24">
+          <h2 className="title-section mb-9">Other collections</h2>
+          <div className="grid grid-cols-3 gap-7">
+            {otherCollections.map((col) => (
+              <Link key={col.id} to={`/collection/${col.slug || col.id}`} className="group block">
+                <div className="aspect-[3/4] overflow-hidden rounded-lg bg-secondary">
+                  <img
+                    {...pictureOf(col.image, [240, 320, 480, 640, 828], CARD_SHAPE)}
+                    sizes="(min-width: 1280px) 356px, 27vw"
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <h3 className="mt-3 font-display text-[22px] font-medium leading-tight md:mt-4">{col.name}</h3>
+                {col.description && <p className="mt-1 font-body text-sm text-muted-foreground">{col.description}</p>}
+              </Link>
+            ))}
           </div>
         </section>
       )}

@@ -183,8 +183,8 @@ const Profile = () => {
   return (
     <Layout>
       <SEO title="Profile" canonical="/profile" noindex />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-4 md:pt-24 pb-16 overflow-hidden">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="page-width overflow-hidden pb-16 pt-2 md:pb-24 md:pt-10">
+        <motion.div className="max-w-3xl" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
 
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-12">
@@ -209,7 +209,7 @@ const Profile = () => {
             <Button
               variant="ghost"
               onClick={handleLogout}
-              className="text-[11px] uppercase tracking-[0.15em] gap-2 font-body font-medium text-muted-foreground hover:text-foreground self-start sm:self-auto flex-shrink-0"
+              className="text-xs uppercase tracking-[0.12em] gap-2 font-body font-medium text-muted-foreground hover:text-foreground self-start sm:self-auto flex-shrink-0 -ml-4 sm:ml-0"
             >
               <LogOut size={14} strokeWidth={1.5} /> Logout
             </Button>
@@ -225,7 +225,7 @@ const Profile = () => {
                 <TabsTrigger
                   key={item.value}
                   value={item.value}
-                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-[11px] uppercase tracking-[0.15em] px-0 pb-3 flex items-center gap-1.5 sm:gap-2 font-body font-medium whitespace-nowrap flex-shrink-0"
+                  className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs uppercase tracking-[0.12em] px-0 pb-3 flex items-center gap-1.5 sm:gap-2 font-body font-medium whitespace-nowrap flex-shrink-0"
                 >
                   <item.icon size={14} strokeWidth={1.5} /> {item.label}
                 </TabsTrigger>
@@ -244,18 +244,18 @@ const Profile = () => {
                     <div key={order.id} className="border border-border rounded-xl p-4 sm:p-6 overflow-hidden">
                       <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                         <div className="min-w-0">
-                          <p className="text-[11px] text-muted-foreground uppercase tracking-[0.15em] font-body font-medium truncate">
+                          <p className="text-xs text-muted-foreground uppercase tracking-[0.12em] font-body font-medium truncate">
                             Order #{order.id.substring(0, 8).toUpperCase()}
                           </p>
                           <p className="text-sm text-muted-foreground font-body">{order.date}</p>
                         </div>
                         <div className="flex flex-shrink-0 flex-wrap items-center gap-1.5">
                           {order.refundedAmount != null && (
-                            <span className="text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full bg-secondary text-muted-foreground">
+                            <span className="text-xs uppercase tracking-[0.12em] font-body font-medium px-3 py-1 rounded-full bg-secondary text-muted-foreground">
                               Refunded
                             </span>
                           )}
-                          <span className={`text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full ${
+                          <span className={`text-xs uppercase tracking-[0.12em] font-body font-medium px-3 py-1 rounded-full ${
                             order.status === "delivered"
                               ? "bg-green-50 text-green-700"
                               : order.status === "shipped"
@@ -270,7 +270,7 @@ const Profile = () => {
                       </div>
                       {order.items.map((item, i) => (
                         <div key={i} className="flex justify-between gap-2 text-sm py-1 font-body">
-                          <span className="text-muted-foreground min-w-0 break-words">{item.name} ({item.size}ml) &times; {item.quantity}</span>
+                          <span className="text-muted-foreground min-w-0 break-words">{item.name} ({item.size} ml) &times; {item.quantity}</span>
                           <span className="flex-shrink-0">{rupees(item.price * item.quantity)}</span>
                         </div>
                       ))}
@@ -318,7 +318,7 @@ const Profile = () => {
                         <button
                           type="button"
                           onClick={() => openTab("reviews")}
-                          className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
+                          className="mt-4 inline-flex items-center gap-1.5 text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <Star size={13} strokeWidth={1.5} /> Review what you received
                         </button>
@@ -344,19 +344,19 @@ const Profile = () => {
                       {profile.addresses.map((addr) => (
                         <div key={addr.id} className="border border-border rounded-xl p-5 group">
                           <div className="flex justify-between items-start mb-2">
-                            <p className="text-[11px] uppercase tracking-[0.15em] font-body font-semibold">{addr.label}</p>
+                            <p className="text-xs uppercase tracking-[0.12em] font-body font-semibold">{addr.label}</p>
                             {addr.isDefault && (
-                              <span className="text-[9px] uppercase tracking-[0.1em] bg-accent text-accent-foreground px-2 py-0.5 rounded-full font-medium">Default</span>
+                              <span className="text-xs uppercase tracking-[0.12em] bg-secondary text-muted-foreground px-2.5 py-0.5 rounded-full font-medium">Default</span>
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground font-body">{addr.street}</p>
                           <p className="text-sm text-muted-foreground font-body">{addr.city}, {addr.state} {addr.zip}</p>
                           <p className="text-sm text-muted-foreground font-body">{addr.country}</p>
                           <div className="flex gap-1 mt-4">
-                            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] gap-1 font-body" onClick={() => openEditAddress(addr)}>
+                            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 font-body" onClick={() => openEditAddress(addr)}>
                               <Pencil size={11} /> Edit
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] gap-1 text-destructive hover:text-destructive font-body" onClick={() => handleDeleteAddress(addr.id)}>
+                            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 text-destructive hover:text-destructive font-body" onClick={() => handleDeleteAddress(addr.id)}>
                               <Trash2 size={11} /> Delete
                             </Button>
                           </div>
@@ -364,7 +364,7 @@ const Profile = () => {
                       ))}
                     </div>
                   )}
-                  <Button onClick={openAddAddress} variant="outline" className="rounded-full uppercase tracking-[0.15em] text-[11px] gap-2 font-body font-medium">
+                  <Button onClick={openAddAddress} variant="line" size="pill">
                     <Plus size={13} /> Add Address
                   </Button>
                 </>
@@ -383,7 +383,7 @@ const Profile = () => {
       <Dialog open={addrOpen} onOpenChange={setAddrOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl tracking-wider">
+            <DialogTitle className="font-display text-xl">
               {editingAddr ? "Edit Address" : "Add Address"}
             </DialogTitle>
           </DialogHeader>
@@ -401,21 +401,21 @@ const Profile = () => {
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl tracking-wider">Edit Profile</DialogTitle>
+            <DialogTitle className="font-display text-xl">Edit Profile</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">Name <span className="text-destructive">*</span></Label>
+              <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">Name <span className="text-destructive">*</span></Label>
               <Input
                 value={profileForm.name}
                 onChange={(e) => { setProfileForm((f) => ({ ...f, name: e.target.value })); setProfileErrors((e2) => ({ ...e2, name: "" })); }}
                 className={`rounded-lg ${profileErrors.name ? "border-destructive" : ""}`}
                 placeholder="Your full name"
               />
-              {profileErrors.name && <p className="text-[11px] text-destructive font-body">{profileErrors.name}</p>}
+              {profileErrors.name && <p className="text-xs text-destructive font-body">{profileErrors.name}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">Email</Label>
+              <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">Email</Label>
               <Input
                 type="email"
                 value={profileForm.email}
@@ -423,10 +423,10 @@ const Profile = () => {
                 className={`rounded-lg ${profileErrors.email ? "border-destructive" : ""}`}
                 placeholder="you@example.com"
               />
-              {profileErrors.email && <p className="text-[11px] text-destructive font-body">{profileErrors.email}</p>}
+              {profileErrors.email && <p className="text-xs text-destructive font-body">{profileErrors.email}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">Phone</Label>
+              <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">Phone</Label>
               <div className="flex gap-2">
                 <span className="flex items-center px-3 border border-border rounded-lg text-sm text-muted-foreground bg-muted font-body">
                   +91
@@ -442,9 +442,9 @@ const Profile = () => {
                   maxLength={10}
                 />
               </div>
-              {profileErrors.phone && <p className="text-[11px] text-destructive font-body">{profileErrors.phone}</p>}
+              {profileErrors.phone && <p className="text-xs text-destructive font-body">{profileErrors.phone}</p>}
               {phoneIsHowTheySignIn && !profileErrors.phone && (
-                <p className="text-[11px] text-muted-foreground font-body">
+                <p className="text-xs text-muted-foreground font-body">
                   This is the number you sign in with. To change it, write to customercare@blancparfum.in.
                 </p>
               )}
@@ -452,7 +452,7 @@ const Profile = () => {
             <Button
               onClick={handleSaveProfile}
               disabled={profileSaving}
-              className="w-full rounded-full uppercase tracking-[0.15em] text-[11px] h-11 font-body font-medium"
+              size="pill" className="w-full"
             >
               {profileSaving ? "Saving\u2026" : "Save Changes"}
             </Button>

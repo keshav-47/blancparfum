@@ -1,179 +1,120 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useMotionValueEvent,
-  useReducedMotion,
-  type MotionValue,
-} from "framer-motion";
+import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion, type MotionValue } from "framer-motion";
 import AddToCartShortcut from "@/components/AddToCartShortcut";
+import { useMedia } from "@/hooks/use-mobile";
 import { useAppSelector } from "@/store/hooks";
+import { notYetShown, pageOf, rupees } from "@/lib/fragrance";
 import { pictureOf } from "@/lib/images";
 import type { Product } from "@/types";
 
 // Tablets and desktops only: a phone shows FragranceRail instead (see pages/Index.tsx).
-const COUNT = 15; // five across, three down
 const COLS = 5;
-const GAP = 16; // must match the grid's gap-4
-/** A tile is about a fifth of the page wide; on a sharp screen that is up to 640 pixels. */
-const TILE_WIDTHS = [240, 320, 480, 640] as const;
+/** Between two pictures, in pixels: the grid's gap-x-5 and gap-y-7. */
+const GAP_X = 20;
+const GAP_Y = 28;
+/** A window lower than this has room for one row only. */
+const ROOM_FOR_TWO_ROWS = "(min-height: 740px)";
+const CARD_SHAPE = [4, 5] as const;
+/** A picture is about a fifth of the page wide; on a sharp screen that is up to 480 pixels. */
+const CARD_WIDTHS = [240, 320, 480] as const;
 
-// Three staged beats (one per swipe):
-//   A — the first (centre) image rises in from the bottom of the screen.
-//   B — a second image rises in from the bottom, stacking beside it.
-//   C — every remaining tile bursts out from BEHIND the stack to its grid slot.
-const PHASE_A: [number, number] = [0.05, 0.3];
-const PHASE_B: [number, number] = [0.38, 0.6];
-const PHASE_C: [number, number] = [0.68, 0.95];
+/** While this part of the scroll goes by, the pictures move from the pile to their places. */
+const SPREAD: [number, number] = [0.08, 0.72];
+/** Then the names come in under them, and the cart shortcuts on them. */
+const NAMED: [number, number] = [0.7, 0.86];
+const IN_PLACE = "calc(0% + 0px)";
 
-const Tile = ({
-  product,
-  index,
-  cols,
-  gap,
-  progress,
-  reduce,
-}: {
+const Card = ({ product, index, rows, progress, still }: {
   product: Product;
   index: number;
-  cols: number;
-  gap: number;
+  rows: number;
   progress: MotionValue<number>;
-  reduce: boolean;
+  still: boolean;
 }) => {
-  const rows = COUNT / cols;
-  const r = Math.floor(index / cols);
-  const dx = (index % cols) - Math.floor((cols - 1) / 2); // tile-widths from centre
-  const dy = r - Math.floor((rows - 1) / 2);
+  // How many cards away from the middle of the grid, where the pile lies
+  const across = (index % COLS) - (COLS - 1) / 2;
+  const down = Math.floor(index / COLS) - (rows - 1) / 2;
+  const x = useTransform(progress, SPREAD, still ? [IN_PLACE, IN_PLACE] : [`calc(${-across * 100}% + ${-across * GAP_X}px)`, IN_PLACE]);
+  const y = useTransform(progress, SPREAD, still ? [IN_PLACE, IN_PLACE] : [`calc(${-down * 100}% + ${-down * GAP_Y}px)`, IN_PLACE]);
 
-  const isFirst = dx === 0 && dy === 0; // centre tile — beat A
-  const isSecond = dx === 1 && dy === 0; // right of centre — beat B
-  // Far enough below the pinned stage to be fully off-screen for this row.
-  const below = `${(rows - r) * 100 + 30}%`;
-
-  // Stack offset to the EXACT centre cell. Translate % is relative to the tile's
-  // own size, but neighbouring cells are a tile + the grid gap apart — without
-  // the px correction the stack lands offset by the gap and the second image
-  // never fully covers the first.
-  const stackX = `calc(${-dx * 100}% + ${-dx * gap}px)`;
-  const stackY = `calc(${-dy * 100}% + ${-dy * gap}px)`;
-  const settled = "calc(0% + 0px)";
-
-  // Beat B: the second image rises and lands EXACTLY on the centre cell — on
-  // top of the first, fully covering it (like the reference). Beat C then flies
-  // it to its own slot, revealing the first beneath, while the rest burst out.
-  const x = useTransform(
-    progress,
-    isFirst ? PHASE_A : PHASE_C,
-    reduce || isFirst ? [settled, settled] : [stackX, settled],
-  );
-  const y = useTransform(
-    progress,
-    isFirst ? PHASE_A : isSecond ? PHASE_B : PHASE_C,
-    reduce ? ["0%", "0%"] : isFirst || isSecond ? [below, "0%"] : [stackY, settled],
-  );
-  // The rest stay hidden (scale 0) behind the stack until just before beat C.
-  const scale = useTransform(
-    progress,
-    [PHASE_C[0] - 0.06, PHASE_C[0] - 0.01],
-    reduce || isFirst || isSecond ? [1, 1] : [0, 1],
-  );
-
-  // Second ABOVE first (it covers it during beat B); the rest stack beneath.
-  const z = isSecond ? COUNT + 3 : isFirst ? COUNT + 2 : COUNT - (Math.abs(dx) + Math.abs(dy));
+  // Set by hand on plain elements: an opacity bound to a motion element crashes this version of framer-motion
+  const words = useRef<HTMLDivElement>(null);
+  const shortcut = useRef<HTMLDivElement>(null);
+  const shown = useTransform(progress, NAMED, still ? [1, 1] : [0, 1]);
+  const show = (v: number) => {
+    if (words.current) words.current.style.opacity = v.toFixed(3);
+    if (shortcut.current) {
+      shortcut.current.style.opacity = v.toFixed(3);
+      shortcut.current.style.visibility = v > 0 ? "visible" : "hidden";
+    }
+  };
+  useMotionValueEvent(shown, "change", show);
+  useEffect(() => { show(shown.get()); }, [shown]);
 
   return (
-    <motion.div style={{ x, y, scale, zIndex: z }} className="group relative will-change-transform">
-      <Link to={`/product/${product.slug || product.id}`} className="relative block w-full h-full overflow-hidden rounded-lg md:rounded-xl">
-        <img
-          {...pictureOf(product.images?.[0] || product.image, TILE_WIDTHS)}
-          sizes="(min-width: 1600px) 310px, 20vw"
-          alt={product.name}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover transition-transform duration-[800ms] ease-out group-hover:scale-110"
-        />
-        {/* The name, with room kept beside it for the cart shortcut in the corner */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_36%,rgba(0,0,0,0.24)_63%,rgba(0,0,0,0.86)_100%)] opacity-95 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="absolute inset-x-0 bottom-0 p-3 lg:p-5">
-          <div className="border-t border-white/25 pr-8 pt-2.5 lg:pr-9 lg:pt-3">
-            <span className="block font-display text-[15px] lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 transition-transform duration-500 group-hover:-translate-y-0.5">
-              {product.name}
-            </span>
-          </div>
+    <motion.div style={{ x, y }} className="relative will-change-transform">
+      <Link to={pageOf(product)} className="group block">
+        {/* Upright where the window is high enough for two rows of it, and lower where it is not */}
+        <div className={`aspect-[4/5] w-full overflow-hidden rounded-lg bg-secondary ${rows === 2 ? "max-h-[calc(50vh-12.5rem)]" : ""}`}>
+          <img
+            {...pictureOf(product.images?.[0] || product.image, CARD_WIDTHS, CARD_SHAPE)}
+            sizes="(min-width: 1280px) 208px, 17vw"
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+        </div>
+        <div ref={words} className="mt-3">
+          <h3 className="font-display text-[19px] font-medium leading-tight">{product.name}</h3>
+          {product.price > 0 && <p className="mt-0.5 font-body text-[13px] text-muted-foreground">From {rupees(product.price)}</p>}
         </div>
       </Link>
-      <AddToCartShortcut product={product} picture="h-full" corner="right" />
+      <div ref={shortcut} className="pointer-events-none absolute inset-x-0 top-0">
+        <AddToCartShortcut product={product} picture={rows === 2 ? "aspect-[4/5] max-h-[calc(50vh-12.5rem)]" : "aspect-[4/5]"} />
+      </div>
     </motion.div>
   );
 };
 
+/**
+ * "Our Fragrances", the home page's last word, on a laptop: a pile of pictures in the
+ * middle of the screen that spreads into rows as the page is scrolled.
+ *
+ * Nothing is written on the pictures. Each fragrance's name and price stand under its
+ * picture, as everywhere else on the site, and come in once the picture is in its place.
+ */
 const ProductGrid = () => {
   const products = useAppSelector((s) => s.products.items);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<HTMLDivElement>(null);
-  const reduce = !!useReducedMotion();
+  const rows = useMedia(ROOM_FOR_TWO_ROWS) ? 2 : 1;
+  const shown = notYetShown(products, rows * COLS);
+  return shown.length ? <Pile products={shown} rows={rows} /> : null;
+};
 
-  // RAW progress, no spring — a spring lags fast scrolls, so the stage could
-  // unpin before the lagged value finished the burst (Lenis already smooths).
-  const { scrollYProgress: progress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
-
-  // Headline reads first, recedes as the collage spreads over it.
-  const headOpacity = useTransform(progress, [0.05, 0.26], [1, 0]);
-  useMotionValueEvent(headOpacity, "change", (v) => {
-    if (headRef.current) headRef.current.style.opacity = v.toFixed(3);
-  });
-
-  const withImg = products.filter((p) => p.images?.[0] || p.image);
-  if (!withImg.length) return null;
-  const tiles = Array.from({ length: COUNT }, (_, i) => withImg[i % withImg.length]);
+/** Mounted only with something to show: the scroll position is measured against the section, which has to be there. */
+const Pile = ({ products, rows }: { products: Product[]; rows: number }) => {
+  const track = useRef<HTMLElement>(null);
+  const still = !!useReducedMotion();
+  const { scrollYProgress: progress } = useScroll({ target: track, offset: ["start start", "end end"] });
 
   return (
-    <>
-      {/* Track sized so each beat (first image · second image · burst) gets a comfortable scrub. */}
-      <section id="product-grid" ref={trackRef} className="relative bg-background" style={{ height: "360vh" }}>
-        {/* Pinned below the floating header (top-24) with a shorter stage, so the
-            top row clears the header and the tiles are a touch smaller. */}
-        <div className="sticky top-24 h-[calc(100vh-12rem)] overflow-hidden">
-          {/* Collage: tiles stack at the centre then fly out — capped to the header width */}
-          <div className="absolute inset-0 flex justify-center px-6">
-            <div className="w-full max-w-[1600px] h-full grid grid-cols-5 auto-rows-fr gap-4">
-              {tiles.map((product, i) => (
-                <Tile key={i} product={product} index={i} cols={COLS} gap={GAP} progress={progress} reduce={reduce} />
-              ))}
-            </div>
+    <section id="product-grid" ref={track} className="relative h-[210vh] bg-background">
+      {/* Pinned while the pictures move, clear of what floats over the page: the header above, the two buttons below */}
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pb-20 pt-[6.5rem]">
+        <div className="page-width">
+          <div className="mb-7 flex items-baseline justify-between">
+            <h2 className="title-section">Our Fragrances</h2>
+            <Link to="/shop" className="font-body text-sm underline underline-offset-4 transition-colors hover:text-muted-foreground">View all</Link>
           </div>
-
-          {/* Headline — shown first, fades as the first image rises */}
-          <div ref={headRef} className="absolute inset-0 z-30 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
-            <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
-              <span className="h-px w-10 md:w-16 bg-accent" />
-              <p className="text-[11px] md:text-xs font-body font-bold uppercase tracking-[0.45em] text-accent">Discover</p>
-              <span className="h-px w-10 md:w-16 bg-accent" />
-            </div>
-            <h2 className="font-display font-bold text-5xl md:text-7xl lg:text-8xl text-foreground leading-[1.02]">
-              Our <span className="italic text-accent">Fragrances</span>
-            </h2>
-            <p className="mt-4 md:mt-6 max-w-md md:max-w-lg font-body text-sm md:text-lg text-muted-foreground">
-              Handcrafted extraits, each with a story to tell — keep scrolling to unveil them.
-            </p>
+          <div className="grid auto-rows-fr grid-cols-5 gap-x-5 gap-y-7">
+            {products.map((product, i) => (
+              <Card key={product.id} product={product} index={i} rows={rows} progress={progress} still={still} />
+            ))}
           </div>
         </div>
-      </section>
-
-      {/* View all — below the section, also giving breathing room before the footer */}
-      <div className="bg-background flex justify-center py-16 md:py-24">
-        <Link
-          to="/shop"
-          className="group inline-flex items-center gap-2.5 text-[11px] font-body font-medium uppercase tracking-[0.2em] text-foreground border border-foreground/25 rounded-full px-9 py-3.5 hover:bg-foreground hover:text-background transition-colors"
-        >
-          View all fragrances
-          <span className="transition-transform group-hover:translate-x-1">→</span>
-        </Link>
       </div>
-    </>
+    </section>
   );
 };
 

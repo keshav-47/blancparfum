@@ -13,8 +13,6 @@ interface AddToCartShortcutProps {
   product: Product;
   /** The shape of the card's picture as a class ("aspect-[3/4]"), or "h-full" where the picture fills the card. */
   picture: string;
-  /** "right" where the name is printed on the picture's left. */
-  corner?: "left" | "right";
 }
 
 /**
@@ -32,7 +30,7 @@ interface AddToCartShortcutProps {
  *
  * Shows nothing for a fragrance that is sold out, or whose sizes are not known.
  */
-const AddToCartShortcut = ({ product, picture, corner = "left" }: AddToCartShortcutProps) => {
+const AddToCartShortcut = ({ product, picture }: AddToCartShortcutProps) => {
   const addToCart = useAddToCart();
   const [asking, setAsking] = useState(false);
   const [state, setState] = useState<"ready" | "adding" | "added">("ready");
@@ -107,9 +105,7 @@ const AddToCartShortcut = ({ product, picture, corner = "left" }: AddToCartShort
           }}
           // An iPhone names no next element when a button is tapped: that is not leaving
           onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}
-          className={`absolute bottom-1.5 max-h-[calc(100%-0.75rem)] w-[190px] max-w-[calc(100%-0.75rem)] divide-y divide-border overflow-y-auto rounded-md border border-border bg-background duration-150 animate-in fade-in-0 ${
-            corner === "left" ? "left-1.5" : "right-1.5"
-          }`}
+          className="absolute bottom-1.5 left-1.5 max-h-[calc(100%-0.75rem)] w-[190px] max-w-[calc(100%-0.75rem)] divide-y divide-border overflow-y-auto rounded-md border border-border bg-background duration-150 animate-in fade-in-0"
         >
           {product.sizes.map((size) => (
             <button
@@ -140,7 +136,7 @@ const AddToCartShortcut = ({ product, picture, corner = "left" }: AddToCartShort
         onClick={tapBag}
         aria-label={only ? `Add ${product.name}, ${only.ml} ml, to cart` : `Choose a size of ${product.name} to add to cart`}
         title="Add to cart"
-        className={`group/add pointer-events-auto absolute bottom-1 flex h-11 w-11 items-center justify-center rounded-full ${corner === "left" ? "left-1" : "right-1"}`}
+        className="group/add pointer-events-auto absolute bottom-1 left-1 flex h-11 w-11 items-center justify-center rounded-full"
       >
         <span
           className={`flex h-9 w-9 items-center justify-center rounded-full border transition-[transform,background-color,color,border-color] duration-200 ease-out group-active/add:scale-90 ${

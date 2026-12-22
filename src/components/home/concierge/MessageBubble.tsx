@@ -42,6 +42,7 @@ const MessageBubble = ({ role, content, streaming, showAvatar, onReveal, onDone 
             : "max-w-[82%] rounded-2xl rounded-bl-md px-4 py-2.5 text-sm font-body leading-relaxed bg-secondary text-foreground border border-border/60"
         }
       >
+        {!isUser && <span className="sr-only">BLANC Concierge: </span>}
         {isUser ? content : <StreamingText text={content} streaming={streaming} onReveal={onReveal} onDone={onDone} />}
       </div>
     </motion.div>

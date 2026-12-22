@@ -22,6 +22,7 @@ import {
   CartSkeleton,
   ProfileSkeleton,
   PageSkeleton,
+  AboutSkeleton,
 } from "@/components/skeletons/PageSkeletons";
 
 // Global Lenis instance
@@ -157,7 +158,7 @@ const App = () => (
                 {/* Old links and bookmarks to a page that is gone lead to the shop */}
                 <Route path="/custom" element={<Navigate to="/shop" replace />} />
                 <Route path="/cart" element={route(<Cart />, <CartSkeleton />)} />
-                <Route path="/about" element={route(<About />, <PageSkeleton />)} />
+                <Route path="/about" element={route(<About />, <AboutSkeleton />)} />
                 <Route path="/contact" element={route(<Contact />, <PageSkeleton />)} />
                 <Route path="/pricing" element={route(<Pricing />, <PageSkeleton />)} />
                 <Route path="/login" element={route(<Login />, <PageSkeleton />)} />

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Phone, Mail, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,7 +87,7 @@ const CompleteProfile = () => {
   return (
     <Layout>
       <SEO title="Complete Your Profile" noindex />
-      <div className="min-h-[80vh] flex items-center justify-center px-4 pt-20">
+      <div className="flex justify-center px-4 pb-16 pt-2 md:pb-24 md:pt-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -97,7 +96,7 @@ const CompleteProfile = () => {
           {/* Header */}
           <div className="text-center space-y-3">
             <img src={logo} alt="BLANC" className="h-16 mx-auto" />
-            <h1 className="font-display text-2xl tracking-wider">Welcome to Blanc</h1>
+            <h1 className="font-display text-2xl">Welcome to Blanc</h1>
             <p className="text-sm font-body text-muted-foreground tracking-wide">
               Complete your profile to get started
             </p>
@@ -107,8 +106,7 @@ const CompleteProfile = () => {
           <div className="space-y-5">
             {/* Name */}
             <div className="space-y-2">
-              <Label className="text-xs font-body uppercase tracking-widest text-muted-foreground">
-                <UserIcon size={12} className="inline mr-1.5" />
+              <Label className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground">
                 Your Name <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -116,16 +114,15 @@ const CompleteProfile = () => {
                 placeholder="Enter your full name"
                 value={name}
                 onChange={(e) => { setName(e.target.value); setErrors((er) => ({ ...er, name: "" })); }}
-                className={`font-body h-12 ${errors.name ? "border-destructive" : ""}`}
+                className={`font-body ${errors.name ? "border-destructive" : ""}`}
                 autoFocus={!hasProviderName}
               />
-              {errors.name && <p className="text-[11px] text-destructive font-body">{errors.name}</p>}
+              {errors.name && <p className="text-xs text-destructive font-body">{errors.name}</p>}
             </div>
 
             {/* Email */}
             <div className="space-y-2">
-              <Label className="text-xs font-body uppercase tracking-widest text-muted-foreground">
-                <Mail size={12} className="inline mr-1.5" />
+              <Label className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground">
                 Email Address <span className="text-destructive">*</span>
               </Label>
               <Input
@@ -133,23 +130,22 @@ const CompleteProfile = () => {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setErrors((er) => ({ ...er, email: "" })); }}
-                className={`font-body h-12 ${errors.email ? "border-destructive" : ""}`}
+                className={`font-body ${errors.email ? "border-destructive" : ""}`}
                 autoFocus={hasProviderName && !hasProviderEmail}
               />
               {errors.email
-                ? <p className="text-[11px] text-destructive font-body">{errors.email}</p>
-                : <p className="text-[11px] text-muted-foreground font-body">Used for order confirmations</p>
+                ? <p className="text-xs text-destructive font-body">{errors.email}</p>
+                : <p className="text-xs text-muted-foreground font-body">Used for order confirmations</p>
               }
             </div>
 
             {/* Phone */}
             <div className="space-y-2">
-              <Label className="text-xs font-body uppercase tracking-widest text-muted-foreground">
-                <Phone size={12} className="inline mr-1.5" />
+              <Label className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground">
                 Phone Number <span className="text-destructive">*</span>
               </Label>
               <div className="flex gap-2">
-                <span className="flex items-center px-3 border border-border rounded-md text-sm text-muted-foreground bg-muted font-body">
+                <span className="flex items-center px-3 border border-border rounded-lg text-sm text-muted-foreground bg-muted font-body">
                   +91
                 </span>
                 <Input
@@ -161,13 +157,13 @@ const CompleteProfile = () => {
                   // After a phone sign-in this is the number that was just verified; the account is created with it
                   readOnly={hasProviderPhone}
                   aria-readonly={hasProviderPhone}
-                  className={`font-body h-12 ${errors.phone ? "border-destructive" : ""} ${hasProviderPhone ? "bg-muted text-muted-foreground" : ""}`}
+                  className={`font-body ${errors.phone ? "border-destructive" : ""} ${hasProviderPhone ? "bg-muted text-muted-foreground" : ""}`}
                   autoFocus={hasProviderName && hasProviderEmail && !hasProviderPhone}
                 />
               </div>
               {errors.phone
-                ? <p className="text-[11px] text-destructive font-body">{errors.phone}</p>
-                : <p className="text-[11px] text-muted-foreground font-body">
+                ? <p className="text-xs text-destructive font-body">{errors.phone}</p>
+                : <p className="text-xs text-muted-foreground font-body">
                     {hasProviderPhone ? "The number you signed in with" : "Used for delivery updates"}
                   </p>
               }
@@ -178,10 +174,9 @@ const CompleteProfile = () => {
           <Button
             onClick={handleSubmit}
             disabled={loading}
-            className="w-full font-body uppercase tracking-widest text-xs h-12 gap-2"
+            size="pill" className="w-full"
           >
             {loading ? "Creating account..." : "Create Account"}
-            {!loading && <ArrowRight size={14} />}
           </Button>
 
           <button

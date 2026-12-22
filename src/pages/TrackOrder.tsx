@@ -73,28 +73,31 @@ const TrackOrder = () => {
   return (
     <Layout>
       <SEO title="Track your order" canonical="/track" noindex />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 md:pt-24 pb-16">
+      <div className="page-width pb-16 pt-2 md:pb-24 md:pt-10"><div className="max-w-2xl">
         {unreachable ? (
-          <div className="py-16 text-center">
-            <h1 className="font-display text-3xl mb-3">We could not load this order</h1>
+          <div className="py-10">
+            <h1 className="title-page mb-3">We could not load this order</h1>
             <p className="text-sm text-muted-foreground font-body mb-8">Please check your connection and try again.</p>
-            <Button onClick={() => window.location.reload()} className="rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium px-8 h-11">
+            <Button onClick={() => window.location.reload()} size="pill">
               Try again
             </Button>
           </div>
         ) : order === undefined ? (
           <div className="space-y-4" aria-busy="true">
-            <Skeleton className="h-9 w-56" />
+            <div className="mb-8">
+              <Skeleton className="h-[45px] w-56 md:h-[60px]" />
+              <Skeleton className="mt-1 h-5 w-44" />
+            </div>
             <Skeleton className="h-40 w-full rounded-xl" />
             <Skeleton className="h-28 w-full rounded-xl" />
           </div>
         ) : order === null ? (
-          <div className="py-16 text-center">
-            <h1 className="font-display text-3xl mb-3">Order not found</h1>
-            <p className="text-sm text-muted-foreground font-body mb-8 max-w-sm mx-auto">
+          <div className="py-10">
+            <h1 className="title-page mb-3">Order not found</h1>
+            <p className="text-sm text-muted-foreground font-body mb-8 max-w-sm">
               This link does not lead to an order. Open it again from our message, or sign in to see your orders.
             </p>
-            <Button asChild className="rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium px-8 h-11">
+            <Button asChild size="pill">
               <Link to="/profile">My orders</Link>
             </Button>
           </div>
@@ -102,12 +105,12 @@ const TrackOrder = () => {
           <>
             <div className="flex flex-wrap items-start justify-between gap-3 mb-8">
               <div>
-                <h1 className="font-display text-3xl">Order #{order.reference}</h1>
+                <h1 className="title-page">Order #{order.reference}</h1>
                 {placed && isValid(placed) && (
                   <p className="mt-1 text-sm text-muted-foreground font-body">Placed on {format(placed, "d MMMM yyyy")}</p>
                 )}
               </div>
-              <span className={`text-[10px] uppercase tracking-[0.15em] font-body font-medium px-3 py-1 rounded-full ${statusBadge[order.status]}`}>
+              <span className={`text-xs uppercase tracking-[0.12em] font-body font-medium px-3 py-1 rounded-full ${statusBadge[order.status]}`}>
                 {order.status === "cancelled" && order.refunded ? "Cancelled · Refunded" : order.status}
               </span>
             </div>
@@ -116,10 +119,10 @@ const TrackOrder = () => {
               {shipment && progress ? (
                 <>
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <p className="flex items-center gap-2 text-[11px] font-body font-medium uppercase tracking-[0.15em]">
+                    <p className="flex items-center gap-2 text-xs font-body font-medium uppercase tracking-[0.12em]">
                       <Truck size={14} strokeWidth={1.5} /> {shipmentStatusLabel[shipment.status]}
                     </p>
-                    {expectedDay && <p className="text-[11px] text-muted-foreground font-body">Expected {expectedDay}</p>}
+                    {expectedDay && <p className="text-xs text-muted-foreground font-body">Expected {expectedDay}</p>}
                   </div>
 
                   {progress.kind === "on_track" ? (
@@ -129,7 +132,7 @@ const TrackOrder = () => {
                         return (
                           <li key={step} aria-current={index === progress.reached ? "step" : undefined}>
                             <span className={`block h-1 rounded-full ${reached ? "bg-foreground" : "bg-border"}`} />
-                            <span className={`mt-1.5 block text-[10px] font-body leading-tight ${reached ? "text-foreground" : "text-muted-foreground"}`}>
+                            <span className={`mt-1.5 block text-xs font-body leading-tight ${reached ? "text-foreground" : "text-muted-foreground"}`}>
                               {step}
                             </span>
                           </li>
@@ -153,7 +156,7 @@ const TrackOrder = () => {
                         href={trackingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex flex-shrink-0 items-center gap-1 text-accent hover:underline"
+                        className="inline-flex flex-shrink-0 items-center gap-1 underline underline-offset-4"
                       >
                         Track on courier site <ExternalLink size={12} />
                       </a>
@@ -175,13 +178,13 @@ const TrackOrder = () => {
             </div>
 
             <div className="mt-4 rounded-xl border border-border p-5 sm:p-6">
-              <h2 className="mb-3 flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-body font-medium">
+              <h2 className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted-foreground font-body font-medium">
                 <Package size={14} strokeWidth={1.5} /> In this order
               </h2>
               <ul className="divide-y divide-border">
                 {order.items.map((item, index) => (
                   <li key={index} className="flex justify-between gap-3 py-2.5 text-sm font-body first:pt-0 last:pb-0">
-                    <span className="min-w-0 break-words">{item.name} <span className="text-muted-foreground">({item.size}ml)</span></span>
+                    <span className="min-w-0 break-words">{item.name} <span className="text-muted-foreground">({item.size} ml)</span></span>
                     <span className="flex-shrink-0 text-muted-foreground">&times; {item.quantity}</span>
                   </li>
                 ))}
@@ -195,7 +198,7 @@ const TrackOrder = () => {
             </p>
           </>
         )}
-      </div>
+      </div></div>
     </Layout>
   );
 };

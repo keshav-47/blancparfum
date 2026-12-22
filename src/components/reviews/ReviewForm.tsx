@@ -44,12 +44,12 @@ const ReviewForm = ({ productId, written, onSaved, onCancel }: Props) => {
   return (
     <form onSubmit={save} noValidate className="space-y-4">
       <div>
-        <p className="mb-1.5 text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">Your rating</p>
+        <p className="mb-1.5 text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">Your rating</p>
         <StarInput value={rating} onChange={(chosen) => { setRating(chosen); setProblem(""); }} disabled={saving} />
       </div>
 
       <div>
-        <label htmlFor={`review-body-${productId}`} className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">
+        <label htmlFor={`review-body-${productId}`} className="text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">
           Your review (optional)
         </label>
         <Textarea
@@ -59,24 +59,24 @@ const ReviewForm = ({ productId, written, onSaved, onCancel }: Props) => {
           rows={4}
           maxLength={REVIEW_LIMIT}
           placeholder="How does it smell on you? How long does it last?"
-          className="mt-1.5 resize-none font-body text-sm placeholder:text-muted-foreground/45"
+          className="mt-1.5 resize-none font-body"
         />
-        <p className="mt-1 text-right text-[10px] text-muted-foreground font-body">{body.length}/{REVIEW_LIMIT}</p>
+        <p className="mt-1 text-right text-xs text-muted-foreground font-body">{body.length}/{REVIEW_LIMIT}</p>
       </div>
 
       {problem && <p role="alert" className="text-[12px] text-destructive font-body">{problem}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={saving} className="rounded-full px-6 text-[11px] uppercase tracking-[0.15em] font-body font-medium">
+        <Button type="submit" disabled={saving} size="pill" className="px-6">
           {saving ? "Saving…" : written?.status ? "Save changes" : "Submit review"}
         </Button>
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={saving} className="rounded-full text-[11px] uppercase tracking-[0.15em] font-body font-medium">
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={saving} className="rounded-full text-xs uppercase tracking-[0.12em] font-body font-medium">
             Cancel
           </Button>
         )}
       </div>
-      <p className="text-[11px] text-muted-foreground font-body leading-relaxed">
+      <p className="text-xs text-muted-foreground font-body leading-relaxed">
         We read every review before it appears. It is shown with your first name and the first letter of your surname.
         {written?.status === "published" ? " Changing it sends it back to us for approval." : ""}
       </p>

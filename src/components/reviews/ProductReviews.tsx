@@ -76,17 +76,17 @@ const ProductReviews = ({ productId, reviews }: Props) => {
             ) : mine.status && mine.rating != null ? (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">Your review</p>
-                  <span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-body font-medium uppercase tracking-[0.13em] text-muted-foreground">
+                  <p className="text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">Your review</p>
+                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">
                     {myReviewStatusLabel[mine.status]}
                   </span>
                 </div>
                 <div className="mt-2"><Stars rating={mine.rating} size={16} /></div>
                 {mine.body && <p className="mt-2 whitespace-pre-line break-words font-body text-sm text-muted-foreground">{mine.body}</p>}
                 <Button
-                  variant="outline"
+                  variant="line"
                   onClick={() => setWriting(true)}
-                  className="mt-4 rounded-full text-[11px] uppercase tracking-[0.15em] font-body font-medium"
+                  size="pill" className="mt-4"
                 >
                   Edit your review
                 </Button>
@@ -99,7 +99,7 @@ const ProductReviews = ({ productId, reviews }: Props) => {
                 </div>
                 <Button
                   onClick={() => setWriting(true)}
-                  className="flex-shrink-0 rounded-full px-6 text-[11px] uppercase tracking-[0.15em] font-body font-medium"
+                  size="pill" className="flex-shrink-0 px-6"
                 >
                   Write a review
                 </Button>
@@ -115,20 +115,20 @@ const ProductReviews = ({ productId, reviews }: Props) => {
                 <li key={`${review.reviewerName}-${review.writtenAt}-${index}`} className="py-6 first:pt-0">
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <Stars rating={review.rating} />
-                    <time dateTime={review.writtenAt} className="font-body text-[11px] text-muted-foreground">
+                    <time dateTime={review.writtenAt} className="font-body text-xs text-muted-foreground">
                       {format(new Date(review.writtenAt), "d MMM yyyy")}
                     </time>
                   </div>
                   {review.body && <p className="mt-3 whitespace-pre-line break-words font-body text-sm leading-relaxed">{review.body}</p>}
                   <p className="mt-3 flex items-center gap-1.5 font-body text-[12px] text-muted-foreground">
                     <span className="font-medium text-foreground">{review.reviewerName}</span>
-                    <BadgeCheck size={13} strokeWidth={1.5} className="text-accent" aria-hidden />
+                    <BadgeCheck size={13} strokeWidth={1.5} className="text-muted-foreground" aria-hidden />
                     Verified buyer
                   </p>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 font-body text-[11px] text-muted-foreground">
+            <p className="mt-6 font-body text-xs text-muted-foreground">
               Every review here is from a customer who has received this perfume.
             </p>
           </>

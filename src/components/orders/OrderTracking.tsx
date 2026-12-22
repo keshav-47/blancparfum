@@ -55,10 +55,10 @@ const OrderTracking = ({ order }: { order: Order }) => {
   return (
     <div className="mt-4 rounded-lg bg-secondary/40 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-[11px] font-body font-medium uppercase tracking-[0.15em]">
+        <p className="flex items-center gap-2 text-xs font-body font-medium uppercase tracking-[0.12em]">
           <Truck size={14} strokeWidth={1.5} /> {shipmentStatusLabel[shipment.status]}
         </p>
-        {expectedDay && <p className="text-[11px] text-muted-foreground font-body">Expected {expectedDay}</p>}
+        {expectedDay && <p className="text-xs text-muted-foreground font-body">Expected {expectedDay}</p>}
       </div>
 
       {progress.kind === "on_track" ? (
@@ -68,7 +68,7 @@ const OrderTracking = ({ order }: { order: Order }) => {
             return (
               <li key={step} aria-current={index === progress.reached ? "step" : undefined}>
                 <span className={`block h-1 rounded-full ${reached ? "bg-foreground" : "bg-border"}`} />
-                <span className={`mt-1.5 block text-[10px] font-body leading-tight ${reached ? "text-foreground" : "text-muted-foreground"}`}>
+                <span className={`mt-1.5 block text-xs font-body leading-tight ${reached ? "text-foreground" : "text-muted-foreground"}`}>
                   {step}
                 </span>
               </li>
@@ -90,7 +90,7 @@ const OrderTracking = ({ order }: { order: Order }) => {
             href={trackingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex flex-shrink-0 items-center gap-1 text-accent hover:underline"
+            className="inline-flex flex-shrink-0 items-center gap-1 text-foreground underline underline-offset-4"
           >
             Track on courier site <ExternalLink size={12} />
           </a>
@@ -108,7 +108,7 @@ const OrderTracking = ({ order }: { order: Order }) => {
         type="button"
         onClick={toggleHistory}
         aria-expanded={historyOpen}
-        className="mt-3 inline-flex items-center gap-1 text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground transition-colors hover:text-foreground"
+        className="mt-3 inline-flex items-center gap-1 text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
       >
         {historyOpen ? "Hide" : "Show"} delivery history
         <ChevronDown size={12} className={`transition-transform ${historyOpen ? "rotate-180" : ""}`} />

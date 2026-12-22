@@ -16,7 +16,7 @@ const DeliveryTimeline = ({ events }: { events: ShipmentEvent[] }) => {
             className={`absolute -left-[5px] top-1.5 h-[9px] w-[9px] rounded-full ${index === 0 ? "bg-foreground" : "bg-border"}`}
           />
           <p className={`text-sm font-body ${index === 0 ? "font-medium" : "text-muted-foreground"}`}>{event.description}</p>
-          <p className="text-[11px] text-muted-foreground font-body">
+          <p className="text-xs text-muted-foreground font-body">
             {[event.location, formatDeliveryTime(event.occurredAt)].filter(Boolean).join(" · ")}
           </p>
         </li>

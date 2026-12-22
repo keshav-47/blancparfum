@@ -218,14 +218,10 @@ describe("the cart shortcut on a fragrance's card", () => {
     expect(addToCart).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps clear of the floating buttons at the screen's right edge, unless the card needs its left corner", () => {
-    const { rerender } = render(<AddToCartShortcut product={fragrance(5)} picture="h-full" />);
-    expect(shortcut()).toHaveClass("left-1");
-    expect(shortcut()).not.toHaveClass("right-1");
+  it("keeps clear of the floating buttons at the screen's right edge", () => {
+    render(<AddToCartShortcut product={fragrance(5)} picture="h-full" />);
 
-    rerender(<AddToCartShortcut product={fragrance(5)} picture="h-full" corner="right" />);
-    expect(shortcut()).toHaveClass("right-1");
-    expect(shortcut()).not.toHaveClass("left-1");
+    expect(shortcut()).toHaveClass("left-1");
   });
 
   it("is always in sight and large enough for a thumb, and lets taps beside it through to the card", () => {

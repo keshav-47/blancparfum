@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowRight } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 import { heroSlides, shopAddressFor, SLIDE_MS } from "@/components/home/heroSlides";
 import { FETCH_FIRST, pictureOf } from "@/lib/images";
 
@@ -100,20 +100,13 @@ const HeroSwipe = () => {
                 {/* Dark only where the words are, so the picture keeps its colour */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15" />
 
-                <div className="absolute inset-x-0 bottom-0 px-5 pb-[5.5rem]">
-                  <p className="mb-3 text-[11px] font-body font-medium uppercase tracking-[0.3em] text-white/70">
-                    {slide.label}
-                  </p>
+                <div className="absolute inset-x-0 bottom-0 px-4 pb-[5.5rem]">
                   <Title className="mb-7 whitespace-pre-line font-display text-[3.4rem] font-semibold leading-[0.95] text-white">
                     {slide.title}
                   </Title>
-                  <button
-                    onClick={() => navigate(shopAddressFor(slide))}
-                    className="inline-flex h-12 items-center gap-3 rounded-full border border-white/50 bg-white/10 px-7 text-[11px] font-body font-medium uppercase tracking-[0.25em] text-white transition-transform duration-150 ease-out active:scale-[0.97]"
-                  >
+                  <Button size="pill" onClick={() => navigate(shopAddressFor(slide))} className="bg-white text-foreground hover:bg-white/85">
                     {slide.cta}
-                    <ArrowRight size={14} />
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -122,7 +115,7 @@ const HeroSwipe = () => {
       </div>
 
       {/* Which slide is showing, and how long it has left. Each mark is a thumb-sized button. */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex gap-2 px-5 pb-5">
+      <div className="absolute inset-x-0 bottom-0 z-10 flex gap-2 px-4 pb-5">
         {heroSlides.map((slide, index) => (
           <button
             key={slide.label}

@@ -130,7 +130,7 @@ const Shop = () => {
                     type="button"
                     onClick={() => show(key)}
                     aria-pressed={filter === key}
-                    className={`h-10 rounded-full px-[15px] font-body text-[11px] max-[359px]:px-[11px] max-[359px]:tracking-[0.1em] font-medium uppercase tracking-[0.15em] transition-colors duration-200 ${
+                    className={`h-10 rounded-full px-[15px] font-body text-xs max-[359px]:px-[11px] max-[359px]:tracking-[0.12em] font-medium uppercase tracking-[0.12em] transition-colors duration-200 ${
                       filter === key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >

@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import Magnetic from "@/components/animations/Magnetic";
+import { Button } from "@/components/ui/button";
 import { heroSlides as slides, shopAddressFor, SLIDE_MS } from "@/components/home/heroSlides";
 import { FETCH_FIRST, pictureOf } from "@/lib/images";
 
@@ -50,15 +49,17 @@ const HeroCarousel = () => {
               alt={slides[current].title}
               {...(current === 0 ? FETCH_FIRST : null)}
               decoding="async"
-              className="w-full h-full object-cover opacity-60"
+              className="w-full h-full object-cover"
             />
           </motion.div>
         </AnimatePresence>
       </motion.div>
+      {/* Dark only where the words are, so the picture keeps its colour */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
 
       {/* Content - bottom left aligned, drifts up + fades on scroll */}
       <motion.div style={{ y: contentY, opacity: contentOpacity }} className="absolute inset-0 flex items-end">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pb-24 md:pb-32 w-full">
+        <div className="page-width pb-28">
           <AnimatePresence mode="wait">
             <motion.div
               key={current}
@@ -68,9 +69,6 @@ const HeroCarousel = () => {
               transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
               className="max-w-xl"
             >
-              <p className="text-[11px] font-body font-medium uppercase tracking-[0.3em] text-white/50 mb-4">
-                {slides[current].label}
-              </p>
               {/* Headline — masked per-line rise */}
               <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold text-white leading-[0.95] mb-8 whitespace-pre-line break-words">
                 {slides[current].title.split("\n").map((line, i) => (
@@ -86,56 +84,31 @@ const HeroCarousel = () => {
                   </span>
                 ))}
               </h1>
-              <Magnetic strength={0.4}>
-                <button
-                  onClick={() => navigate(shopAddressFor(slides[current]))}
-                  className="group inline-flex items-center gap-3 text-[11px] font-body font-medium uppercase tracking-[0.25em] text-white/80 hover:text-white transition-colors duration-300"
-                >
-                  {slides[current].cta}
-                  <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
-              </Magnetic>
+              <Button size="pill" onClick={() => navigate(shopAddressFor(slides[current]))} className="bg-white text-foreground hover:bg-white/85">
+                {slides[current].cta}
+              </Button>
             </motion.div>
           </AnimatePresence>
         </div>
       </motion.div>
 
-      {/* Slide indicators - right side */}
-      <div className="absolute right-6 md:right-12 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-10">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrent(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            className={`w-0.5 transition-all duration-500 ${
-              i === current ? "h-10 bg-white" : "h-5 bg-white/30 hover:bg-white/50"
-            }`}
-          />
-        ))}
-      </div>
-
-      {/* Scroll cue */}
-      <motion.div
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 z-10"
-        style={{ opacity: contentOpacity }}
-      >
-        <span className="text-[9px] font-body uppercase tracking-[0.35em] text-white/40">Scroll</span>
-        <div className="relative h-10 w-px overflow-hidden bg-white/15">
-          <motion.div
-            className="absolute inset-x-0 top-0 h-1/2 bg-white/70"
-            animate={reduce ? {} : { y: ["-100%", "200%"] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          />
+      {/* Which slide is showing, and how long it has left: the same marks as on a phone */}
+      <div className="absolute inset-x-0 bottom-8 z-10">
+        <div className="page-width flex gap-2">
+          {slides.map((slide, i) => (
+            <button
+              key={slide.label}
+              onClick={() => setCurrent(i)}
+              aria-label={`Show ${slide.label}`}
+              aria-current={i === current}
+              className="relative h-10 w-14"
+            >
+              <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 overflow-hidden rounded-full bg-white/35">
+                {i === current && <span className="fill-across absolute inset-0 bg-white" style={{ animationDuration: `${SLIDE_MS}ms` }} />}
+              </span>
+            </button>
+          ))}
         </div>
-      </motion.div>
-
-      {/* Bottom progress bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10">
-        <div
-          key={current}
-          className="fill-across h-full bg-white/40"
-          style={{ animationDuration: `${SLIDE_MS}ms` }}
-        />
       </div>
     </section>
   );

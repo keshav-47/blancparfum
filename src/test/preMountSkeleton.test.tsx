@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import Navbar from "@/components/layout/Navbar";
 import {
+  AboutSkeleton,
   CartSkeleton,
   CollectionDetailSkeleton,
   HomeSkeleton,
@@ -62,7 +63,7 @@ describe("the skeleton index.html draws before the app has loaded", () => {
     ["/cart", <CartSkeleton key="cart" />],
     ["/cart/", <CartSkeleton key="cart-slash" />],
     ["/profile", <ProfileSkeleton key="profile" />],
-    ["/about", <PageSkeleton key="about" />],
+    ["/about", <AboutSkeleton key="about" />],
     ["/login", <PageSkeleton key="login" />],
     ["/no-such-page", <PageSkeleton key="missing" />],
   ])("draws for %s the same blocks as the app's own skeleton for that page", (address, skeleton) => {

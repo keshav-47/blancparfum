@@ -15,12 +15,16 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        // The shop's second kind of button: a hairline that fills on hover
+        line: "border border-foreground/25 text-foreground hover:border-foreground hover:bg-foreground hover:text-background",
       },
       size: {
         default: "h-10 px-4 py-2",
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        // Every button of the shop itself (the admin panel uses the sizes above)
+        pill: "h-12 rounded-full px-8 font-body text-xs uppercase tracking-[0.12em]",
       },
     },
     defaultVariants: {

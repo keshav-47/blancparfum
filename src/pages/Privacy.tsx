@@ -5,12 +5,11 @@ import SEO from "@/components/SEO";
 const Privacy = () => (
   <Layout>
     <SEO title="Privacy Policy" canonical="/privacy" />
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-6 md:pt-28 pb-20">
+    <div className="page-width pb-16 pt-2 md:pb-24 md:pt-10">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Legal</p>
-        <h1 className="font-display text-4xl md:text-5xl font-semibold mb-10">Privacy Policy</h1>
+        <h1 className="title-page mb-6 md:mb-8">Privacy Policy</h1>
 
-        <div className="space-y-8 font-body text-sm text-muted-foreground leading-relaxed">
+        <div className="max-w-2xl space-y-8 font-body text-sm leading-[1.7] text-foreground/75">
           <p>Last updated: April 2026</p>
 
           <section>
@@ -37,7 +36,7 @@ const Privacy = () => (
             <h2 className="font-display text-xl text-foreground mb-3">3. Third-Party Services</h2>
             <p>We use the following third-party services to operate:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li><strong className="text-foreground">Razorpay</strong> — Payment processing. Subject to <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Razorpay's Privacy Policy</a>.</li>
+              <li><strong className="text-foreground">Razorpay</strong> — Payment processing. Subject to <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">Razorpay's Privacy Policy</a>.</li>
               <li><strong className="text-foreground">Firebase</strong> — Phone authentication.</li>
               <li><strong className="text-foreground">Google Sign-In</strong> — OAuth authentication.</li>
               <li><strong className="text-foreground">Brevo</strong> — Transactional emails.</li>
@@ -68,7 +67,7 @@ const Privacy = () => (
 
           <section>
             <h2 className="font-display text-xl text-foreground mb-3">7. Contact Us</h2>
-            <p>For any privacy-related questions or requests, contact us at <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a>.</p>
+            <p>For any privacy-related questions or requests, contact us at <a href="mailto:customercare@blancparfum.in" className="text-foreground underline underline-offset-4">customercare@blancparfum.in</a>.</p>
           </section>
         </div>
       </motion.div>

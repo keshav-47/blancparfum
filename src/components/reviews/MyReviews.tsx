@@ -52,11 +52,11 @@ const MyReviews = () => {
       {reviews.map((review) => (
         <div key={review.productId} className="border border-border rounded-xl p-4 sm:p-6 overflow-hidden">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <Link to={`/product/${review.productId}`} className="font-display text-lg transition-colors hover:text-accent">
+            <Link to={`/product/${review.productId}`} className="font-display text-lg transition-colors hover:text-muted-foreground">
               {review.productName}
             </Link>
             {review.status && (
-              <span className={`flex-shrink-0 rounded-full px-3 py-1 text-[10px] font-body font-medium uppercase tracking-[0.13em] ${
+              <span className={`flex-shrink-0 rounded-full px-3 py-1 text-xs font-body font-medium uppercase tracking-[0.12em] ${
                 review.status === "published" ? "bg-green-50 text-green-700" : "bg-secondary text-muted-foreground"
               }`}>
                 {myReviewStatusLabel[review.status]}
@@ -69,9 +69,9 @@ const MyReviews = () => {
               <div className="mt-2"><Stars rating={review.rating} size={16} /></div>
               {review.body && <p className="mt-2 whitespace-pre-line break-words font-body text-sm text-muted-foreground">{review.body}</p>}
               <Button
-                variant="outline"
+                variant="line"
                 onClick={() => setWritingFor(review)}
-                className="mt-4 rounded-full text-[11px] uppercase tracking-[0.15em] font-body font-medium"
+                size="pill" className="mt-4"
               >
                 Edit your review
               </Button>
@@ -81,7 +81,7 @@ const MyReviews = () => {
               <p className="mt-1 font-body text-sm text-muted-foreground">You have not reviewed this perfume yet.</p>
               <Button
                 onClick={() => setWritingFor(review)}
-                className="mt-4 rounded-full px-6 text-[11px] uppercase tracking-[0.15em] font-body font-medium"
+                size="pill" className="mt-4 px-6"
               >
                 Write a review
               </Button>
@@ -93,7 +93,7 @@ const MyReviews = () => {
       <Dialog open={writingFor !== null} onOpenChange={(open) => { if (!open) setWritingFor(null); }}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" data-lenis-prevent>
           <DialogHeader>
-            <DialogTitle className="font-display text-xl tracking-wider">{writingFor?.productName}</DialogTitle>
+            <DialogTitle className="font-display text-xl">{writingFor?.productName}</DialogTitle>
             <DialogDescription className="font-body">How are you finding it?</DialogDescription>
           </DialogHeader>
           {writingFor && (

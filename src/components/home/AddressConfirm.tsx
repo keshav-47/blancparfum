@@ -35,17 +35,17 @@ const AddressConfirm = ({ draft }: { draft?: AssistantAddressDraft }) => {
     return (
       <div>
         <p className="text-sm font-body mb-3">Sign in to save your shipping address.</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => { dispatch(clearPendingAction()); dispatch(closeChat()); navigate(`/login?returnTo=${encodeURIComponent("/?concierge=open")}`); }}
-            className="rounded-full text-[11px] uppercase tracking-[0.15em] h-10 font-body font-medium"
+            size="pill"
           >
             Sign in
           </Button>
           <Button
-            variant="outline"
+            variant="line"
             onClick={() => decline("No worries — sign in whenever you'd like to save an address.")}
-            className="rounded-full text-[11px] uppercase tracking-[0.15em] h-10 font-body font-medium"
+            size="pill"
           >
             Not now
           </Button>

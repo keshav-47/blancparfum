@@ -77,9 +77,9 @@ const ProductDetail = () => {
   if (!product) {
     return (
       <Layout>
-        <div className="container mx-auto py-32 text-center">
-          <h1 className="mb-4 font-display text-3xl">Product not found</h1>
-          <Link to="/shop" className="font-body text-sm text-accent hover:underline">Return to shop</Link>
+        <div className="page-width flex min-h-[60vh] flex-col items-start justify-center">
+          <h1 className="title-page">Fragrance not found</h1>
+          <Button asChild size="pill" className="mt-8"><Link to="/shop">Return to shop</Link></Button>
         </div>
       </Layout>
     );
@@ -238,7 +238,7 @@ const Words = ({ product, reviews }: { product: Product; reviews: Reviews | null
         onClick={add}
         disabled={!canBuy}
         aria-busy={adding}
-        className="mt-5 h-14 w-full rounded-full font-body text-[11px] font-medium uppercase tracking-[0.15em]"
+        size="pill" className="mt-5 w-full"
       >
         {canBuy ? `Add to cart — ${rupees(size.price)}` : "Sold out"}
       </Button>

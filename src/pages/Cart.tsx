@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Minus, Plus, X, ArrowLeft, ChevronRight, Gift, ShoppingBag, Store, Truck } from "lucide-react";
+import { Minus, Plus, X, ArrowLeft, Gift } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -249,14 +249,11 @@ const Cart = () => {
   if (items.length === 0) {
     return (
       <Layout>
-        <div className="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center">
-          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-6">
-            <ShoppingBag size={24} className="text-muted-foreground" strokeWidth={1.5} />
-          </div>
-          <h2 className="font-display text-3xl mb-2">Your Cart is Empty</h2>
-          <p className="text-muted-foreground font-body text-sm mb-8 max-w-xs">Discover our fragrances and find your signature scent.</p>
-          <Button asChild className="rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium px-8 h-11">
-            <Link to="/shop">Shop Now</Link>
+        <div className="page-width flex min-h-[60vh] flex-col items-start justify-center py-16">
+          <h1 className="title-page">Your cart is empty</h1>
+          <p className="mt-3 font-body text-muted-foreground">The fragrances you add will be kept here.</p>
+          <Button asChild size="pill" className="mt-8">
+            <Link to="/shop">Go to the shop</Link>
           </Button>
         </div>
       </Layout>
@@ -266,18 +263,18 @@ const Cart = () => {
   return (
     <Layout>
       <SEO title="Shopping Cart" canonical="/cart" noindex />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-4 md:pt-24 pb-16 overflow-hidden">
+      <div className="page-width overflow-hidden pb-16 md:pb-24 md:pt-4">
         <Link
           to="/shop"
-          className="group inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors text-[11px] font-body font-medium uppercase tracking-[0.15em] mb-10"
+          className="inline-flex h-11 items-center gap-2 font-body text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" /> Continue Shopping
+          <ArrowLeft size={16} strokeWidth={1.5} /> Continue shopping
         </Link>
 
-        <h1 className="font-display text-4xl font-semibold mb-10">Shopping Cart</h1>
+        <h1 className="title-page mb-6 md:mb-9">Shopping cart</h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          <div className="lg:col-span-2 space-y-0 divide-y divide-border">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px] lg:gap-[72px]">
+          <div className="divide-y divide-border">
             {items.map((item, i) => (
               <motion.div
                 key={`${item.productId}-${item.size}`}
@@ -292,32 +289,35 @@ const Cart = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start">
                     <div>
-                      <Link to={`/product/${item.productId}`} className="hover:text-accent transition-colors">
-                        <h3 className="font-display text-lg">{item.name}</h3>
+                      <Link to={`/product/${item.productId}`} className="transition-colors hover:text-muted-foreground">
+                        <h2 className="font-display text-[19px] font-medium leading-tight">{item.name}</h2>
                       </Link>
-                      <p className="text-[11px] text-muted-foreground uppercase tracking-[0.15em] font-body">{item.size}ml</p>
+                      <p className="mt-1 font-body text-[13px] text-muted-foreground">{item.size} ml</p>
                     </div>
                     <button
                       onClick={() => change(dispatch(removeItemFromCart({ productId: item.productId, size: item.size })))}
-                      className="text-muted-foreground hover:text-foreground transition-colors p-1 -mr-1"
+                      aria-label={`Remove ${item.name}, ${item.size} ml`}
+                      className="-mr-3 -mt-2.5 flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
                     >
-                      <X size={16} strokeWidth={1.5} />
+                      <X size={18} strokeWidth={1.5} />
                     </button>
                   </div>
-                  <div className="flex items-center justify-between mt-4">
+                  <div className="mt-3 flex items-center justify-between">
                     <div className="inline-flex items-center border border-border rounded-full overflow-hidden">
                       <button
                         onClick={() => change(dispatch(updateItemQuantity({ productId: item.productId, size: item.size, quantity: item.quantity - 1 })))}
-                        className="w-8 h-8 flex items-center justify-center hover:bg-secondary transition-colors"
+                        aria-label="One less"
+                        className="flex h-10 w-10 items-center justify-center transition-colors hover:bg-secondary"
                       >
-                        <Minus size={12} />
+                        <Minus size={14} strokeWidth={1.5} />
                       </button>
-                      <span className="text-sm font-body w-7 text-center">{item.quantity}</span>
+                      <span className="w-6 text-center font-body text-sm">{item.quantity}</span>
                       <button
                         onClick={() => change(dispatch(updateItemQuantity({ productId: item.productId, size: item.size, quantity: item.quantity + 1 })))}
-                        className="w-8 h-8 flex items-center justify-center hover:bg-secondary transition-colors"
+                        aria-label="One more"
+                        className="flex h-10 w-10 items-center justify-center transition-colors hover:bg-secondary"
                       >
-                        <Plus size={12} />
+                        <Plus size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                     <p className="font-body font-medium">{"\u20B9"}{(item.price * item.quantity).toLocaleString("en-IN")}</p>
@@ -328,8 +328,8 @@ const Cart = () => {
           </div>
 
           <div className="lg:sticky lg:top-24 self-start">
-            <div className="bg-secondary/50 rounded-2xl p-8">
-              <h3 className="font-display text-xl mb-6">Order Summary</h3>
+            <div className="rounded-xl bg-secondary/50 p-6 md:p-8">
+              <h2 className="mb-5 font-display text-[22px] leading-tight">Order summary</h2>
               <div className="space-y-3 text-sm font-body">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
@@ -338,12 +338,12 @@ const Cart = () => {
                 {discount > 0 && coupon && (
                   <div className="flex justify-between gap-3">
                     <span className="min-w-0 break-words text-muted-foreground">Discount ({coupon.code})</span>
-                    <span className="flex-shrink-0 text-accent font-medium">&minus;{rupees(discount)}</span>
+                    <span className="flex-shrink-0">&minus;{rupees(discount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
-                  <span className="text-accent font-medium">Free</span>
+                  <span>Free</span>
                 </div>
                 <div className="border-t border-border pt-4 mt-4 flex justify-between font-medium text-base">
                   <span>Total</span>
@@ -357,12 +357,12 @@ const Cart = () => {
               )}
               <Button
                 onClick={() => openCheckout()}
-                className="w-full mt-6 h-12 rounded-full uppercase tracking-[0.15em] text-[11px] font-body font-medium"
+                size="pill" className="w-full mt-6"
               >
-                Proceed to Checkout
+                Checkout
               </Button>
               {!isAuthenticated && (
-                <p className="text-[11px] text-muted-foreground text-center mt-3 font-body">
+                <p className="mt-3 text-center font-body text-xs leading-relaxed text-muted-foreground">
                   Choose in-store checkout or sign in for delivery. Discount codes apply to delivery orders.
                 </p>
               )}
@@ -375,27 +375,27 @@ const Cart = () => {
         {/* Scrolls inside itself on a short screen; data-lenis-prevent leaves the wheel to the dialog */}
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" data-lenis-prevent>
           <DialogHeader>
-            <DialogTitle className="font-display text-xl tracking-wider">Checkout</DialogTitle>
+            <DialogTitle className="font-display text-xl">Checkout</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-2 rounded-full bg-secondary/60 p-1">
+            <div className="grid grid-cols-2 rounded-full border border-border p-1">
               <button
                 type="button"
                 onClick={() => setCheckoutMode("delivery")}
-                className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-[11px] font-body font-medium uppercase tracking-[0.13em] transition-colors ${
-                  checkoutMode === "delivery" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"
+                className={`h-10 rounded-full font-body text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
+                  checkoutMode === "delivery" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Truck size={13} /> Delivery
+                Delivery
               </button>
               <button
                 type="button"
                 onClick={() => setCheckoutMode("in_store")}
-                className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-[11px] font-body font-medium uppercase tracking-[0.13em] transition-colors ${
-                  checkoutMode === "in_store" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"
+                className={`h-10 rounded-full font-body text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
+                  checkoutMode === "in_store" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Store size={13} /> In-store
+                In-store
               </button>
             </div>
 
@@ -409,14 +409,14 @@ const Cart = () => {
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Button
                       onClick={() => navigate("/login?returnTo=/cart")}
-                      className="rounded-full uppercase tracking-[0.15em] text-[11px] h-11 font-body font-medium"
+                      size="pill"
                     >
                       Sign in
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="line"
                       onClick={() => setCheckoutMode("in_store")}
-                      className="rounded-full uppercase tracking-[0.15em] text-[11px] h-11 font-body font-medium"
+                      size="pill"
                     >
                       Use in-store
                     </Button>
@@ -462,10 +462,10 @@ const Cart = () => {
                           <p className="text-sm font-body font-medium flex items-center gap-2">
                             {addr.label}
                             {addr.isDefault && (
-                              <span className="text-[9px] uppercase tracking-[0.1em] bg-accent text-accent-foreground px-2 py-0.5 rounded-full font-medium">Default</span>
+                              <span className="text-xs uppercase tracking-[0.12em] bg-secondary text-muted-foreground px-2.5 py-0.5 rounded-full font-medium">Default</span>
                             )}
                           </p>
-                          <p className="text-[11px] text-muted-foreground font-body mt-1 leading-relaxed">
+                          <p className="text-xs text-muted-foreground font-body mt-1 leading-relaxed">
                             {addr.street}, {addr.city}, {addr.state} - {addr.zip}
                           </p>
                         </div>
@@ -477,7 +477,7 @@ const Cart = () => {
                   ))}
                   <button
                     onClick={() => { setShowAddrForm(true); setAddrForm(emptyAddress); }}
-                    className="w-full text-[11px] text-muted-foreground hover:text-foreground font-body font-medium uppercase tracking-[0.15em] py-2 transition-colors"
+                    className="w-full text-xs text-muted-foreground hover:text-foreground font-body font-medium uppercase tracking-[0.12em] py-2 transition-colors"
                   >
                     + Add new address
                   </button>
@@ -494,14 +494,14 @@ const Cart = () => {
                         <span className="flex items-center gap-1.5 text-sm font-body font-medium">
                           <Gift size={14} strokeWidth={1.5} /> This order is a gift
                         </span>
-                        <span className="mt-0.5 block text-[11px] text-muted-foreground font-body leading-relaxed">
+                        <span className="mt-0.5 block text-xs text-muted-foreground font-body leading-relaxed">
                           We leave the prices out of the parcel. No extra charge.
                         </span>
                       </label>
                     </div>
                     {isGift && (
                       <div className="mt-3">
-                        <label htmlFor="gift-note" className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                        <label htmlFor="gift-note" className="text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">
                           Note for the recipient (optional)
                         </label>
                         <Textarea
@@ -511,9 +511,9 @@ const Cart = () => {
                           rows={3}
                           maxLength={GIFT_NOTE_LIMIT}
                           placeholder="A few words to go in the parcel with your gift."
-                          className="mt-1.5 resize-none font-body text-sm placeholder:text-muted-foreground/45"
+                          className="mt-1.5 resize-none font-body"
                         />
-                        <p className="mt-1 text-right text-[10px] text-muted-foreground font-body">
+                        <p className="mt-1 text-right text-xs text-muted-foreground font-body">
                           {giftMessage.length}/{GIFT_NOTE_LIMIT}
                         </p>
                       </div>
@@ -542,13 +542,13 @@ const Cart = () => {
                     <Button
                       onClick={confirmCheckout}
                       disabled={!selectedAddressId || checkoutLoading}
-                      className="w-full rounded-full uppercase tracking-[0.15em] text-[11px] h-12 font-body font-medium gap-2"
+                      size="pill" className="w-full"
                     >
                       {checkoutLoading ? "Opening payment\u2026" : (
-                        <><span>Pay {rupees(deliveryTotal)}</span><ChevronRight size={14} /></>
+                        <><span>Pay {rupees(deliveryTotal)}</span></>
                       )}
                     </Button>
-                    <p className="text-center text-[11px] text-muted-foreground font-body leading-relaxed">
+                    <p className="text-center text-xs text-muted-foreground font-body leading-relaxed">
                       By placing this order you agree to get order updates and offers from BLANC PARFUM on WhatsApp.
                       Reply STOP to end them at any time.
                     </p>
@@ -563,20 +563,20 @@ const Cart = () => {
                 </div>
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">Name</label>
+                    <label className="text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">Name</label>
                     <Input
                       value={inStoreName}
                       onChange={(e) => { setInStoreName(e.target.value); setInStoreErrors((prev) => ({ ...prev, name: "" })); }}
                       placeholder="Customer name"
-                      className={`font-body placeholder:text-muted-foreground/45 ${inStoreErrors.name ? "border-destructive" : ""}`}
+                      className={`font-body ${inStoreErrors.name ? "border-destructive" : ""}`}
                     />
-                    {inStoreErrors.name && <p className="text-[11px] text-destructive font-body">{inStoreErrors.name}</p>}
+                    {inStoreErrors.name && <p className="text-xs text-destructive font-body">{inStoreErrors.name}</p>}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">Phone</label>
+                    <label className="text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">Phone</label>
                     <div className="flex gap-2">
-                      <span className="flex h-10 items-center rounded-md border border-border bg-secondary/60 px-3 text-sm text-muted-foreground font-body">+91</span>
+                      <span className="flex h-11 items-center rounded-lg border border-border bg-secondary/60 px-3 text-sm text-muted-foreground font-body">+91</span>
                       <Input
                         type="tel"
                         value={inStorePhone}
@@ -585,22 +585,22 @@ const Cart = () => {
                           setInStoreErrors((prev) => ({ ...prev, phone: "" }));
                         }}
                         placeholder="Enter 10-digit number"
-                        className={`min-w-0 flex-1 font-body placeholder:text-muted-foreground/40 ${inStoreErrors.phone ? "border-destructive" : ""}`}
+                        className={`min-w-0 flex-1 font-body ${inStoreErrors.phone ? "border-destructive" : ""}`}
                       />
                     </div>
-                    {inStoreErrors.phone && <p className="text-[11px] text-destructive font-body">{inStoreErrors.phone}</p>}
+                    {inStoreErrors.phone && <p className="text-xs text-destructive font-body">{inStoreErrors.phone}</p>}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-body font-medium uppercase tracking-[0.15em] text-muted-foreground">Email optional</label>
+                    <label className="text-xs font-body font-medium uppercase tracking-[0.12em] text-muted-foreground">Email (optional)</label>
                     <Input
                       type="email"
                       value={inStoreEmail}
                       onChange={(e) => { setInStoreEmail(e.target.value); setInStoreErrors((prev) => ({ ...prev, email: "" })); }}
                       placeholder="For receipt updates"
-                      className={`font-body placeholder:text-muted-foreground/40 ${inStoreErrors.email ? "border-destructive" : ""}`}
+                      className={`font-body ${inStoreErrors.email ? "border-destructive" : ""}`}
                     />
-                    {inStoreErrors.email && <p className="text-[11px] text-destructive font-body">{inStoreErrors.email}</p>}
+                    {inStoreErrors.email && <p className="text-xs text-destructive font-body">{inStoreErrors.email}</p>}
                   </div>
                 </div>
 
@@ -610,20 +610,20 @@ const Cart = () => {
                     <span className="text-foreground font-medium">{rupees(subtotal)}</span>
                   </div>
                   {discount > 0 && coupon && (
-                    <p className="text-[11px] text-muted-foreground font-body">
+                    <p className="text-xs text-muted-foreground font-body">
                       {coupon.code} applies to delivery orders. An in-store purchase is charged in full.
                     </p>
                   )}
                   <Button
                     onClick={confirmInStoreCheckout}
                     disabled={checkoutLoading}
-                    className="w-full rounded-full uppercase tracking-[0.15em] text-[11px] h-12 font-body font-medium gap-2"
+                    size="pill" className="w-full"
                   >
                     {checkoutLoading ? "Opening payment\u2026" : (
-                      <><span>Pay in-store {rupees(subtotal)}</span><ChevronRight size={14} /></>
+                      <><span>Pay in-store {rupees(subtotal)}</span></>
                     )}
                   </Button>
-                  <p className="text-center text-[11px] text-muted-foreground font-body leading-relaxed">
+                  <p className="text-center text-xs text-muted-foreground font-body leading-relaxed">
                     By placing this order you agree to get order updates and offers from BLANC PARFUM on WhatsApp.
                     Reply STOP to end them at any time.
                   </p>

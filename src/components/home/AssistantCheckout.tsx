@@ -21,15 +21,9 @@ const THUMB_SHAPE = [5, 6] as const;
 const THUMB_WIDTHS = [80, 160] as const;
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const btn = "rounded-full text-[11px] uppercase tracking-[0.15em] h-10 font-body font-medium";
+const btn = "h-11 rounded-full px-5 font-body text-xs uppercase tracking-[0.12em]";
 
 const Card = MotionCard;
-
-// Gold sparkle burst for the order-success moment (fixed angles → no randomness).
-const SPARKS = Array.from({ length: 12 }, (_, i) => {
-  const a = (i / 12) * Math.PI * 2;
-  return { x: Math.cos(a) * 34, y: Math.sin(a) * 34, d: 0.04 * i };
-});
 
 /**
  * The concierge's in-chat checkout: cart review + delivery address + "place order".
@@ -81,25 +75,15 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
   // Declines acknowledge + keep the chat alive rather than silently clearing the card.
   const decline = (msg: string) => { dispatch(pushAssistantNote(msg)); dispatch(clearPendingAction()); };
 
-  // ── Success (a small celebration) ─────────────────────────────────────────
+  // ── Success ─────────────────────────────────────────
   if (phase === "done") {
     return (
       <Card>
         <div className="flex flex-col items-center text-center py-2">
           <div className="relative inline-flex items-center justify-center mb-3">
-            {!reduce && SPARKS.map((s, i) => (
-              <motion.span
-                key={i}
-                aria-hidden
-                className="absolute w-1 h-1 rounded-full bg-accent"
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: [0, 1, 0], x: s.x, y: s.y, scale: [0, 1, 0.4] }}
-                transition={{ duration: 0.9, delay: 0.1 + s.d, ease: "easeOut" }}
-              />
-            ))}
             <motion.span
-              initial={reduce ? false : { scale: 0, rotate: -25 }}
-              animate={{ scale: 1, rotate: 0 }}
+              initial={reduce ? false : { scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
               transition={reduce ? undefined : { type: "spring", stiffness: 300, damping: 14, delay: 0.05 }}
               className="text-emerald-600"
             >
@@ -129,7 +113,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
   if (!canUseAccount && action.type === "view_cart") {
     return (
       <Card>
-        <p className="text-[11px] font-body font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-3">Your cart</p>
+        <p className="text-xs font-body font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-3">Your cart</p>
         {items.length === 0 ? (
           <>
             <div className="flex items-center gap-2 mb-2">
@@ -137,7 +121,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
               <p className="text-sm font-body font-medium">Your cart is empty</p>
             </div>
             <p className="text-sm font-body text-muted-foreground mb-3">Tell me what you're after and I'll find your scent.</p>
-            <Button variant="outline" onClick={() => decline("Sure — tell me a vibe and I'll pull a few scents.")} className={btn}>Keep browsing</Button>
+            <Button variant="line" onClick={() => decline("Sure — tell me a vibe and I'll pull a few scents.")} className={btn}>Keep browsing</Button>
           </>
         ) : (
           <>
@@ -149,7 +133,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-body truncate">{i.name}</p>
-                    <p className="text-[11px] font-body text-muted-foreground">{i.size}ml × {i.quantity}</p>
+                    <p className="text-xs font-body text-muted-foreground">{i.size}ml × {i.quantity}</p>
                   </div>
                   <p className="text-sm font-body font-medium whitespace-nowrap">{inr(i.price * i.quantity)}</p>
                 </div>
@@ -161,9 +145,9 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate("/cart"); }} className={btn}>Open cart</Button>
-              <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate("/cart?checkout=in-store"); }} variant="outline" className={btn}>In-store checkout</Button>
-              <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate(`/login?returnTo=${encodeURIComponent("/?concierge=open")}`); }} variant="outline" className={btn}>Sign in for delivery</Button>
-              <Button variant="outline" onClick={() => decline("No problem — your cart is saved here. Ask me when you're ready to checkout.")} className={btn}>Not now</Button>
+              <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate("/cart?checkout=in-store"); }} variant="line" className={btn}>In-store checkout</Button>
+              <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate(`/login?returnTo=${encodeURIComponent("/?concierge=open")}`); }} variant="line" className={btn}>Sign in for delivery</Button>
+              <Button variant="line" onClick={() => decline("No problem — your cart is saved here. Ask me when you're ready to checkout.")} className={btn}>Not now</Button>
             </div>
           </>
         )}
@@ -176,11 +160,11 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
     return (
       <Card>
         <p className="text-sm font-body mb-3">Sign in to place your order.</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={() => { dismiss(); dispatch(closeChat()); navigate(`/login?returnTo=${encodeURIComponent("/?concierge=open")}`); }} className={btn}>
             Sign in
           </Button>
-          <Button variant="outline" onClick={() => decline("No worries — keep browsing, and sign in whenever you're ready to check out.")} className={btn}>Not now</Button>
+          <Button variant="line" onClick={() => decline("No worries — keep browsing, and sign in whenever you're ready to check out.")} className={btn}>Not now</Button>
         </div>
       </Card>
     );
@@ -195,7 +179,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
           <p className="text-sm font-body font-medium">Your cart is empty</p>
         </div>
         <p className="text-sm font-body text-muted-foreground mb-3">Tell me what you're after and I'll find your scent.</p>
-        <Button variant="outline" onClick={() => decline("Sure — tell me a vibe (fresh, woody, a gift…) and I'll pull a few scents.")} className={btn}>Keep browsing</Button>
+        <Button variant="line" onClick={() => decline("Sure — tell me a vibe (fresh, woody, a gift…) and I'll pull a few scents.")} className={btn}>Keep browsing</Button>
       </Card>
     );
   }
@@ -256,7 +240,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
 
   return (
     <Card>
-      <p className="text-[11px] font-body font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-3">{title}</p>
+      <p className="text-xs font-body font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-3">{title}</p>
 
       {/* Cart summary */}
       <div className="space-y-2 mb-4">
@@ -273,14 +257,14 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-body truncate">{i.name}</p>
-              <p className="text-[11px] font-body text-muted-foreground">{i.size}ml × {i.quantity}</p>
+              <p className="text-xs font-body text-muted-foreground">{i.size}ml × {i.quantity}</p>
             </div>
             <p className="text-sm font-body font-medium whitespace-nowrap">{inr(i.price * i.quantity)}</p>
           </motion.div>
         ))}
         <div className="flex justify-between text-sm font-body border-t border-border pt-2 mt-1">
           <span className="text-muted-foreground">Shipping</span>
-          <span className="text-accent font-medium">Free</span>
+          <span>Free</span>
         </div>
         <div className="flex justify-between text-sm font-body font-semibold">
           <span>Total</span>
@@ -290,7 +274,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
 
       {/* Delivery address */}
       <div className="mb-4">
-        <p className="text-[11px] font-body font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-2 flex items-center gap-1.5">
+        <p className="text-xs font-body font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2 flex items-center gap-1.5">
           <MapPin size={12} /> Deliver to
         </p>
 
@@ -342,10 +326,10 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
                     <p className="text-sm font-body font-medium flex items-center gap-2">
                       {addr.label}
                       {addr.isDefault && (
-                        <span className="text-[9px] uppercase tracking-[0.1em] bg-accent text-accent-foreground px-2 py-0.5 rounded-full font-medium">Default</span>
+                        <span className="text-xs uppercase tracking-[0.12em] bg-secondary text-muted-foreground px-2.5 py-0.5 rounded-full font-medium">Default</span>
                       )}
                     </p>
-                    <p className="text-[11px] text-muted-foreground font-body mt-0.5 leading-relaxed truncate">
+                    <p className="text-xs text-muted-foreground font-body mt-0.5 leading-relaxed truncate">
                       {addr.street}, {addr.city}, {addr.state} {"–"} {addr.zip}
                     </p>
                   </div>
@@ -355,7 +339,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
             ))}
             <button
               onClick={() => { setShowForm(true); setAddrForm(emptyAddress); }}
-              className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground font-body font-medium uppercase tracking-[0.12em] py-1 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-body font-medium uppercase tracking-[0.12em] py-1 transition-colors"
             >
               <Plus size={13} /> Add a new address
             </button>
@@ -365,7 +349,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
 
       {/* Primary action — "use this address" for a pure address pick, else place the order */}
       {!showForm && addresses.length > 0 && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {isSelectOnly ? (
             <Button onClick={useThisAddress} disabled={!selectedId} className={btn}>Use this address</Button>
           ) : (
@@ -379,7 +363,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
           )}
           {!placing && (
             <Button
-              variant="outline"
+              variant="line"
               onClick={() => decline(isSelectOnly
                 ? "No problem — I'll keep your current delivery address. Anything else?"
                 : "No problem — I've kept your cart. Say \"place my order\" whenever you're ready, or ask me anything else.")}
@@ -391,7 +375,7 @@ const AssistantCheckout = ({ action }: { action: AssistantAction }) => {
         </div>
       )}
       {!showForm && !isSelectOnly && (
-        <p className="text-[10px] font-body text-muted-foreground mt-3">
+        <p className="text-xs font-body text-muted-foreground mt-3">
           Secure payment via Razorpay. We never see your card details.
         </p>
       )}

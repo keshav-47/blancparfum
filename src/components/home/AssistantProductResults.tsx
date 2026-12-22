@@ -48,8 +48,8 @@ const AssistantProductResults = () => {
               />
             </div>
             <h4 className="font-display text-sm tracking-wide truncate px-0.5">{p.name}</h4>
-            <p className="text-[11px] font-body text-muted-foreground truncate px-0.5">{p.tagline}</p>
-            <p className="text-[11px] font-body text-foreground/70 px-0.5">From ₹{p.price.toLocaleString("en-IN")}</p>
+            <p className="text-xs font-body text-muted-foreground truncate px-0.5">{p.tagline}</p>
+            <p className="text-xs font-body text-foreground/70 px-0.5">From ₹{p.price.toLocaleString("en-IN")}</p>
           </Link>
           {/* Inset by the link's own padding, to lie on the picture */}
           <div className="pointer-events-none absolute inset-x-1.5 top-1.5">

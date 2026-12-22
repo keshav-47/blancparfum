@@ -32,14 +32,14 @@ const Navbar = () => {
 
   return (
     <header className="fixed top-3 md:top-4 inset-x-0 z-50 px-3 sm:px-4 md:px-6 pointer-events-none">
-      <nav className="pointer-events-auto relative max-w-[1600px] mx-auto flex items-center justify-between h-14 md:h-16 px-6 md:px-10 rounded-full bg-background/95 md:bg-background/85 md:backdrop-blur-xl border border-border">
+      <nav className="pointer-events-auto relative max-w-[1600px] mx-auto flex items-center justify-between h-14 md:h-16 px-6 md:px-10 rounded-full bg-background md:bg-background/85 md:backdrop-blur-xl border border-border">
         {/* Left nav */}
         <div className="hidden md:flex items-center gap-10">
           {navLinks.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className="text-[11px] font-body font-medium uppercase tracking-[0.18em] text-foreground/60 hover:text-foreground transition-colors duration-300"
+              className="text-xs font-body font-medium uppercase tracking-[0.12em] text-foreground/70 hover:text-foreground transition-colors duration-300"
             >
               {link.label}
             </Link>
@@ -54,7 +54,7 @@ const Navbar = () => {
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          {mobileOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
         </button>
 
         {/* Logo */}
@@ -68,17 +68,17 @@ const Navbar = () => {
           {isAdmin && (
             <Link
               to="/admin"
-              className="hidden sm:flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] font-body font-medium text-foreground/60 hover:text-foreground transition-colors border border-border/60 rounded-full px-3 py-1"
+              className="hidden sm:flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] font-body font-medium text-foreground/60 hover:text-foreground transition-colors border border-border/60 rounded-full px-3 py-1"
             >
               <Shield size={11} />
               Admin
             </Link>
           )}
           <Link to={isAuthenticated ? "/profile" : "/login"} aria-label={isAuthenticated ? "Your account" : "Sign in"} className="-m-3 p-3 text-foreground/60 hover:text-foreground transition-colors duration-300 active:opacity-60">
-            <User size={18} strokeWidth={1.5} />
+            <User size={20} strokeWidth={1.5} />
           </Link>
           <Link to="/cart" aria-label="Cart" className="relative -m-3 p-3 text-foreground/60 hover:text-foreground transition-colors duration-300 active:opacity-60">
-            <ShoppingBag size={18} strokeWidth={1.5} />
+            <ShoppingBag size={20} strokeWidth={1.5} />
             <AnimatePresence>
               {cartCount > 0 && (
                 <motion.span
@@ -86,7 +86,7 @@ const Navbar = () => {
                   initial={cartBounce ? { scale: 1.8 } : { scale: 1 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 500, damping: 15 }}
-                  className="absolute top-1.5 right-1.5 bg-accent text-accent-foreground text-[9px] font-body font-semibold rounded-full w-4 h-4 flex items-center justify-center"
+                  className="absolute top-1.5 right-1.5 bg-foreground text-background text-xs font-body font-semibold rounded-full w-4 h-4 flex items-center justify-center"
                 >
                   {cartCount}
                 </motion.span>
@@ -103,15 +103,15 @@ const Navbar = () => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-auto md:hidden mt-2 mx-1 rounded-2xl bg-background border border-border overflow-hidden"
+            className="pointer-events-auto md:hidden mt-2 rounded-3xl bg-background border border-border overflow-hidden"
           >
-            <div className="flex flex-col items-center gap-6 py-8">
+            <div className="flex flex-col px-6 py-3">
               {navLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
                   onClick={() => setMobileOpen(false)}
-                  className="text-sm font-body font-medium uppercase tracking-[0.2em] text-foreground/60 hover:text-foreground transition-colors"
+                  className="flex h-12 items-center font-body text-base text-foreground"
                 >
                   {link.label}
                 </Link>
@@ -120,7 +120,7 @@ const Navbar = () => {
                 <Link
                   to="/admin"
                   onClick={() => setMobileOpen(false)}
-                  className="text-sm font-body font-medium uppercase tracking-[0.2em] text-foreground/60 hover:text-foreground transition-colors"
+                  className="flex h-12 items-center font-body text-base text-foreground"
                 >
                   Admin
                 </Link>

@@ -96,19 +96,19 @@ const AddressForm = ({ value, onChange, onSubmit, saving, submitLabel = "Save Ad
       <div className="grid grid-cols-2 gap-3">
         {/* Label */}
         <div className="col-span-2 space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">Label <span className="text-destructive">*</span></Label>
+          <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">Label <span className="text-destructive">*</span></Label>
           <Input
             placeholder="Home, Office..."
             value={value.label}
             onChange={(e) => set("label", e.target.value)}
             className={`rounded-lg ${errors.label ? "border-destructive" : ""}`}
           />
-          {errors.label && <p className="text-[11px] text-destructive font-body">{errors.label}</p>}
+          {errors.label && <p className="text-xs text-destructive font-body">{errors.label}</p>}
         </div>
 
         {/* Street */}
         <div className="col-span-2 space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">Street Address <span className="text-destructive">*</span></Label>
+          <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">Street Address <span className="text-destructive">*</span></Label>
           <Input
             placeholder="House/Flat No., Street, Landmark"
             value={value.street}
@@ -116,14 +116,14 @@ const AddressForm = ({ value, onChange, onSubmit, saving, submitLabel = "Save Ad
             className={`rounded-lg ${errors.street ? "border-destructive" : ""}`}
           />
           {errors.street
-            ? <p className="text-[11px] text-destructive font-body">{errors.street}</p>
-            : <p className="text-[11px] text-muted-foreground font-body">Min 8 characters</p>
+            ? <p className="text-xs text-destructive font-body">{errors.street}</p>
+            : <p className="text-xs text-muted-foreground font-body">Min 8 characters</p>
           }
         </div>
 
         {/* PIN Code */}
         <div className="space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">PIN Code <span className="text-destructive">*</span></Label>
+          <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">PIN Code <span className="text-destructive">*</span></Label>
           <div className="relative">
             <Input
               placeholder="110001"
@@ -143,18 +143,18 @@ const AddressForm = ({ value, onChange, onSubmit, saving, submitLabel = "Save Ad
               <Check size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-green-600" />
             )}
           </div>
-          {errors.zip && <p className="text-[11px] text-destructive font-body">{errors.zip}</p>}
+          {errors.zip && <p className="text-xs text-destructive font-body">{errors.zip}</p>}
         </div>
 
         {/* Country — locked to India */}
         <div className="space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">Country</Label>
+          <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">Country</Label>
           <Input value="India" disabled className="rounded-lg bg-muted" />
         </div>
 
         {/* State dropdown */}
         <div className="space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">State <span className="text-destructive">*</span></Label>
+          <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">State <span className="text-destructive">*</span></Label>
           {pinFilled ? (
             <Input value={value.state} disabled className="rounded-lg bg-muted" />
           ) : (
@@ -169,12 +169,12 @@ const AddressForm = ({ value, onChange, onSubmit, saving, submitLabel = "Save Ad
               </SelectContent>
             </Select>
           )}
-          {errors.state && <p className="text-[11px] text-destructive font-body">{errors.state}</p>}
+          {errors.state && <p className="text-xs text-destructive font-body">{errors.state}</p>}
         </div>
 
         {/* City dropdown or input */}
         <div className="space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.15em] font-body font-medium">City <span className="text-destructive">*</span></Label>
+          <Label className="text-xs uppercase tracking-[0.12em] font-body font-medium">City <span className="text-destructive">*</span></Label>
           {pinFilled ? (
             <Input value={value.city} disabled className="rounded-lg bg-muted" />
           ) : cities.length > 0 ? (
@@ -190,14 +190,14 @@ const AddressForm = ({ value, onChange, onSubmit, saving, submitLabel = "Save Ad
             </Select>
           ) : (
             <Input
-              placeholder={!value.state ? "Select state first" : "Enter city"}
+              placeholder={!value.state ? "State first" : "Enter city"}
               value={value.city}
               onChange={(e) => set("city", e.target.value)}
               disabled={!value.state || citiesLoading}
               className={`rounded-lg ${!value.state || citiesLoading ? "bg-muted" : ""} ${errors.city ? "border-destructive" : ""}`}
             />
           )}
-          {errors.city && <p className="text-[11px] text-destructive font-body">{errors.city}</p>}
+          {errors.city && <p className="text-xs text-destructive font-body">{errors.city}</p>}
         </div>
       </div>
 
@@ -207,20 +207,21 @@ const AddressForm = ({ value, onChange, onSubmit, saving, submitLabel = "Save Ad
           checked={value.isDefault}
           onCheckedChange={(v) => onChange({ ...value, isDefault: v })}
         />
-        <Label className="text-[11px] uppercase tracking-[0.15em] cursor-pointer font-body font-medium">Set as default</Label>
+        <Label className="text-xs uppercase tracking-[0.12em] cursor-pointer font-body font-medium">Set as default</Label>
       </div>
 
       {/* Buttons */}
-      <div className="flex gap-2 pt-2">
+      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row">
         {onCancel && (
-          <Button variant="outline" onClick={onCancel} className="flex-1 rounded-full uppercase tracking-[0.15em] text-[11px] h-11 font-body font-medium">
+          <Button variant="line" onClick={onCancel} size="pill" className="w-full px-4 sm:flex-1">
             Cancel
           </Button>
         )}
         <Button
           onClick={handleSubmit}
           disabled={saving}
-          className="flex-1 rounded-full uppercase tracking-[0.15em] text-[11px] h-11 font-body font-medium"
+          size="pill"
+          className="w-full px-4 sm:flex-1"
         >
           {saving ? "Saving\u2026" : submitLabel}
         </Button>

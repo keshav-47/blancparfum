@@ -5,19 +5,18 @@ import SEO from "@/components/SEO";
 const RefundPolicy = () => (
   <Layout>
     <SEO title="Cancellation & Refund Policy" canonical="/refund-policy" />
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-6 md:pt-28 pb-20">
+    <div className="page-width pb-16 pt-2 md:pb-24 md:pt-10">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <p className="text-[10px] font-body font-medium uppercase tracking-[0.3em] text-accent mb-3">Legal</p>
-        <h1 className="font-display text-4xl md:text-5xl font-semibold mb-10">Cancellation & Refund Policy</h1>
+        <h1 className="title-page mb-6 md:mb-8">Cancellation & Refund Policy</h1>
 
-        <div className="space-y-8 font-body text-sm text-muted-foreground leading-relaxed">
+        <div className="max-w-2xl space-y-8 font-body text-sm leading-[1.7] text-foreground/75">
           <p>Last updated: April 2026</p>
 
           <section>
             <h2 className="font-display text-xl text-foreground mb-3">1. Order Cancellation</h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>Orders can be cancelled within <strong className="text-foreground">24 hours</strong> of placing them, provided they have not been shipped.</li>
-              <li>To cancel an order, contact us at <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a> with your order number.</li>
+              <li>To cancel an order, contact us at <a href="mailto:customercare@blancparfum.in" className="text-foreground underline underline-offset-4">customercare@blancparfum.in</a> with your order number.</li>
               <li>Once an order has been shipped, it cannot be cancelled.</li>
             </ul>
           </section>
@@ -27,7 +26,7 @@ const RefundPolicy = () => (
             <ul className="list-disc pl-5 space-y-1">
               <li>Due to the nature of fragrances, we do <strong className="text-foreground">not accept returns</strong> on opened or used products.</li>
               <li>Sealed, unopened products may be returned within <strong className="text-foreground">7 days</strong> of delivery in their original packaging.</li>
-              <li>To initiate a return, email us at <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a> with your order number and reason for return.</li>
+              <li>To initiate a return, email us at <a href="mailto:customercare@blancparfum.in" className="text-foreground underline underline-offset-4">customercare@blancparfum.in</a> with your order number and reason for return.</li>
             </ul>
           </section>
 
@@ -68,7 +67,7 @@ const RefundPolicy = () => (
             <h2 className="font-display text-xl text-foreground mb-3">7. Contact Us</h2>
             <p>For any cancellation, return, or refund queries:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>Email: <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a></li>
+              <li>Email: <a href="mailto:customercare@blancparfum.in" className="text-foreground underline underline-offset-4">customercare@blancparfum.in</a></li>
               <li>Response time: Within 24–48 hours on business days</li>
             </ul>
           </section>

@@ -19,5 +19,15 @@ export const matches = (product: Pick<Product, "name" | "tagline" | "category">,
   return typed.toLowerCase().split(/\s+/).every((word) => about.includes(word) || product.category.startsWith(word));
 };
 
+/** How many fragrances the home page has already shown as its signature scents when it comes to the rest. */
+const SIGNATURES = 4;
+
+/** Fragrances for the home page's last section: others than the ones above it, where there are enough of them. */
+export const notYetShown = (products: Product[], count: number) => {
+  const pictured = products.filter((product) => product.images?.[0] || product.image);
+  const others = pictured.slice(SIGNATURES, SIGNATURES + count);
+  return others.length === count ? others : pictured.slice(0, count);
+};
+
 /** Told to a fragrance's page by the shop's cards, so that its "Back to shop" can go back there instead of starting over. */
 export const FROM_THE_SHOP = { fromTheShop: true } as const;

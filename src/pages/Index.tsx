@@ -4,7 +4,6 @@ import HeroCarousel from "@/components/home/HeroCarousel";
 import BrandMarquee from "@/components/home/BrandMarquee";
 import FeaturedCollections from "@/components/home/FeaturedCollections";
 import ProductGrid from "@/components/home/ProductGrid";
-import StatsBand from "@/components/home/StatsBand";
 import AssistantHero from "@/components/home/AssistantHero";
 import HeroSwipe from "@/components/home/phone/HeroSwipe";
 import ConciergePhone from "@/components/home/phone/ConciergePhone";
@@ -12,22 +11,9 @@ import CollectionsRail from "@/components/home/phone/CollectionsRail";
 import FragranceRail from "@/components/home/phone/FragranceRail";
 import SEO from "@/components/SEO";
 import { HomeSkeleton } from "@/components/skeletons/PageSkeletons";
-import { motion, useScroll, useSpring } from "framer-motion";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchProducts, fetchCollections } from "@/store/slices/productsSlice";
 import { useIsMobile } from "@/hooks/use-mobile";
-
-// Smooth reading-progress bar tied to scroll.
-const ScrollProgress = () => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 });
-  return (
-    <motion.div
-      style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] bg-accent origin-left z-[60] pointer-events-none"
-    />
-  );
-};
 
 const Index = () => {
   const dispatch = useAppDispatch();
@@ -73,13 +59,11 @@ const Index = () => {
           },
         }}
       />
-      {!phone && <ScrollProgress />}
       <main>
         {phone ? <HeroSwipe /> : <HeroCarousel />}
         <BrandMarquee />
         {phone ? <ConciergePhone /> : <AssistantHero />}
         {phone ? <CollectionsRail /> : <FeaturedCollections />}
-        <StatsBand />
         {phone ? <FragranceRail /> : <ProductGrid />}
       </main>
     </Layout>

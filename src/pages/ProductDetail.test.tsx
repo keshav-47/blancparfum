@@ -166,7 +166,7 @@ describe("a fragrance's page", () => {
     get.mockRejectedValue({ response: { status: 404 } });
     render(<HelmetProvider><MemoryRouter initialEntries={["/product/nothing"]}><Routes><Route path="/product/:id" element={<ProductDetail />} /></Routes></MemoryRouter></HelmetProvider>);
 
-    expect(await screen.findByText("Product not found")).toBeInTheDocument();
+    expect(await screen.findByText("Fragrance not found")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Return to shop" })).toHaveAttribute("href", "/shop");
   });
 
@@ -175,7 +175,7 @@ describe("a fragrance's page", () => {
     render(<HelmetProvider><MemoryRouter initialEntries={["/product/rose-noir"]}><Routes><Route path="/product/:id" element={<ProductDetail />} /></Routes></MemoryRouter></HelmetProvider>);
 
     expect(await screen.findByText("This fragrance could not be loaded.")).toBeInTheDocument();
-    expect(screen.queryByText("Product not found")).not.toBeInTheDocument();
+    expect(screen.queryByText("Fragrance not found")).not.toBeInTheDocument();
     fireEvent.click(button("Try again"));
 
     expect(await screen.findByRole("heading", { level: 1, name: "Rose Noir" })).toBeInTheDocument();

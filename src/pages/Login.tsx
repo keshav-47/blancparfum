@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Phone } from "lucide-react";
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
 import { firebaseAuth } from "@/config/firebase";
 import { Button } from "@/components/ui/button";
@@ -110,7 +109,9 @@ const Login = () => {
         window.google.accounts.id.renderButton(googleBtnRef.current, {
           theme: "outline",
           size: "large",
-          width: 320,
+          shape: "pill",
+          // As wide as the fields under it, on this screen. Google draws at most 400 pixels.
+          width: Math.min(400, googleBtnRef.current.clientWidth || 320),
           text: "signin_with",
         });
       }
@@ -202,18 +203,18 @@ const Login = () => {
 
       {/* Loading overlay — renders on top without unmounting the form */}
       {isLoading && (
-        <div className="fixed inset-0 z-[100] bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center">
+        <div className="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center">
           <div className="w-10 h-10 border-2 border-foreground/20 border-t-foreground rounded-full animate-spin mb-6" />
           <h2 className="font-display text-2xl mb-2">Signing you in</h2>
           <p className="text-muted-foreground font-body text-sm">Please wait...</p>
         </div>
       )}
 
-      <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 pt-20 pb-10">
+      <div className="flex justify-center px-4 pb-16 pt-2 md:pb-24 md:pt-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-[420px] rounded-2xl border border-border/70 bg-background/95 px-5 py-7 sm:px-8 sm:py-8 space-y-6"
+          className="w-full max-w-[420px] rounded-xl border border-border px-5 py-7 sm:p-8 space-y-6"
         >
           {/* Header */}
           <div className="text-center space-y-2">
@@ -224,25 +225,25 @@ const Login = () => {
           </div>
 
           {/* Google Sign-In */}
-          <div className="flex justify-center rounded-xl bg-secondary/30 py-2">
-            <div ref={googleBtnRef} />
+          <div>
+            <div ref={googleBtnRef} className="flex justify-center" />
           </div>
 
           {/* Divider */}
           <div className="flex items-center gap-4">
             <div className="flex-1 h-px bg-border" />
-            <span className="text-xs font-body text-muted-foreground uppercase tracking-widest">or</span>
+            <span className="text-xs font-body text-muted-foreground uppercase tracking-[0.12em]">or</span>
             <div className="flex-1 h-px bg-border" />
           </div>
 
           {/* Phone OTP */}
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-xs font-body uppercase tracking-widest text-muted-foreground">
-                Phone Number
+              <label className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground">
+                Phone number
               </label>
               <div className="flex gap-2">
-                <span className="flex h-12 items-center px-3 border border-border rounded-lg text-sm text-muted-foreground bg-secondary/60 font-body">
+                <span className="flex h-11 items-center px-3 border border-border rounded-lg text-sm text-muted-foreground bg-secondary/60 font-body">
                   +91
                 </span>
                 <Input
@@ -252,7 +253,7 @@ const Login = () => {
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                   maxLength={10}
                   disabled={otpSent}
-                  className="font-body h-12 rounded-lg placeholder:text-muted-foreground/40"
+                  className="font-body"
                 />
               </div>
             </div>
@@ -261,9 +262,8 @@ const Login = () => {
               <Button
                 onClick={handleSendOtp}
                 disabled={phone.length < 10 || sending || isLoading}
-                className="w-full h-11 rounded-full font-body uppercase tracking-widest text-xs"
+                size="pill" className="w-full"
               >
-                <Phone size={14} />
                 {sending ? "Sending..." : "Send OTP"}
               </Button>
             ) : (
@@ -272,7 +272,7 @@ const Login = () => {
                 animate={{ opacity: 1, height: "auto" }}
                 className="space-y-4"
               >
-                <label className="text-xs font-body uppercase tracking-widest text-muted-foreground">
+                <label className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground">
                   Enter OTP
                 </label>
                 <div className="flex justify-center">
@@ -287,7 +287,7 @@ const Login = () => {
                 <Button
                   onClick={handleVerifyOtp}
                   disabled={otp.length < 6 || isLoading}
-                  className="w-full h-11 rounded-full font-body uppercase tracking-widest text-xs"
+                  size="pill" className="w-full"
                 >
                   {isLoading ? "Verifying..." : "Verify & Sign In"}
                 </Button>
@@ -297,9 +297,9 @@ const Login = () => {
                     setOtp("");
                     confirmationRef.current = null;
                   }}
-                  className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors font-body"
+                  className="h-10 w-full font-body text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  Change Number
+                  Change number
                 </button>
               </motion.div>
             )}
@@ -315,10 +315,9 @@ const Login = () => {
               {displayError}
             </motion.p>
           )}
-
-          {/* Invisible reCAPTCHA container */}
-          <div ref={recaptchaContainerRef} />
         </motion.div>
+        {/* Invisible reCAPTCHA container */}
+        <div ref={recaptchaContainerRef} />
       </div>
     </Layout>
   );

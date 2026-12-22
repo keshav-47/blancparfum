@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useOutlet, useLocation, useSearchParams } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -30,7 +30,6 @@ const RootLayout = () => {
   const [showTop, setShowTop] = useState(false);
   const chatOpen = useAppSelector((s) => s.assistant.open);
   const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
-  const reduce = useReducedMotion();
 
   // After a sign-in round-trip the Sign in button returns to "?concierge=open";
   // re-open the chat (the conversation is still in Redux — no reload happened).
@@ -45,7 +44,7 @@ const RootLayout = () => {
     // out of sign-in).
     if (isAuthenticated) {
       dispatch(clearPendingAction());
-      dispatch(pushAssistantNote("You're signed in — welcome to BLANC PARFUM. ✨"));
+      dispatch(pushAssistantNote("You're signed in — welcome to BLANC PARFUM."));
       dispatch(continueChat());
     }
     const next = new URLSearchParams(searchParams);
@@ -104,11 +103,9 @@ const RootLayout = () => {
               aria-label="Back to top"
               className={`w-12 h-12 rounded-full flex items-center justify-center ${floatBtn}`}
             >
-              <ArrowUp size={18} strokeWidth={2} />
+              <ArrowUp size={20} strokeWidth={1.5} />
             </button>
             <span className="relative inline-flex">
-              {/* Soft gold "ping" halo so the launcher hints it's alive */}
-              {!reduce && <span aria-hidden className="animate-halo absolute inset-0 rounded-full bg-accent/30" />}
               {/* On a phone: a circle the size of the one above it, with the mark in its middle, so
                   the two stand as a pair. (It used to keep the padding of the pill it is on a wider
                   screen: eight pixels wider than the arrow's circle, its mark off to one side.)
@@ -119,7 +116,7 @@ const RootLayout = () => {
                 className={`relative flex h-12 w-12 items-center justify-center rounded-full md:w-auto md:justify-start md:gap-2.5 md:pl-3 md:pr-5 ${floatBtn}`}
               >
                 <img src="/brand-mark-96.png" alt="BLANC" width={93} height={96} className="h-6 w-6 md:h-7 md:w-7 object-contain transition duration-300 group-hover:brightness-0 group-hover:invert" />
-                <span className="hidden md:inline text-[11px] font-body font-medium uppercase tracking-[0.18em]">Ask concierge</span>
+                <span className="hidden md:inline text-xs font-body font-medium uppercase tracking-[0.12em]">Ask concierge</span>
               </button>
             </span>
           </motion.div>
