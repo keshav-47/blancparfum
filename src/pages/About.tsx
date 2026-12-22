@@ -23,7 +23,7 @@ const values = [
   },
   {
     icon: Heart,
-    title: "Made for You",
+    title: "Start Small",
     description: "Every fragrance comes in 10, 30 and 50 ml, so you can live with a small bottle first and choose a larger one once you know it is yours.",
   },
 ];

@@ -44,7 +44,7 @@ Public routes inside `RootLayout`:
 - `/shop`
 - `/collection/:slug`
 - `/product/:id`
-- `/custom` (only sends old links to `/shop`; the bespoke page was removed on 2026-12-22)
+- `/custom` (only sends old links to `/shop`)
 - `/cart`
 - `/about`
 - `/contact`

@@ -20,7 +20,6 @@ const Privacy = () => (
               <li><strong className="text-foreground">Account information:</strong> Name, email address, phone number provided during sign-up.</li>
               <li><strong className="text-foreground">Order information:</strong> Shipping address, order history, and payment details (processed securely via Razorpay — we do not store card numbers).</li>
               <li><strong className="text-foreground">Usage data:</strong> Pages visited, products viewed, and interactions with the site collected via Vercel Analytics.</li>
-              <li><strong className="text-foreground">Custom fragrance requests:</strong> Scent preferences, occasions, and messages you submit.</li>
             </ul>
           </section>
 
@@ -29,7 +28,6 @@ const Privacy = () => (
             <ul className="list-disc pl-5 space-y-1">
               <li>To process and fulfill your orders.</li>
               <li>To send order confirmations and status updates via email.</li>
-              <li>To create and deliver bespoke fragrance requests.</li>
               <li>To improve our products, website, and customer experience.</li>
               <li>To communicate promotional offers (only with your consent).</li>
             </ul>

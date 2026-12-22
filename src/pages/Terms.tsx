@@ -57,31 +57,22 @@ const Terms = () => (
           </section>
 
           <section>
-            <h2 className="font-display text-xl text-foreground mb-3">6. Custom Fragrance Requests</h2>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Bespoke fragrance consultations are free and non-binding.</li>
-              <li>Once a custom fragrance is agreed upon and payment is made, the order is final and non-refundable.</li>
-              <li>Timelines for custom fragrances vary and will be communicated during the consultation.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-xl text-foreground mb-3">7. Intellectual Property</h2>
+            <h2 className="font-display text-xl text-foreground mb-3">6. Intellectual Property</h2>
             <p>All content on this Website — including product names, descriptions, images, logos, and design — is the property of BLANC PARFUM and is protected by intellectual property laws. Unauthorized reproduction or distribution is prohibited.</p>
           </section>
 
           <section>
-            <h2 className="font-display text-xl text-foreground mb-3">8. Limitation of Liability</h2>
+            <h2 className="font-display text-xl text-foreground mb-3">7. Limitation of Liability</h2>
             <p>BLANC PARFUM shall not be liable for any indirect, incidental, or consequential damages arising from the use of this Website or our products. Our maximum liability is limited to the amount paid for the specific order in question.</p>
           </section>
 
           <section>
-            <h2 className="font-display text-xl text-foreground mb-3">9. Governing Law</h2>
+            <h2 className="font-display text-xl text-foreground mb-3">8. Governing Law</h2>
             <p>These terms are governed by and construed in accordance with the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in Meerut, Uttar Pradesh.</p>
           </section>
 
           <section>
-            <h2 className="font-display text-xl text-foreground mb-3">10. Contact</h2>
+            <h2 className="font-display text-xl text-foreground mb-3">9. Contact</h2>
             <p>For questions regarding these terms, contact us at <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a>.</p>
           </section>
         </div>

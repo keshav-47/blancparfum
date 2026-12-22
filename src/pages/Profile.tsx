@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
 import { User, MapPin, Clock, LogOut, Plus, Pencil, Trash2, Gift, Star } from "lucide-react";
 import { motion } from "framer-motion";

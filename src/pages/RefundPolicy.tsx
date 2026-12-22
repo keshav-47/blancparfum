@@ -19,7 +19,6 @@ const RefundPolicy = () => (
               <li>Orders can be cancelled within <strong className="text-foreground">24 hours</strong> of placing them, provided they have not been shipped.</li>
               <li>To cancel an order, contact us at <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a> with your order number.</li>
               <li>Once an order has been shipped, it cannot be cancelled.</li>
-              <li>Custom/bespoke fragrance orders cannot be cancelled once production has begun.</li>
             </ul>
           </section>
 
@@ -28,7 +27,6 @@ const RefundPolicy = () => (
             <ul className="list-disc pl-5 space-y-1">
               <li>Due to the nature of fragrances, we do <strong className="text-foreground">not accept returns</strong> on opened or used products.</li>
               <li>Sealed, unopened products may be returned within <strong className="text-foreground">7 days</strong> of delivery in their original packaging.</li>
-              <li>Custom/bespoke fragrances are non-returnable.</li>
               <li>To initiate a return, email us at <a href="mailto:customercare@blancparfum.in" className="text-accent hover:underline">customercare@blancparfum.in</a> with your order number and reason for return.</li>
             </ul>
           </section>
@@ -56,7 +54,6 @@ const RefundPolicy = () => (
             <h2 className="font-display text-xl text-foreground mb-3">5. Non-Refundable Items</h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>Opened or used fragrance products.</li>
-              <li>Custom/bespoke fragrance orders once production has started.</li>
               <li>Products damaged due to customer mishandling after delivery.</li>
               <li>Gift cards or promotional credits.</li>
             </ul>

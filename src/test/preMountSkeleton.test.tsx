@@ -71,6 +71,19 @@ describe("the skeleton index.html draws before the app has loaded", () => {
     expect(shapes(main.children)).toEqual(whatTheAppShows(skeleton));
   });
 
+  it("draws one block for each link of the header's menu", () => {
+    const app = render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Navbar />
+        </MemoryRouter>
+      </Provider>,
+    ).container.querySelector("nav")?.firstElementChild;
+
+    expect(app?.querySelectorAll("a").length).toBeGreaterThan(0);
+    expect(preMount("/").querySelector("nav")?.firstElementChild?.children).toHaveLength(app?.querySelectorAll("a").length ?? 0);
+  });
+
   it("keeps a page clear of the floating header, except one that opens with a full-width picture (as RootLayout does)", () => {
     for (const underTheHeader of ["/", "/shop", "/about", "/collection/signature"]) {
       expect(preMount(underTheHeader).querySelector("main")?.className).toBe("flex-1");

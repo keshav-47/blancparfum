@@ -154,7 +154,7 @@ const App = () => (
                 <Route path="/shop" element={route(<Shop />, <ShopSkeleton />)} />
                 <Route path="/collection/:slug" element={route(<CollectionDetail />, <CollectionDetailSkeleton />)} />
                 <Route path="/product/:id" element={route(<ProductDetail />, <ProductDetailSkeleton />)} />
-                {/* The bespoke page is gone; old links and bookmarks lead to the shop */}
+                {/* Old links and bookmarks to a page that is gone lead to the shop */}
                 <Route path="/custom" element={<Navigate to="/shop" replace />} />
                 <Route path="/cart" element={route(<Cart />, <CartSkeleton />)} />
                 <Route path="/about" element={route(<About />, <PageSkeleton />)} />
