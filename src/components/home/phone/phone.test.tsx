@@ -265,7 +265,7 @@ describe("the concierge and the signature scents on a phone", () => {
     onThePage(<ConciergePhone />);
 
     const shortcuts = screen.getAllByRole("button", { name: /to cart$/ });
-    expect(shortcuts.map((button) => button.getAttribute("aria-label"))).toEqual([1, 2, 3, 4].map((n) => `Add Scent ${n}, 10 ml, to cart`));
+    expect(shortcuts.map((button) => button.getAttribute("aria-label"))).toEqual([1, 2, 3, 4].map((n) => `Choose a size of Scent ${n} to add to cart`));
     shortcuts.forEach((button) => expect(button.closest("a")).toBeNull());
   });
 
@@ -389,7 +389,7 @@ describe("the home page's last section on a phone", () => {
 
     const row = screen.getByRole("group", { name: "Our fragrances" });
     within(row).getAllByRole("group").forEach((card) => {
-      const shortcut = within(card).getByRole("button", { name: /^Add Scent \d, 10 ml, to cart$/ });
+      const shortcut = within(card).getByRole("button", { name: /^Choose a size of Scent \d to add to cart$/ });
       expect(shortcut.closest("a")).toBeNull();
     });
   });

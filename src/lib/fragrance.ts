@@ -5,7 +5,7 @@ export const pageOf = (product: Pick<Product, "id" | "slug">) => `/product/${pro
 
 export const inStock = (size: ProductSize) => size.stockQuantity == null || size.stockQuantity > 0;
 
-/** The size a one-tap "add to cart" takes, and the one a fragrance's page opens on: the smallest that can be bought. */
+/** The size a fragrance's page opens on: the smallest that can be bought. */
 export const firstSizeInStock = (product: Pick<Product, "sizes">): ProductSize | undefined => product.sizes?.find(inStock);
 
 /** Only when the sizes are known: a list that came without them says nothing about the stock. */

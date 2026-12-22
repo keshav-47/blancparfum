@@ -97,9 +97,9 @@ const Tile = ({
         />
         {/* The name, with room kept beside it for the cart shortcut in the corner */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_36%,rgba(0,0,0,0.24)_63%,rgba(0,0,0,0.86)_100%)] opacity-95 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5">
-          <div className="border-t border-white/25 pr-9 pt-2.5 md:pt-3">
-            <span className="block font-display text-base lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 transition-transform duration-500 group-hover:-translate-y-0.5">
+        <div className="absolute inset-x-0 bottom-0 p-3 lg:p-5">
+          <div className="border-t border-white/25 pr-8 pt-2.5 lg:pr-9 lg:pt-3">
+            <span className="block font-display text-[15px] lg:text-[21px] font-semibold text-white leading-[1.08] text-balance line-clamp-2 transition-transform duration-500 group-hover:-translate-y-0.5">
               {product.name}
             </span>
           </div>
